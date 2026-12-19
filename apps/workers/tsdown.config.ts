@@ -18,6 +18,8 @@ export default defineConfig({
     // Keep native binaries external (transitive deps of bundled workspace packages)
     "better-sqlite3",
     "liteque",
+    // Resolves its native binding relative to its own dist/ directory
+    "onnxruntime-node",
     // Loads its WASM file relative to its own directory
     /^tiktoken/,
   ],
