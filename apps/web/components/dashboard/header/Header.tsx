@@ -15,7 +15,11 @@ export default async function Header() {
   return (
     <header className="sticky left-0 right-0 top-0 z-50 flex h-16 w-full items-center justify-between overflow-x-auto overflow-y-hidden bg-background p-4">
       <div className="hidden items-center sm:flex">
-        <Link href={"/dashboard/bookmarks"} className="w-56 xl:w-[17rem]">
+        <Link
+          href={"/dashboard/bookmarks"}
+          className="w-56 xl:w-[17rem]"
+          aria-label="Karakeep"
+        >
           <KarakeepLogo height={38} />
         </Link>
       </div>

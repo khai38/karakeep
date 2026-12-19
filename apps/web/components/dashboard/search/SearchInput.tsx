@@ -19,8 +19,8 @@ import {
 } from "@/components/ui/command";
 import {
   Popover,
+  PopoverAnchor,
   PopoverContent,
-  PopoverTrigger,
 } from "@/components/ui/popover";
 import { useClientConfig } from "@/lib/clientConfig";
 import { useDoBookmarkSearch } from "@/lib/hooks/bookmark-search";
@@ -263,7 +263,7 @@ const SearchInput = React.forwardRef<
         onKeyDown={handleCommandKeyDown}
       >
         <Popover open={isPopoverVisible}>
-          <PopoverTrigger asChild>
+          <PopoverAnchor asChild>
             <div className="relative">
               <CommandInput
                 ref={inputRef}
@@ -285,9 +285,10 @@ const SearchInput = React.forwardRef<
                 onKeyDown={handleInputKeyDown}
               />
             </div>
-          </PopoverTrigger>
+          </PopoverAnchor>
           <PopoverContent
-            className="w-[--radix-popover-trigger-width] p-0"
+            forceMount
+            className="w-[--radix-popover-trigger-width] p-0 data-[state=closed]:hidden"
             onOpenAutoFocus={(e) => e.preventDefault()}
             onCloseAutoFocus={(e) => e.preventDefault()}
           >

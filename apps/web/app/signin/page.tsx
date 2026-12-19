@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/dist/client/components/navigation";
 import KarakeepLogo from "@/components/KarakeepIcon";
 import SignInForm from "@/components/signin/SignInForm";
@@ -29,6 +30,12 @@ export default async function SignInPage({
           <KarakeepLogo height={80} />
         </div>
         <SignInForm redirectUrl={redirectUrl} />
+        <p className="text-center text-xs text-muted-foreground">
+          Karakeep · AGPL-3.0 ·{" "}
+          <Link className="underline" href="/source">
+            Source code / Mã nguồn
+          </Link>
+        </p>
       </div>
     </div>
   );

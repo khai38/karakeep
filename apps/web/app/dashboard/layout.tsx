@@ -12,9 +12,12 @@ import { TRPCError } from "@trpc/server";
 import { TFunction } from "i18next";
 import {
   Archive,
+  Bell,
+  BookOpen,
   ClipboardList,
   Highlighter,
   Home,
+  Newspaper,
   Search,
   Sparkles,
   Tag,
@@ -88,6 +91,21 @@ export default async function Dashboard({
         name: t("common.archive"),
         icon: <Archive size={18} />,
         path: "/dashboard/archive",
+      },
+      {
+        name: t("topics.title"),
+        icon: <Newspaper size={18} />,
+        path: "/dashboard/topics",
+      },
+      {
+        name: t("library.title"),
+        icon: <BookOpen size={18} />,
+        path: "/dashboard/library",
+      },
+      {
+        name: t("notifications.title"),
+        icon: <Bell size={18} />,
+        path: "/dashboard/notifications",
       },
       // A failure here shouldn't take the dashboard down; just hide the link.
       hasWrapped.data

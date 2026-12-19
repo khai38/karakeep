@@ -111,6 +111,7 @@ function DroppableListSidebarItem({
 
   return (
     <SidebarItem
+      as="div"
       collapseButton={
         node.children.length > 0 ? (
           <CollapsibleTriggerChevron
@@ -145,7 +146,11 @@ function DroppableListSidebarItem({
             size="none"
             variant="ghost"
             className="relative"
-            aria-label={t("actions.more_options")}
+            aria-label={
+              numBookmarks === undefined
+                ? t("actions.more_options")
+                : `${t("actions.more_options")} (${numBookmarks})`
+            }
           >
             <MoreHorizontal
               className={cn(
@@ -222,8 +227,8 @@ export default function AllLists({
   }, [isViewingSharedList, sharedListsOpen]);
 
   return (
-    <ul className="sidebar-scrollbar max-h-full gap-y-2 overflow-auto text-sm">
-      <li className="flex justify-between pb-3">
+    <div className="sidebar-scrollbar max-h-full gap-y-2 overflow-auto text-sm">
+      <div className="flex justify-between pb-3">
         <p className="pl-2 text-xs uppercase tracking-wider text-muted-foreground">
           Lists
         </p>
@@ -235,8 +240,9 @@ export default function AllLists({
             />
           </button>
         </EditListModal>
-      </li>
+      </div>
       <SidebarItem
+        as="div"
         collapseButton={<span className="size-4" />}
         logo={<span className="text-lg">📋</span>}
         name={t("lists.all_lists")}
@@ -245,6 +251,7 @@ export default function AllLists({
         right={<InvitationNotificationBadge />}
       />
       <SidebarItem
+        as="div"
         collapseButton={<span className="size-4" />}
         logo={<span className="text-lg">⭐️</span>}
         name={t("lists.favourites")}
@@ -274,6 +281,7 @@ export default function AllLists({
       {hasSharedLists && (
         <Collapsible open={sharedListsOpen} onOpenChange={setSharedListsOpen}>
           <SidebarItem
+            as="div"
             collapseButton={
               <CollapsibleTriggerChevron
                 className="size-4"
@@ -309,6 +317,6 @@ export default function AllLists({
           </CollapsibleContent>
         </Collapsible>
       )}
-    </ul>
+    </div>
   );
 }

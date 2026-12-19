@@ -42,7 +42,7 @@ function CollapsibleTriggerChevron({
   return (
     <CollapsibleTrigger
       aria-label={ariaLabel}
-      className="flex shrink-0 rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="flex size-6 shrink-0 items-center justify-center rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <ChevronRight
         className={cn(!open ? "rotate-0" : "rotate-90", className)}

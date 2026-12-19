@@ -187,14 +187,19 @@ export default function SidebarVersion({
 
   if (!stableRelease || disableNewReleaseCheck) {
     return (
-      <Link
-        href={releasePageUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-auto flex items-center border-t pt-2 text-sm text-muted-foreground hover:underline"
-      >
-        {versionLabel}
-      </Link>
+      <div className="mt-auto flex flex-col gap-1 border-t pt-2 text-sm text-muted-foreground">
+        <Link
+          href={releasePageUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center hover:underline"
+        >
+          {versionLabel}
+        </Link>
+        <Link href="/source" className="text-xs hover:underline">
+          AGPL-3.0 · Source / Mã nguồn
+        </Link>
+      </div>
     );
   }
 
@@ -222,6 +227,12 @@ export default function SidebarVersion({
             </span>
           )}
         </button>
+        <Link
+          href="/source"
+          className="mt-1 block text-xs text-muted-foreground hover:underline"
+        >
+          AGPL-3.0 · Source / Mã nguồn
+        </Link>
       </div>
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="max-w-3xl">

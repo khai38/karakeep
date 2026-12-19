@@ -73,3 +73,6 @@ auth_failures.log
 .codex
 .claude/worktrees
 jean.json
+
+# AGPL corresponding source archive (generated at build/deploy time)
+apps/web/public/agpl/*.tar.gz

@@ -20,6 +20,7 @@ export default function SidebarItem({
   onDragOver,
   onDragEnter,
   onDragLeave,
+  as = "li",
 }: {
   name: string;
   logo: React.ReactNode;
@@ -36,13 +37,15 @@ export default function SidebarItem({
   onDragOver?: React.DragEventHandler;
   onDragEnter?: React.DragEventHandler;
   onDragLeave?: React.DragEventHandler;
+  as?: "li" | "div";
 }) {
   const currentPath = usePathname();
   const isActive =
     path == currentPath ||
     (matchSubPaths && currentPath.startsWith(`${path}/`));
+  const Tag = as;
   return (
-    <li
+    <Tag
       className={cn(
         "relative flex justify-between rounded-lg text-sm transition-colors hover:bg-accent",
         isActive ? "bg-accent/50 text-foreground" : "text-muted-foreground",
@@ -71,6 +74,6 @@ export default function SidebarItem({
         </Link>
       </div>
       {right}
-    </li>
+    </Tag>
   );
 }
