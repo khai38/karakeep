@@ -1746,6 +1746,34 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
+  tools/v5-migration:
+    dependencies:
+      '@karakeep/db':
+        specifier: workspace:^0.1.0
+        version: link:../../packages/db
+      '@karakeep/shared-server':
+        specifier: workspace:^0.1.0
+        version: link:../../packages/shared-server
+      better-sqlite3:
+        specifier: ^13.0.3
+        version: 13.0.3
+    devDependencies:
+      '@karakeep/tsconfig':
+        specifier: workspace:^0.1.0
+        version: link:../../tooling/typescript
+      '@types/better-sqlite3':
+        specifier: ^7.6.11
+        version: 7.6.13
+      oxlint:
+        specifier: ^1.87.0
+        version: 1.87.0
+      tsx:
+        specifier: ^4.23.13
+        version: 4.23.13
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
 packages:
 
   2g@1.0.1:

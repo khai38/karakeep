@@ -70,6 +70,19 @@ const allEnv = z.object({
   TURNSTILE_SECRET_KEY: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_BASE_URL: z.string().url().optional(),
+  TOPICSCANNER_MONTHLY_BUDGET_USD: z.coerce.number().nonnegative().optional(),
+  TOPICSCANNER_TIMEZONE: z.string().default("Asia/Ho_Chi_Minh"),
+  TOPICSCANNER_LLM_MODEL: z.string().optional(),
+  TOPICSCANNER_LLM_MAX_OUTPUT_TOKENS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(6000),
+  TOPICSCANNER_LLM_REASONING_EFFORT: z
+    .enum(["none", "low", "medium", "high"])
+    .optional(),
+  SEARXNG_URL: z.string().url().optional(),
+  APIFY_TOKEN: z.string().optional(),
   OPENAI_PROXY_URL: z.string().url().optional(),
   OPENAI_TIMEOUT_SEC: z.coerce.number().positive().optional(),
   OPENAI_SERVICE_TIER: z.enum(["auto", "default", "flex"]).optional(),
@@ -422,6 +435,15 @@ const serverConfigSchema = allEnv.transform((val, ctx) => {
     problemReports: {
       enabled: !!val.PROBLEM_REPORTS_EMAIL,
       email: val.PROBLEM_REPORTS_EMAIL,
+    },
+    topics: {
+      defaultMonthlyBudgetUsd: val.TOPICSCANNER_MONTHLY_BUDGET_USD,
+      timezone: val.TOPICSCANNER_TIMEZONE,
+      llmModel: val.TOPICSCANNER_LLM_MODEL ?? val.INFERENCE_TEXT_MODEL,
+      llmMaxOutputTokens: val.TOPICSCANNER_LLM_MAX_OUTPUT_TOKENS,
+      llmReasoningEffort: val.TOPICSCANNER_LLM_REASONING_EFFORT,
+      searxngUrl: val.SEARXNG_URL,
+      apifyToken: val.APIFY_TOKEN,
     },
     inference: {
       isConfigured: !!val.OPENAI_API_KEY || !!val.OLLAMA_BASE_URL,

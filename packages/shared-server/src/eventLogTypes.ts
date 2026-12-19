@@ -220,6 +220,14 @@ type EventLogInternal =
       ["event.name"]: "subscription.in_app_webhook_received";
       "revenuecat.event_type"?: string;
       "revenuecat.synced_users_count"?: number;
+    }
+  | {
+      ["event.name"]: "topicScanWorker.run";
+      "scan.id"?: number;
+    }
+  | {
+      ["event.name"]: "topicFormatWorker.run";
+      "scan.id"?: number;
     };
 
 interface CommonEventLogFields {

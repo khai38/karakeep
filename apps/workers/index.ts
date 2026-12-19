@@ -18,6 +18,8 @@ import {
   shutdownEventLogger,
   shutdownTracing,
   startQueue,
+  TopicFormatQueue,
+  TopicScanQueue,
   VideoWorkerQueue,
   WebhookQueue,
 } from "@karakeep/shared-server";
@@ -32,6 +34,9 @@ let backupSchedulingWorker:
   | undefined;
 let feedRefreshingWorker:
   | typeof import("./workers/feedWorker").FeedRefreshingWorker
+  | undefined;
+let topicSchedulerWorker:
+  | typeof import("./workers/topicWorker").TopicSchedulerWorker
   | undefined;
 
 const workerBuilders = {
@@ -101,6 +106,24 @@ const workerBuilders = {
     backupSchedulingWorker = BackupSchedulingWorker;
     await BackupQueue.ensureInit();
     return BackupWorker.build();
+  },
+  topics: async () => {
+    const { TopicFormatWorker, TopicSchedulerWorker, TopicScanWorker } =
+      await import("./workers/topicWorker");
+    topicSchedulerWorker = TopicSchedulerWorker;
+    await TopicScanQueue.ensureInit();
+    await TopicFormatQueue.ensureInit();
+    const scanWorker = await TopicScanWorker.build();
+    const formatWorker = await TopicFormatWorker.build();
+    return {
+      run: async () => {
+        await Promise.all([scanWorker.run(), formatWorker.run()]);
+      },
+      stop: () => {
+        scanWorker.stop();
+        formatWorker.stop();
+      },
+    };
   },
 } as const;
 
@@ -192,6 +215,9 @@ async function main() {
   if (workers.some((w) => w.name === "backup")) {
     backupSchedulingWorker?.start();
   }
+  if (workers.some((w) => w.name === "topics")) {
+    topicSchedulerWorker?.start();
+  }
 
   // Start import polling worker
   let importWorker = null;
@@ -223,6 +249,9 @@ async function main() {
   }
   if (workers.some((w) => w.name === "backup")) {
     backupSchedulingWorker?.stop();
+  }
+  if (workers.some((w) => w.name === "topics")) {
+    topicSchedulerWorker?.stop();
   }
   if (importWorker) {
     importWorker.stop();

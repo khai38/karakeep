@@ -10,6 +10,7 @@ import {
   sqliteTable,
   text,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
 import type { ZApiKeyScope } from "@karakeep/shared/types/apiKeys";
@@ -1134,6 +1135,594 @@ export const importStagingBookmarks = sqliteTable(
       isb.status,
       isb.processingStartedAt,
     ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// TopicScanner domain (V6 port). Integer autoincrement ids mirror the legacy
+// Postgres schema so the V5 -> V6 migration can preserve ids.
+// ---------------------------------------------------------------------------
+
+const tsCreatedAt = () =>
+  integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date());
+const tsUpdatedAt = () =>
+  integer("updated_at", { mode: "timestamp_ms" })
+    .$defaultFn(() => new Date())
+    .$onUpdate(() => new Date());
+
+export const tsTopics = sqliteTable(
+  "ts_topics",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    rawInput: text("raw_input"),
+    brief: text("brief", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    queries: text("queries", { mode: "json" })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    timeWindow: text("time_window", {
+      enum: ["24h", "7d", "30d", "all"],
+    })
+      .notNull()
+      .default("7d"),
+    mode: text("mode", { enum: ["once", "watch"] })
+      .notNull()
+      .default("once"),
+    frequencyHours: integer("frequency_hours"),
+    watchUntil: integer("watch_until", { mode: "timestamp_ms" }),
+    status: text("status", { enum: ["active", "stopped"] })
+      .notNull()
+      .default("active"),
+    nextScanAt: integer("next_scan_at", { mode: "timestamp_ms" }),
+    lastYoutubeScanAt: integer("last_youtube_scan_at", {
+      mode: "timestamp_ms",
+    }),
+    searchNorm: text("search_norm").notNull().default(""),
+    createdAt: tsCreatedAt(),
+    updatedAt: tsUpdatedAt(),
+  },
+  (t) => [
+    index("ts_topics_owner_idx").on(t.ownerId),
+    index("ts_topics_status_next_idx").on(t.status, t.nextScanAt),
+  ],
+);
+
+export const tsTopicShares = sqliteTable(
+  "ts_topic_shares",
+  {
+    topicId: integer("topic_id")
+      .notNull()
+      .references(() => tsTopics.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: tsCreatedAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.topicId, t.userId] }),
+    index("ts_topic_shares_user_idx").on(t.userId),
+  ],
+);
+
+export const tsTopicViews = sqliteTable(
+  "ts_topic_views",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    topicId: integer("topic_id")
+      .notNull()
+      .references(() => tsTopics.id, { onDelete: "cascade" }),
+    lastSeenScanId: integer("last_seen_scan_id").references(() => tsScans.id, {
+      onDelete: "set null",
+    }),
+    updatedAt: tsUpdatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.topicId] })],
+);
+
+export const tsDocuments = sqliteTable(
+  "ts_documents",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    canonicalUrl: text("canonical_url").notNull().unique(),
+    url: text("url").notNull(),
+    source: text("source").notNull(),
+    domain: text("domain").notNull(),
+    title: text("title").notNull(),
+    text: text("text").notNull().default(""),
+    publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    publishedDateOnly: integer("published_date_only", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    author: text("author"),
+    contentHash: text("content_hash").notNull(),
+    fullText: integer("full_text", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    etag: text("etag"),
+    lastModified: text("last_modified"),
+    fetchedAt: integer("fetched_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    searchNorm: text("search_norm").notNull().default(""),
+    createdAt: tsCreatedAt(),
+  },
+  (t) => [
+    index("ts_documents_domain_idx").on(t.domain),
+    index("ts_documents_content_hash_idx").on(t.contentHash),
+  ],
+);
+
+export const tsDocumentSnapshots = sqliteTable(
+  "ts_document_snapshots",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    documentId: integer("document_id")
+      .notNull()
+      .references(() => tsDocuments.id, { onDelete: "restrict" }),
+    version: integer("version").notNull(),
+    contentHash: text("content_hash").notNull(),
+    url: text("url").notNull(),
+    source: text("source").notNull(),
+    domain: text("domain").notNull(),
+    title: text("title").notNull(),
+    author: text("author"),
+    publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    publishedDateOnly: integer("published_date_only", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    text: text("text").notNull().default(""),
+    fullText: integer("full_text", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    fetchedAt: integer("fetched_at", { mode: "timestamp_ms" }).notNull(),
+    createdAt: tsCreatedAt(),
+  },
+  (t) => [
+    unique("ts_snapshots_doc_hash_uq").on(t.documentId, t.contentHash),
+    unique("ts_snapshots_doc_version_uq").on(t.documentId, t.version),
+    unique("ts_snapshots_id_doc_uq").on(t.id, t.documentId),
+    index("ts_snapshots_document_idx").on(t.documentId),
+  ],
+);
+
+export const tsTopicDocuments = sqliteTable(
+  "ts_topic_documents",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    topicId: integer("topic_id")
+      .notNull()
+      .references(() => tsTopics.id, { onDelete: "cascade" }),
+    documentId: integer("document_id")
+      .notNull()
+      .references(() => tsDocuments.id, { onDelete: "cascade" }),
+    refNo: integer("ref_no").notNull(),
+    firstSeenAt: tsCreatedAt(),
+  },
+  (t) => [
+    unique("ts_topic_documents_topic_ref_uq").on(t.topicId, t.refNo),
+    unique("ts_topic_documents_topic_doc_uq").on(t.topicId, t.documentId),
+  ],
+);
+
+export const tsTopicSeenUrls = sqliteTable(
+  "ts_topic_seen_urls",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    topicId: integer("topic_id")
+      .notNull()
+      .references(() => tsTopics.id, { onDelete: "cascade" }),
+    canonicalUrl: text("canonical_url").notNull(),
+    firstSeenAt: tsCreatedAt(),
+  },
+  (t) => [
+    unique("ts_topic_seen_urls_topic_url_uq").on(t.topicId, t.canonicalUrl),
+  ],
+);
+
+export const tsScans = sqliteTable(
+  "ts_scans",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    topicId: integer("topic_id")
+      .notNull()
+      .references(() => tsTopics.id, { onDelete: "cascade" }),
+    trigger: text("trigger", {
+      enum: ["manual", "schedule", "broaden"],
+    }).notNull(),
+    requestedBy: text("requested_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    status: text("status", {
+      enum: [
+        "queued",
+        "running",
+        "done",
+        "partial",
+        "failed",
+        "insufficient_data",
+      ],
+    })
+      .notNull()
+      .default("queued"),
+    progress: text("progress", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    counts: text("counts", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    error: text("error"),
+    createdAt: tsCreatedAt(),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [
+    index("ts_scans_topic_status_idx").on(t.topicId, t.status),
+    index("ts_scans_requested_created_idx").on(t.requestedBy, t.createdAt),
+  ],
+);
+
+export const tsScanDocuments = sqliteTable(
+  "ts_scan_documents",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    scanId: integer("scan_id")
+      .notNull()
+      .references(() => tsScans.id, { onDelete: "cascade" }),
+    documentId: integer("document_id")
+      .notNull()
+      .references(() => tsDocuments.id, { onDelete: "restrict" }),
+    relevance: integer("relevance").notNull().default(0),
+    readFull: integer("read_full", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    contentHash: text("content_hash").notNull(),
+    changeKind: text("change_kind").notNull().default("new"),
+    dateVerified: integer("date_verified", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    snapshotId: integer("snapshot_id").references(
+      () => tsDocumentSnapshots.id,
+      { onDelete: "restrict" },
+    ),
+  },
+  (t) => [
+    unique("ts_scan_documents_scan_doc_uq").on(t.scanId, t.documentId),
+    index("ts_scan_documents_snapshot_idx").on(t.snapshotId),
+  ],
+);
+
+export const tsSummaries = sqliteTable(
+  "ts_summaries",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    scanId: integer("scan_id")
+      .notNull()
+      .references(() => tsScans.id, { onDelete: "cascade" }),
+    format: text("format", {
+      enum: ["key_points", "timeline", "viewpoints", "article"],
+    }).notNull(),
+    content: text("content", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull(),
+    verifyReport: text("verify_report", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    model: text("model").notNull(),
+    createdBy: text("created_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    searchNorm: text("search_norm").notNull().default(""),
+    createdAt: tsCreatedAt(),
+  },
+  (t) => [unique("ts_summaries_scan_format_uq").on(t.scanId, t.format)],
+);
+
+export const tsExtractions = sqliteTable(
+  "ts_extractions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    contentHash: text("content_hash").notNull(),
+    promptVersion: text("prompt_version").notNull(),
+    model: text("model").notNull(),
+    claims: text("claims", { mode: "json" })
+      .$type<Record<string, unknown>[]>()
+      .notNull(),
+  },
+  (t) => [
+    unique("ts_extractions_cache_uq").on(
+      t.contentHash,
+      t.promptVersion,
+      t.model,
+    ),
+  ],
+);
+
+export const tsExtractionAttempts = sqliteTable(
+  "ts_extraction_attempts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    contentHash: text("content_hash").notNull(),
+    promptVersion: text("prompt_version").notNull(),
+    model: text("model").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    updatedAt: tsUpdatedAt(),
+  },
+  (t) => [
+    unique("ts_extraction_attempts_uq").on(
+      t.contentHash,
+      t.promptVersion,
+      t.model,
+    ),
+  ],
+);
+
+export const tsUsage = sqliteTable(
+  "ts_usage",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    kind: text("kind", { enum: ["llm", "source"] }).notNull(),
+    provider: text("provider").notNull(),
+    model: text("model"),
+    step: text("step").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    cachedTokens: integer("cached_tokens").notNull().default(0),
+    costUsd: real("cost_usd").notNull().default(0),
+    userId: text("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    topicId: integer("topic_id"),
+    scanId: integer("scan_id"),
+    createdAt: tsCreatedAt(),
+  },
+  (t) => [
+    index("ts_usage_created_idx").on(t.createdAt),
+    index("ts_usage_scan_idx").on(t.scanId),
+  ],
+);
+
+export const tsModelPrices = sqliteTable("ts_model_prices", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  model: text("model").notNull().unique(),
+  inputUsdPer1m: real("input_usd_per_1m").notNull().default(0),
+  outputUsdPer1m: real("output_usd_per_1m").notNull().default(0),
+  updatedAt: tsUpdatedAt(),
+  updatedBy: text("updated_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
+});
+
+export const tsSourcePrices = sqliteTable("ts_source_prices", {
+  source: text("source").primaryKey(),
+  unitCostUsd: real("unit_cost_usd").notNull().default(0),
+  updatedAt: tsUpdatedAt(),
+  updatedBy: text("updated_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
+});
+
+export const tsAppSettings = sqliteTable("ts_app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value", { mode: "json" }).$type<unknown>().notNull(),
+  updatedAt: tsUpdatedAt(),
+  updatedBy: text("updated_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
+});
+
+export const tsSourceConfigs = sqliteTable("ts_source_configs", {
+  name: text("name").primaryKey(),
+  enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+  config: text("config", { mode: "json" })
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default({}),
+  updatedAt: tsUpdatedAt(),
+});
+
+export const tsDomainBlocks = sqliteTable("ts_domain_blocks", {
+  domain: text("domain").primaryKey(),
+  createdAt: tsCreatedAt(),
+});
+
+export const tsYoutubeChannels = sqliteTable("ts_youtube_channels", {
+  channelId: text("channel_id").primaryKey(),
+  title: text("title").notNull(),
+  createdAt: tsCreatedAt(),
+});
+
+export const tsUserQuotas = sqliteTable("ts_user_quotas", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  maxWatched: integer("max_watched").notNull().default(30),
+  manualPerDay: integer("manual_per_day").notNull().default(30),
+  minFrequencyHours: integer("min_frequency_hours").notNull().default(1),
+});
+
+export const tsInputArchives = sqliteTable(
+  "ts_input_archives",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    topicId: integer("topic_id")
+      .notNull()
+      .references(() => tsTopics.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+    inputUrl: text("input_url").notNull(),
+    url: text("url").notNull(),
+    platform: text("platform"),
+    kind: text("kind").notNull(),
+    status: text("status", {
+      enum: ["pending", "done", "partial", "failed"],
+    })
+      .notNull()
+      .default("pending"),
+    error: text("error"),
+    title: text("title"),
+    author: text("author"),
+    publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    text: text("text").notNull().default(""),
+    attempts: integer("attempts").notNull().default(0),
+    archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
+    createdAt: tsCreatedAt(),
+  },
+  (t) => [
+    unique("ts_input_archives_topic_pos_uq").on(t.topicId, t.position),
+    index("ts_input_archives_topic_idx").on(t.topicId),
+  ],
+);
+
+export const tsSavedSources = sqliteTable(
+  "ts_saved_sources",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    documentId: integer("document_id")
+      .notNull()
+      .references(() => tsDocuments.id, { onDelete: "restrict" }),
+    snapshotId: integer("snapshot_id")
+      .notNull()
+      .references(() => tsDocumentSnapshots.id, { onDelete: "restrict" }),
+    sharedTopicId: integer("shared_topic_id").references(() => tsTopics.id, {
+      onDelete: "set null",
+    }),
+    note: text("note").notNull().default(""),
+    createdAt: tsCreatedAt(),
+    updatedAt: tsUpdatedAt(),
+    deletedAt: integer("deleted_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [
+    uniqueIndex("ts_saved_sources_owner_doc_active_uq")
+      .on(t.ownerId, t.documentId)
+      .where(sql`${t.deletedAt} is null`),
+    index("ts_saved_sources_owner_deleted_idx").on(t.ownerId, t.deletedAt),
+    index("ts_saved_sources_shared_topic_idx").on(t.sharedTopicId),
+  ],
+);
+
+export const tsAnnotations = sqliteTable(
+  "ts_annotations",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    savedSourceId: integer("saved_source_id").references(
+      () => tsSavedSources.id,
+      { onDelete: "cascade" },
+    ),
+    documentId: integer("document_id")
+      .notNull()
+      .references(() => tsDocuments.id, { onDelete: "restrict" }),
+    snapshotId: integer("snapshot_id")
+      .notNull()
+      .references(() => tsDocumentSnapshots.id, { onDelete: "restrict" }),
+    kind: text("kind", { enum: ["note", "highlight"] }).notNull(),
+    body: text("body").notNull().default(""),
+    quote: text("quote"),
+    charStart: integer("char_start"),
+    charEnd: integer("char_end"),
+    searchNorm: text("search_norm").notNull().default(""),
+    createdAt: tsCreatedAt(),
+    updatedAt: tsUpdatedAt(),
+  },
+  (t) => [
+    index("ts_annotations_owner_doc_idx").on(t.ownerId, t.documentId),
+    index("ts_annotations_saved_source_idx").on(t.savedSourceId),
+  ],
+);
+
+export const tsNotifications = sqliteTable(
+  "ts_notifications",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    topicId: integer("topic_id").references(() => tsTopics.id, {
+      onDelete: "cascade",
+    }),
+    scanId: integer("scan_id").references(() => tsScans.id, {
+      onDelete: "set null",
+    }),
+    kind: text("kind", {
+      enum: [
+        "scan_done",
+        "scan_partial",
+        "scan_failed",
+        "new_points",
+        "budget_alert",
+      ],
+    }).notNull(),
+    payload: text("payload", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    dedupeKey: text("dedupe_key"),
+    readAt: integer("read_at", { mode: "timestamp_ms" }),
+    createdAt: tsCreatedAt(),
+  },
+  (t) => [
+    uniqueIndex("ts_notifications_user_dedupe_uq")
+      .on(t.userId, t.dedupeKey)
+      .where(sql`${t.dedupeKey} is not null`),
+    index("ts_notifications_user_read_created_idx").on(
+      t.userId,
+      t.readAt,
+      t.createdAt,
+    ),
+  ],
+);
+
+export const tsAuditLogs = sqliteTable(
+  "ts_audit_logs",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    actorUserId: text("actor_user_id"),
+    action: text("action").notNull(),
+    resourceType: text("resource_type").notNull(),
+    resourceId: text("resource_id"),
+    metadata: text("metadata", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    requestId: text("request_id"),
+    createdAt: tsCreatedAt(),
+  },
+  (t) => [index("ts_audit_logs_created_idx").on(t.createdAt)],
+);
+
+export const tsAnalyticsEvents = sqliteTable(
+  "ts_analytics_events",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: text("user_id"),
+    event: text("event").notNull(),
+    props: text("props", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    createdAt: tsCreatedAt(),
+  },
+  (t) => [
+    index("ts_analytics_events_event_created_idx").on(t.event, t.createdAt),
+    index("ts_analytics_events_created_idx").on(t.createdAt),
+    index("ts_analytics_events_user_created_idx").on(t.userId, t.createdAt),
   ],
 );
 

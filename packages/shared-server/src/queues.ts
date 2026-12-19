@@ -390,3 +390,37 @@ export const BackupQueue = createDeferredQueue<ZBackupRequest>("backup_queue", {
   },
   keepFailedJobs: false,
 });
+
+// TopicScanner scan pipeline
+export const zTopicScanRequestSchema = z.object({
+  scanId: z.number().int().positive(),
+});
+export type ZTopicScanRequest = z.input<typeof zTopicScanRequestSchema>;
+
+export const TopicScanQueue = createDeferredQueue<ZTopicScanRequest>(
+  "topic_scan_queue",
+  {
+    defaultJobArgs: {
+      numRetries: 1,
+    },
+    keepFailedJobs: false,
+  },
+);
+
+// TopicScanner on-demand formats (timeline, viewpoints, article)
+export const zTopicFormatRequestSchema = z.object({
+  scanId: z.number().int().positive(),
+  format: z.enum(["timeline", "viewpoints", "article"]),
+  userId: z.string().nullable().optional(),
+});
+export type ZTopicFormatRequest = z.input<typeof zTopicFormatRequestSchema>;
+
+export const TopicFormatQueue = createDeferredQueue<ZTopicFormatRequest>(
+  "topic_format_queue",
+  {
+    defaultJobArgs: {
+      numRetries: 2,
+    },
+    keepFailedJobs: false,
+  },
+);

@@ -6,3 +6,5 @@ export * from "./queues";
 export * from "./eventLogger";
 export * from "./tracing";
 export * from "./eventLogTypes";
+export * as topics from "./topics";
+export * from "./topics";
