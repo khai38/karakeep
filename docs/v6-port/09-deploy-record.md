@@ -16,7 +16,7 @@ Date: 2026-12-19 (UTC). Operator: autonomous V6 session. Host: `inet-vps-khaidin
 - Build log: `/home/khai/.cache/v6-work/docker-build.log`. Stages: monolith, pnpm install, web `next build --experimental-build-mode compile`, workers `tsdown`, db migrations, s6-overlay runtime (Node v26.15.1, yt-dlp, poppler, ffmpeg, libjemalloc).
 - No Python runtime: `docker run --rm --entrypoint sh karakeep-v6:local -c 'command -v python3 || echo NO_PYTHON3'` → `NO_PYTHON3`; same inside running `karakeep-v6-web-1` (`CONTAINER_NO_PYTHON3`). Only app code is Node/Next.js/workers/SQLite.
 - Local fresh-volume image smoke: container healthy `/api/health` 200; DB `/data/db.db` 1,011,712 bytes; 46 `ts_*` objects (26 base tables + FTS/trigger internals), 100 migration entries.
-- AGPL source offer: `/source` page + `/agpl/karakeep-v6-source.tar.gz` (83MB archive from git HEAD; no `.env`/DB/dump entries, verified by listing). Reachable in production (`/source` 200, archive HEAD 200).
+- AGPL source offer: `/source` page + `/agpl/karakeep-v6-source.tar.gz` (83MB archive from git HEAD; no `.env`/DB/dump entries, verified by listing). Reachable in production (`/source` 200, archive HEAD 200). Final archive regenerated from HEAD `a4f2bc3` (86M, sha256 `5d7538a324d9e45c5d051ed8b04942bf299ed51559df590921dd17ea13cf3af4`), image refreshed to 2.42GB and `karakeep-v6-web-1` recreated with cutover compose; remote container archive sha256 matches; production smoke re-run **7/7 PASS** after recreate (traefik routing took a few seconds to converge after container recreate; then topic/hub 200).
 
 ## 3. VPS deployment files
 
