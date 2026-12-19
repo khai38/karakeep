@@ -39,6 +39,9 @@ allowBuilds:
   "@swc/core": true
   better-sqlite3: true
   esbuild: true
+  # The postinstall only downloads optional CUDA/TensorRT GPU libraries; the
+  # CPU runtime used by the local embedding model is already bundled.
+  onnxruntime-node: false
   re2: true
   sharp: true
   tesseract.js: true
