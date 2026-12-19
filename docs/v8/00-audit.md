@@ -75,7 +75,7 @@ V5 legacy `/home/khai/dev/topic-scanner` và VPS dir `~/sites/topic.aisaoviet.co
 
 ## 5. Kết quả cuối V8 (Phase 8, 2026-12-19)
 
-- Code/deploy: image `karakeep-v6:local` `sha256:5bc3d4a93fbf86a7bb1afda307d9588d979e1f36997f0963a17536647f5489af`, `SERVER_VERSION=v8.0.0`, code commit `10e27a7`; tag local `v8.0.0` (docs-only commit sau), không push.
+- Code/deploy: image `karakeep-v6:local` `sha256:5bc3d4a93fbf86a7bb1afda307d9588d979e1f36997f0963a17536647f5489af`, `SERVER_VERSION=v8.0.0`, code commit `10e27a7`; docs commit `8b1f0f7`; tag annotated `v8.0.0` @ `8b1f0f7`; đã push branch + tag lên fork `khai38/karakeep` sau lệnh “Push ngay” (origin upstream không có quyền push).
 - Production health/version OK; migrations 106; workers đầy đủ; 6 bookmark thật tag/summary/embedding success; 16 topics; 12 assets; 15 tags admin; 0 QA leftovers; queue 0; Meili 6 docs; disk còn 21G/150G.
 - AI/vision: fix V8-B24..B28 (ASCII header, onnxruntime lib/external, yt-dlp 2026.12.12, bỏ `image_url.detail`); chi phí thật cuối `ts_usage` 1338 rows / 0.619756 USD.
 - Tests: shared 196, workers 163, trpc 590, web 111, mcp 60, api 28, mobile 497 pass; typecheck/lint/format pass; prod smoke 4/4, prod E2E 12/12, backup/rate-limit probe pass.

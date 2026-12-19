@@ -9,7 +9,7 @@
 - Các image trung gian trong quá trình fix prod (lịch sử build): `5b8c96ec02fd` (V8 đầu), `7d39dfde66db` (source page), `8da9eb974250` (ASCII X-Title), `140dbfb555b6` (libonnxruntime), `7097499ed19b` (external onnxruntime-node), `f6406c14b516` (yt-dlp 2026.12.12), `5bc3d4a93fbf` (bỏ `image_url.detail`, smoke vision tags).
 - Source archive V8 trong image: `apps/web/public/agpl/saoviet-v8.0.0-source.tar.gz`, size **96,609,536 B**, SHA-256 **`04095df734e3476f66c510541525d7fdffbc8851010587961a5754320cb8b418`**, tạo bằng `git archive --prefix=saoviet-v8.0.0/ HEAD | gzip -9` từ commit code `10e27a7`; copy backup VPS `~/sites/hub.aisaoviet.com/backups/saoviet-v8.0.0-source.tar.gz` mode 600. Archive chỉ chứa file tracked (không `.env`, DB, node_modules, archive khác).
 - `/source` liệt kê `saoviet-v8.0.0-source.tar.gz`; HTTP GET archive = 200 `application/gzip` `content-length: 96609536`, tải về sha khớp `04095df7...`. Archive V6/V7 giữ nguyên.
-- Commit docs cuối (gồm file này) là docs-only sau `10e27a7`; runtime code trong image/archive giống hệt tag local `v8.0.0` (tag trỏ commit cuối, không push). Ghi rõ để đối chiếu AGPL.
+- Commit docs cuối (`8b1f0f7`) là docs-only sau `10e27a7`; runtime code trong image/archive giống hệt tag annotated `v8.0.0` (trỏ `8b1f0f7`). Sau khi chủ dự án ra lệnh “Push ngay”, đã tạo fork `khai38/karakeep` (origin là upstream `karakeep-app/karakeep`, tài khoản chỉ có quyền pull) và push branch `feat/topicscanner-v6` + tag `v8.0.0`; commit docs bổ sung sau đó (ghi trạng thái push) chỉ nằm trên branch, không dời tag. Ghi rõ để đối chiếu AGPL.
 
 ## 2. Backup trước/sau deploy & restore drill
 
@@ -117,4 +117,4 @@ Chi tiết `14-backup-restore.md`: tag `karakeep-v6:v7-rollback` (`282f5d466d70.
 - TopicScanner revalidation/YouTube/Reddit/Medium mới unit/integration test; **không chạy scan thật prod** trong V8 (tránh chi phí/ghi dữ liệu thật); migration 0105 FTS đã chạy thật prod.
 - Per-user restore `ts_*` không chạy trên dữ liệu thật admin (chỉ integration tests + backup/export v2 prod).
 - Upstream docker `@karakeep/e2e_tests`/`@karakeep/plugins` tests không chạy do giới hạn disk/build cache môi trường; thay bằng E2E browser thật + tested suites.
-- Archive V8 = commit `10e27a7`; các commit docs sau không nằm trong archive (runtime code không đổi); không push.
+- Archive V8 = commit `10e27a7`; các commit docs sau không nằm trong archive (runtime code không đổi). Đã push lên fork `khai38/karakeep` (branch `feat/topicscanner-v6`, tag `v8.0.0` @ `8b1f0f7`) sau khi được phép; không push lên upstream `karakeep-app/karakeep`.

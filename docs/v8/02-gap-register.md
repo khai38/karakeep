@@ -27,7 +27,7 @@ Status cuối: `FIXED` (code + test + deploy/verify nếu áp dụng), `BLOCKED`
 | G-20 | V5 onboarding wizard | P3 | 6 | Giữ empty-state 4 bước hiện có, không thêm wizard trùng | DECIDED |
 | G-21 | PUBLIC_HOST mismatch, dead flags/legal/problem reports | P3 | 3/4 | Document `PUBLIC_HOST` compose-label alias; `CHAT_ENABLED` dead flag; legal/problem reports ẩn khi thiếu config | DECIDED |
 | G-22 | V7 regression sweep/ACL/tests | P0 | 4/7 | Full suites isolated pass; visibility/search/lists/import/backup tests; dev E2E 10/10, prod E2E 12/12 | FIXED |
-| G-23 | Tests/E2E/review/deploy/docs/archive/tag | P0 | 7/8 | Gates pass; independent review 7 findings fixed; image V8 deploy; backups/drill; QA cleanup sạch; docs 13/18; archive V8 + tag local `v8.0.0`; không push | FIXED |
+| G-23 | Tests/E2E/review/deploy/docs/archive/tag | P0 | 7/8 | Gates pass; independent review 7 findings fixed; image V8 deploy; backups/drill; QA cleanup sạch; docs 13/18; archive V8 + tag `v8.0.0`; đã push branch+tag lên fork `khai38/karakeep` sau khi được phép | FIXED |
 
 ## Blocker/decision thật còn lại
 

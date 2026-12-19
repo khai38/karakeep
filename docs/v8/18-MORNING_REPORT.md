@@ -5,7 +5,7 @@
 Đã khôi phục và deploy V8 **Sao Việt Bookmark** lên production `https://topic.aisaoviet.com` (project `karakeep-v6`, chỉ recreate `karakeep-v6-web-1`; V5 và container khác không bị chạm). Kiến trúc Karakeep native giữ nguyên (TS/Next.js/SQLite/Drizzle/Better Auth/tRPC/Liteque/Meilisearch, một `/data/db.db` + `/data/queue.db`); V7 Vietnamese-first, brand Sao Việt, nguồn AGPL, lưu cộng đồng mặc định + checkbox riêng tư, dữ liệu cũ private, giới hạn ngân sách đều được giữ.
 
 - Ảnh production cuối: `karakeep-v6:local` = `sha256:5bc3d4a93fbf86a7bb1afda307d9588d979e1f36997f0963a17536647f5489af`, `SERVER_VERSION=v8.0.0`, health `healthy`, `/api/version` = `v8.0.0`.
-- Code commit deploy/archive: `10e27a7`; tag local `v8.0.0` (docs commit cuối), **chưa push**.
+- Code commit deploy/archive: `10e27a7`; docs commit `8b1f0f7`; tag annotated `v8.0.0` trỏ `8b1f0f7`; đã push branch `feat/topicscanner-v6` + tag `v8.0.0` lên fork `khai38/karakeep` sau khi chủ dự án lệnh “Push ngay” (origin là upstream `karakeep-app/karakeep`, không có quyền push).
 - Source archive V8: `apps/web/public/agpl/saoviet-v8.0.0-source.tar.gz` 96,609,536 B sha256 `04095df734e3476f66c510541525d7fdffbc8851010587961a5754320cb8b418`, served `/agpl/...` HTTP 200; `/source` liệt kê; archive V6/V7 giữ.
 - Dữ liệu thật cuối: 6 bookmarks (3 private, 3 community) đều tag/summary/embedding **success**; 16 topics; 12 assets của admin; 15 tag admin; 0 QA leftovers; queue 0; Meili 6 docs; disk còn 21G/150G (87%).
 - Chi phí thật: `ts_usage` 1338 rows, tổng `0.619756` USD (gồm lịch sử TopicScanner + QA tests); các call V8 tốn ~0.005 USD; local embedding 0; không thêm provider/credit/API key.
@@ -40,7 +40,7 @@
 - **Per-user restore `ts_*`**: integration tests + export/backup prod, chưa restore trên dữ liệu thật admin.
 - **Upstream docker E2E/plugins tests**: không chạy do giới hạn disk/build cache môi trường; thay bằng E2E browser thật.
 - **QA cleanup log**: có 6 dòng error crawler lúc 15:39:17Z do xoá bookmark QA video khi job đang chạy (`FOREIGN KEY constraint failed`/`bookmark doesn't exist`); không liên quan dữ liệu thật, queue rỗng sau đó.
-- **Archive/docs**: archive tạo từ code commit `10e27a7`; commit docs cuối (gồm báo cáo này) là docs-only, không nằm trong archive; runtime code trùng tag local `v8.0.0`.
+- **Archive/docs**: archive tạo từ code commit `10e27a7`; commit docs cuối (gồm báo cáo này) là docs-only, không nằm trong archive; runtime code trùng tag `v8.0.0`. Commit docs bổ sung ghi trạng thái push nằm sau tag trên branch `feat/topicscanner-v6` (tag không dời).
 
 ## 5. Models/agents thực tế đã dùng
 
@@ -51,7 +51,7 @@
 
 ## 6. Bàn giao
 
-- Git: branch `feat/topicscanner-v6`, commit code tới `10e27a7` + commit docs/screenshots/logs cuối; tag local `v8.0.0`; **chưa push** (theo yêu cầu cần phép).
+- Git: branch `feat/topicscanner-v6`, commit code tới `10e27a7` + commit docs/screenshots/logs `8b1f0f7` + commit docs bổ sung trạng thái push; tag annotated `v8.0.0` @ `8b1f0f7`; đã push lên fork `khai38/karakeep` (https://github.com/khai38/karakeep), không push upstream.
 - Docs: `docs/v8/00…18` (trừ file này có 13), screenshots 12 dev + 16 prod, logs đầy đủ.
 - Rollback: `karakeep-v6:v7-rollback` (`282f5d466d70...`) + backup pre-v8 + `14-backup-restore.md`.
 - Việc chủ sản phẩm quyết định: cung cấp SMTP/IdP nếu muốn email/SSO thật; build APK trên máy có Android SDK/EAS; có muốn chạy scan thật kiểm Reddit/Medium/YouTube trên prod; có muốn push/tag remote.
