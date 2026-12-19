@@ -70,7 +70,7 @@ export default function SidebarVersion({
   const stableRelease = isStableRelease(effectiveChangelogVersion);
   const displayVersion = serverVersion ?? "unknown";
   const changelogDisplayVersion = effectiveChangelogVersion ?? displayVersion;
-  const versionLabel = `Sao Việt Bookmark v${displayVersion}`;
+  const versionLabel = `Sao Việt Bookmark ${displayVersion.startsWith("v") ? displayVersion : `v${displayVersion}`}`;
   const releasePageUrl = useMemo(() => {
     if (
       !effectiveChangelogVersion ||
