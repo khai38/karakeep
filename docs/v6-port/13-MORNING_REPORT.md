@@ -32,7 +32,7 @@ Ngày: 2026-12-19 (UTC). Trạng thái: **V6 đã chạy production tại `https
 - Per-user rate limit cho routes scan/preview mới chưa thêm (V6-OPEN-05); budget cap là kiểm soát chính.
 - DNS rebinding TOCTOU (V6-OPEN-01) và unknown-model price=0 (V6-OPEN-02) là residual đã ghi rõ trong bug tracker/security audit.
 - V5 worker đang dừng có chủ đích (freeze dữ liệu, tránh 2 scheduler cùng quét); sau ≥7 ngày (từ 2026-12-19) có thể quyết định giữ/archive V5; muốn rollback chỉ cần bỏ router V6 + `docker start topic-scanner-worker-1`.
-- Chưa cài cron backup tự động trên VPS (đã ghi lệnh trong `10-runbook.md` §5 và đã lưu backup pre/post migration); nên bật cron daily `VACUUM INTO`.
+- Cron backup daily đã bật lúc 08:46Z (`23 3 * * *` giờ VPS +07, script `backup-v6.sh`, thư mục `~/backups/karakeep-v6/`, giữ 14 ngày, log `backups/v6-backup.log`); chạy thử thành công, file `karakeep-v6-db-20261219T084647Z.db.gz` 3.9M đã verify integrity + counts.
 
 ## 5. Việc còn lại / theo dõi sau
 

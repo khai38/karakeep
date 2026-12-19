@@ -69,3 +69,7 @@ Procedure: stop V6 web (freeze DB, workers in same container stopped) → `docke
 - V6 data volume `karakeep-v6_data` (SQLite `/data/db.db` + queue.db), `karakeep-v6_meili-data`; stack `karakeep-v6` in `~/sites/hub.aisaoviet.com`.
 - V5 kept running (4/5 containers; worker intentionally stopped) with volumes for ≥7 days rollback window. Rollback: `docker compose -f docker-compose.v6.yml -f docker-compose.cutover.yml down` (or remove prod router via base compose `up -d web`) → V5 router wins again; `docker start topic-scanner-worker-1`.
 - Next watch: V6 scheduler will process due watched topics; monitor `/admin/topics` budget/usage/health and logs. Daily backup recommended in `10-runbook.md` §5 (not yet installed as system cron; documented).
+
+## 8. Post-deploy ops update
+
+- 2026-12-19T08:46Z: installed daily V6 DB backup cron for `khaidinh`: `23 3 * * * /home/khaidinh/sites/hub.aisaoviet.com/backup-v6.sh >> .../backups/v6-backup.log 2>&1` (existing crontab entries preserved; 23→25 lines; cron daemon active). Script (`docs/v6-port/deploy/backup-v6.sh`) runs `VACUUM INTO` + `PRAGMA integrity_check` inside container via bundled better-sqlite3, copies gz to `/home/khaidinh/backups/karakeep-v6/` mode 600, keeps 14 days. First run OK: `karakeep-v6-db-20261219T084647Z.db.gz` 4,003,196 bytes; restored copy verified integrity ok, topics 14, docs 398, admin user present.
