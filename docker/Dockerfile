@@ -243,9 +243,9 @@ RUN echo "--js-runtimes node" > /etc/yt-dlp.conf
 # image doesn't run whatever was uploaded last. yt-dlp has to keep up with site
 # changes, so bump this before cutting a release. The checksums come from the
 # release's SHA2-256SUMS file; verify them against the downloaded binaries.
-ARG YTDLP_VERSION=2026.10.26
-ARG YTDLP_LINUX_SHA256=767ba9dce7052aa196f8b12652f433d76de128ba168966fa84b6394d5e6c6795
-ARG YTDLP_LINUX_AARCH64_SHA256=e87e9533e89fe5889abaa21f5114dfe7756d6aa6219b83551add04d48b18e483
+ARG YTDLP_VERSION=2026.12.12
+ARG YTDLP_LINUX_SHA256=57fb976d662123be366065e364f0f4a8924007c2988c7b1ca3b309201333cc7a
+ARG YTDLP_LINUX_AARCH64_SHA256=13bfe554bc33a4c476a57f95484ddc3003a67d57381002ce2193005b84cbb81a
 RUN case ${TARGETARCH} in \
         "amd64")  YTDLP_FILE=yt-dlp_linux;         YTDLP_SHA256=${YTDLP_LINUX_SHA256} ;; \
         "arm64")  YTDLP_FILE=yt-dlp_linux_aarch64; YTDLP_SHA256=${YTDLP_LINUX_AARCH64_SHA256} ;; \

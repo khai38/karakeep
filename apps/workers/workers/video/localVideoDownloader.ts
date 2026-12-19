@@ -12,7 +12,12 @@ import logger from "@karakeep/shared/logger";
 import type { VideoDownloader } from "./common";
 import { getProxyAgent, resolveValidatedRedirectUrl } from "../../network";
 import { subprocessEnv } from "../utils/subprocessEnv";
-import { deleteVideoFile, findVideoFile, VIDEO_TMP_FOLDER } from "./common";
+import {
+  buildVideoFormatSelector,
+  deleteVideoFile,
+  findVideoFile,
+  VIDEO_TMP_FOLDER,
+} from "./common";
 
 function prepareYtDlpArguments(
   url: string,
@@ -24,11 +29,12 @@ function prepareYtDlpArguments(
   // network policy that blocks internal/private targets.
   const ytDlpArguments = [url];
   if (serverConfig.crawler.maxVideoDownloadSize > 0) {
+    const maxSize = serverConfig.crawler.maxVideoDownloadSize;
     ytDlpArguments.push(
       "-f",
-      `best[filesize<${serverConfig.crawler.maxVideoDownloadSize}M]`,
+      buildVideoFormatSelector(maxSize),
       "--max-filesize",
-      `${serverConfig.crawler.maxVideoDownloadSize}M`,
+      `${maxSize}M`,
     );
   }
 

@@ -360,7 +360,7 @@ const main = async () => {
             videoAssetId: video.id,
             videoSize: video.size,
             title: bm.title,
-            crawlStatus: bm.linkInfo?.crawlStatus,
+            crawlStatus: bm.content?.crawlStatus,
           };
         },
       );

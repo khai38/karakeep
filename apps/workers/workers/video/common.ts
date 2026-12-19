@@ -15,6 +15,15 @@ import logger from "@karakeep/shared/logger";
 /** Where the videos are downloaded to before they're saved as assets. */
 export const VIDEO_TMP_FOLDER = path.join(os.tmpdir(), "video_downloads");
 
+/**
+ * Format selector bounded by the configured size. YouTube increasingly reports
+ * filesize_approx instead of filesize; the trailing /best fallback is still
+ * capped by yt-dlp's --max-filesize.
+ */
+export function buildVideoFormatSelector(maxSizeMb: number) {
+  return `best[filesize<${maxSizeMb}M]/best[filesize_approx<${maxSizeMb}M]/best`;
+}
+
 export interface VideoDownloadRequest {
   jobId: string;
   /** The bookmark's URL, before any redirects. */
