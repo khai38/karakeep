@@ -1,0 +1,67 @@
+$ turbo typecheck
+• turbo 2.10.13
+
+   • Packages in scope: @karakeep/api, @karakeep/benchmarks, @karakeep/browser-extension, @karakeep/cli, @karakeep/compare-models, @karakeep/db, @karakeep/docs, @karakeep/e2e_tests, @karakeep/github, @karakeep/landing, @karakeep/mcp, @karakeep/mobile, @karakeep/open-api, @karakeep/plugins, @karakeep/sdk, @karakeep/seed-snapshot, @karakeep/shared, @karakeep/shared-react, @karakeep/shared-server, @karakeep/tailwind-config, @karakeep/trpc, @karakeep/tsconfig, @karakeep/v5-migration, @karakeep/web, @karakeep/workers, oxlint
+   • Running typecheck in 26 packages
+   • Remote caching disabled
+
+@karakeep/docs:typecheck: cache hit, replaying logs 9b2faf4bc63cc347
+@karakeep/docs:typecheck: $ tsc --noEmit
+@karakeep/shared-server:typecheck: cache miss, executing d44720e4e5a6ec3c
+@karakeep/landing:typecheck: cache hit, replaying logs ef512b688bde0576
+@karakeep/sdk:typecheck: cache hit, replaying logs 82d5ea457b192e29
+@karakeep/shared:typecheck: cache hit, replaying logs 218953de996ca401
+@karakeep/landing:typecheck: $ astro sync && tsc --noEmit
+@karakeep/landing:typecheck: 07:29:57 [vite] Re-optimizing dependencies because lockfile has changed
+@karakeep/landing:typecheck: 07:29:58 [vite] [optimizer] bundling dependencies...
+@karakeep/landing:typecheck: 07:30:06 [content] Syncing content
+@karakeep/landing:typecheck: 07:30:07 [content] Synced content
+@karakeep/landing:typecheck: 07:30:07 [types] Generated 11.30s
+@karakeep/shared:typecheck: $ tsc --noEmit
+@karakeep/mcp:typecheck: cache hit, replaying logs e52041707a1ea640
+@karakeep/sdk:typecheck: $ tsc --noEmit
+@karakeep/plugins:typecheck: cache hit, replaying logs fcd8a9836180bdaa
+@karakeep/tailwind-config:typecheck: cache hit, replaying logs 184b0dcd88c77ba5
+@karakeep/mcp:typecheck: $ tsc --noEmit
+@karakeep/db:typecheck: cache hit, replaying logs 623929f9a9ecce39
+@karakeep/open-api:typecheck: cache hit, replaying logs aca0430747325b66
+@karakeep/tailwind-config:typecheck: $ tsc --noEmit
+@karakeep/plugins:typecheck: $ tsc --noEmit
+@karakeep/v5-migration:typecheck: cache miss, executing 86d2ccbb01f0b8d2
+@karakeep/workers:typecheck: cache miss, executing 341500516d9797c9
+@karakeep/open-api:typecheck: $ tsc --noEmit
+@karakeep/db:typecheck: $ tsc --noEmit
+@karakeep/compare-models:typecheck: cache hit, replaying logs 84643f2a607df003
+@karakeep/compare-models:typecheck: $ tsc --noEmit
+@karakeep/trpc:typecheck: cache miss, executing 8ca49fbb6a068f65
+@karakeep/benchmarks:typecheck: cache miss, executing fa471f5e8e641516
+@karakeep/mobile:typecheck: cache miss, executing 8efd4c8f5521010c
+@karakeep/browser-extension:typecheck: cache miss, executing 41c7fec0d93ff8ee
+@karakeep/e2e_tests:typecheck: cache miss, executing 9ed14aea91ba1bfb
+@karakeep/api:typecheck: cache miss, executing 14758e03617b1a3f
+@karakeep/seed-snapshot:typecheck: cache miss, executing e9b05f0866dd59db
+@karakeep/seed-snapshot:typecheck: $ tsc --noEmit
+@karakeep/mobile:typecheck: $ tsc --noEmit
+@karakeep/api:typecheck: $ tsc --noEmit
+@karakeep/benchmarks:typecheck: $ tsc --noEmit
+@karakeep/browser-extension:typecheck: $ tsc --noEmit
+@karakeep/trpc:typecheck: $ tsc --noEmit
+@karakeep/workers:typecheck: $ tsc --noEmit
+@karakeep/shared-server:typecheck: $ tsc --noEmit
+@karakeep/v5-migration:typecheck: $ tsc --noEmit
+@karakeep/e2e_tests:typecheck: $ tsc --noEmit
+@karakeep/shared-react:typecheck: cache miss, executing 825820c1ef609cce
+@karakeep/shared-react:typecheck: $ tsc --noEmit
+@karakeep/cli:typecheck: cache miss, executing eff586cd754d4bfd
+@karakeep/cli:typecheck: $ tsc --noEmit
+@karakeep/web:typecheck: cache miss, executing 31b267347dd33957
+@karakeep/web:typecheck: $ next typegen && tsc --noEmit
+@karakeep/web:typecheck: Generating route types...
+@karakeep/web:typecheck: ✓ Types generated successfully
+
+ Tasks:    23 successful, 23 total
+Cached:    10 cached, 23 total
+  Time:    52.902s 
+
+ WARNING  no output files found for task @karakeep/browser-extension#typecheck. Please check your `outputs` key in `turbo.json`
+EXIT=0

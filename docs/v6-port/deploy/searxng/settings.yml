@@ -1,0 +1,55 @@
+use_default_settings: true
+
+server:
+  # Placeholder only: SearXNG reads the SEARXNG_SECRET env var itself and
+  # overrides this value (no YAML substitution happens here).
+  secret_key: "overridden-by-SEARXNG_SECRET-env"
+  limiter: false  # internal-only, never published to the host
+
+search:
+  formats:
+    - html
+    - json
+
+outgoing:
+  # Per-engine wait; the app's own search timeout is far longer, and an
+  # engine that misses it is reported in `unresponsive_engines` (N-32).
+  request_timeout: 4.0
+  max_request_timeout: 8.0
+
+# Engine set for a server IP (fix wave E2E-6, N-32). Probed from this host on
+# 2026-12-17 with direct queries ("Fed rate decision", "giá vàng hôm nay",
+# "site:reddit.com …"):
+#   brave       answers, honours time_range (18 results for "week") -> on
+#   yahoo       answers, honours time_range                         -> on
+#   bing        answers without time_range (0 with "week")          -> on
+#   mojeek      inactive upstream by default; answers               -> on
+#   duckduckgo  CAPTCHA / timeout on every query                    -> off
+#   google cse  "Suspended: too many requests"                      -> off
+#   qwant       "access denied"                                     -> off
+#   startpage   proof-of-work CAPTCHA upstream                      -> stays off
+# Brave rate-limits bursts: after about 10 probe queries in a few minutes it
+# answered "too many requests", and SearXNG then suspends it for 180 s
+# (SearxEngineTooManyRequests default; CAPTCHA 3600 s). Yahoo, mojeek and
+# bing carry the searches meanwhile, and the app notes the missing engine.
+# The app sends at most 3 searches at a time (SEARCH_CONCURRENCY), so no
+# engine is hammered.
+engines:
+  - name: brave
+    disabled: false
+  - name: yahoo
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: mojeek
+    inactive: false
+    disabled: false
+    timeout: 6.0  # slower than the others; missed 4 s once in the probe
+  - name: duckduckgo
+    disabled: true
+  - name: google cse
+    disabled: true
+  - name: qwant
+    disabled: true
+  - name: google
+    disabled: true

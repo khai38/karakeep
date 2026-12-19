@@ -1,0 +1,10 @@
+services:
+  web:
+    labels:
+      - traefik.http.routers.topic-v6-prod.rule=Host(`topic.aisaoviet.com`)
+      - traefik.http.routers.topic-v6-prod.entrypoints=websecure
+      - traefik.http.routers.topic-v6-prod.priority=1000
+      - traefik.http.routers.topic-v6-prod.tls.certresolver=letsencrypt
+      - traefik.http.routers.topic-v6-prod.middlewares=topic-v6-hub-headers
+      - traefik.http.routers.topic-v6-prod.service=topic-v6-prod
+      - traefik.http.services.topic-v6-prod.loadbalancer.server.port=3000

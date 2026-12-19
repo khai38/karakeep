@@ -1,0 +1,92 @@
+name: karakeep-v6
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    image: karakeep-v6:local
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /data
+      MEILI_ADDR: http://meilisearch:7700
+      BROWSER_WEB_URL: http://chrome:9222
+    volumes:
+      - data:/data
+    ports:
+      # Loopback only: smoke tests. Traefik reaches the app over traefik-public.
+      - "127.0.0.1:${V6_WEB_PORT:-8094}:3000"
+    networks:
+      - internal
+      - traefik-public
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-public
+      - traefik.http.routers.topic-v6-hub.rule=Host(`${PUBLIC_HOST:-hub.aisaoviet.com}`)
+      - traefik.http.routers.topic-v6-hub.entrypoints=websecure
+      - traefik.http.routers.topic-v6-hub.tls.certresolver=letsencrypt
+      - traefik.http.routers.topic-v6-hub.middlewares=topic-v6-hub-headers
+      - traefik.http.routers.topic-v6-hub.service=topic-v6-hub
+      - traefik.http.services.topic-v6-hub.loadbalancer.server.port=3000
+      - traefik.http.middlewares.topic-v6-hub-headers.headers.contentTypeNosniff=true
+      - traefik.http.middlewares.topic-v6-hub-headers.headers.customFrameOptionsValue=SAMEORIGIN
+      - traefik.http.middlewares.topic-v6-hub-headers.headers.referrerPolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.topic-v6-hub-headers.headers.stsSeconds=31536000
+      - traefik.http.middlewares.topic-v6-hub-headers.headers.stsIncludeSubdomains=true
+    mem_limit: 4g
+    logging: *default-logging
+
+  chrome:
+    image: ghcr.io/karakeep-app/karakeep-chrome:release
+    restart: unless-stopped
+    init: true
+    command:
+      - --disable-gpu
+      - --disable-dev-shm-usage
+      - --hide-scrollbars
+      - --disable-blink-features=AutomationControlled
+      - --window-size=1440,900
+    networks:
+      - internal
+    mem_limit: 1500m
+    logging: *default-logging
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.55.0
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meili-data:/meili_data
+    networks:
+      - internal
+    mem_limit: 768m
+    logging: *default-logging
+
+  searxng:
+    image: searxng/searxng:2026.12.12-24d2ed53d
+    restart: unless-stopped
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET}
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    networks:
+      - internal
+    mem_limit: 384m
+    logging: *default-logging
+
+volumes:
+  data:
+  meili-data:
+
+networks:
+  internal:
+  traefik-public:
+    external: true
