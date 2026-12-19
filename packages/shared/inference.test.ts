@@ -99,6 +99,26 @@ describe("OpenAIInferenceClient response_format", () => {
     expect(capturedBodies[0].response_format).toBeUndefined();
   });
 
+  it("sends image_url without the optional detail field", async () => {
+    const client = new OpenAIInferenceClient(makeConfig("structured"));
+
+    await client.inferFromImage("tag this image", "image/png", "BASE64", {
+      schema: tagSchema,
+    });
+
+    const body = capturedBodies[0] as {
+      messages: {
+        content: { type: string; image_url?: Record<string, unknown> }[];
+      }[];
+    };
+    const imagePart = body.messages[0].content.find(
+      (part) => part.type === "image_url",
+    );
+    expect(imagePart?.image_url).toEqual({
+      url: "data:image/png;base64,BASE64",
+    });
+  });
+
   it("keeps structured response_format for schema-backed text inference in structured mode", async () => {
     const client = new OpenAIInferenceClient(makeConfig("structured"));
 

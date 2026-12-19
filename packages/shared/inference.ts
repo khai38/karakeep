@@ -432,8 +432,9 @@ export class OpenAIInferenceClient implements InferenceClient {
               {
                 type: "image_url",
                 image_url: {
+                  // Some OpenAI-compatible providers reject the optional
+                  // detail field with "malformed JSON body".
                   url: `data:${contentType};base64,${image}`,
-                  detail: "low",
                 },
               },
             ],
