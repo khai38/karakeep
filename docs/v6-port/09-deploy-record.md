@@ -61,7 +61,7 @@ Procedure: stop V6 web (freeze DB, workers in same container stopped) → `docke
 5. Verified: `https://topic.aisaoviet.com/` → 307 `/signin`; `/api/health` → `{"status":"ok","message":"Web app is working"}` (V6); `/source` → 200 with V6 title; cert `CN=topic.aisaoviet.com` valid (existing Let's Encrypt cert 2026-12-17 → 2027-03-17 reused); `https://hub.aisaoviet.com` still serves V6 (307, `/source` 200).
 6. Read-only admin smoke against `https://topic.aisaoviet.com`: **7/7 PASS** (same checks; production admin bcrypt login works after cutover).
 7. Container diff before → after: +4 V6 containers (`karakeep-v6-{web,chrome,meilisearch,searxng}-1`), V5 worker stopped (`Up`→stopped, expected freeze), all other 31 containers unchanged. No Traefik restart/config edit, no DNS/Cloudflare/firewall change, no VPS reboot.
-8. Post-cutover logs: TopicScanner scan/format workers started; no application errors except one pre-cutover `Error: The Server Reference ID did not match the expected format. Received "y".` (Next prefetch/action parse from an early browser probe at 08:38:19, count 1, not reproduced after; tracked as low residual note). No scheduled scan fired before cutover (next due after 09:01Z; V6 scheduler enabled, V5 worker frozen).
+8. Post-cutover logs: TopicScanner scan/format workers started; no application errors except `Error: The Server Reference ID did not match the expected format. Received "y"/"x".` logged once per admin page probe during Playwright navigation (08:38:19 and 08:44:35; pages render, smoke 7/7 pass; tracked as V6-OPEN-11). No scheduled scan fired before cutover (next due after 09:01Z; V6 scheduler enabled, V5 worker frozen).
 
 ## 7. Post-deploy state
 

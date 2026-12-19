@@ -36,6 +36,7 @@ Status values: FIXED (verified by test/command), OPEN, RESIDUAL (documented risk
 | V6-OPEN-08 | Low | Data | V5 `archive_images` (27 rows) not migrated. | Out of V6 scope; documented `02-domain-map.md` / `05-migration.md`. Product owner to decide if ever needed. |
 | V6-OPEN-09 | Medium | Deploy | Production `TOPICSCANNER_LLM_MODEL`, `OPENAI_*`, `APIFY_TOKEN`, `SEARXNG_URL` must be filled on VPS `.env` before enabling scans. | Configured via secret env on VPS only; never committed. Recorded in `09-deploy-record.md` / `10-runbook.md`. |
 | V6-OPEN-10 | Low | Local dev | Reddit `fetch failed` errors in local sandbox; scheduled scans status `partial`. | Environment network, not code defect; recorded in `04-ai-quality.md`. |
+| V6-OPEN-11 | Low | Production logs | Next.js logs `Error: The Server Reference ID did not match the expected format. Received "y"/"x".` once per admin page probe (next `failed-to-find-server-action`); pages render and smoke 7/7 pass. | OPEN (non-blocking, log-only during Playwright navigation/prefetch); investigate upstream Next/route prefetch if recurs; tracked for follow-up. |
 
 ## Pre-existing baseline failures (not V6)
 
