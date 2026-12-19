@@ -27,6 +27,8 @@ function prepareYtDlpArguments(
     ytDlpArguments.push(
       "-f",
       `best[filesize<${serverConfig.crawler.maxVideoDownloadSize}M]`,
+      "--max-filesize",
+      `${serverConfig.crawler.maxVideoDownloadSize}M`,
     );
   }
 

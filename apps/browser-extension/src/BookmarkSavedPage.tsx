@@ -19,6 +19,7 @@ import { TitleEditor } from "./components/TitleEditor";
 import { Button, buttonVariants } from "./components/ui/button";
 import Spinner from "./Spinner";
 import { cn } from "./utils/css";
+import { useExtI18n } from "./utils/i18n";
 import usePluginSettings from "./utils/settings";
 import { MessageType } from "./utils/type";
 
@@ -67,14 +68,15 @@ export default function BookmarkSavedPage() {
   });
 
   const { settings } = usePluginSettings();
+  const { t } = useExtI18n();
   const { data: bookmark } = useAutoRefreshingBookmarkQuery({
     bookmarkId: bookmarkId ?? "",
   });
 
   if (!bookmarkId) {
     return (
-      <ErrorCallout title="Bookmark not found">
-        This bookmark doesn&apos;t exist.
+      <ErrorCallout title={t("saved.notFoundTitle")}>
+        {t("saved.notFoundBody")}
       </ErrorCallout>
     );
   }
@@ -95,14 +97,16 @@ export default function BookmarkSavedPage() {
   return (
     <div className="flex flex-col gap-5">
       {error && (
-        <ErrorCallout title="Couldn't delete bookmark">{error}</ErrorCallout>
+        <ErrorCallout title={t("saved.deleteError")}>{error}</ErrorCallout>
       )}
       <div className="flex items-start gap-3">
         <CircleCheck className="mt-0.5 size-5 shrink-0 text-green-600 dark:text-green-500" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="text-base font-semibold leading-tight">Hoarded!</p>
+          <p className="text-base font-semibold leading-tight">
+            {t("saved.hoarded")}
+          </p>
           <p className="truncate text-xs text-muted-foreground">
-            {subtitle ?? "Đã lưu vào Sao Việt Bookmark"}
+            {subtitle ?? t("save.savedSubtitle")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
@@ -116,7 +120,7 @@ export default function BookmarkSavedPage() {
             href={`${settings.address}/dashboard/preview/${bookmarkId}`}
           >
             <ExternalLink className="size-3.5" />
-            Open
+            {t("saved.open")}
           </a>
           <Button
             variant="ghost"
@@ -124,8 +128,8 @@ export default function BookmarkSavedPage() {
             onClick={() => deleteBookmark({ bookmarkId })}
             disabled={isPending}
             className="size-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-            aria-label="Delete bookmark"
-            title="Delete bookmark"
+            aria-label={t("common.deleteBookmark")}
+            title={t("common.deleteBookmark")}
           >
             {isPending ? (
               <Spinner className="size-4" />
@@ -135,19 +139,19 @@ export default function BookmarkSavedPage() {
           </Button>
         </div>
       </div>
-      <Section title="Title">
+      <Section title={t("saved.title")}>
         <TitleEditor bookmarkId={bookmarkId} />
       </Section>
-      <Section title="Note">
+      <Section title={t("saved.note")}>
         <NoteEditor bookmarkId={bookmarkId} />
       </Section>
-      <Section title="Tags">
+      <Section title={t("saved.tags")}>
         <div className="flex flex-wrap items-center gap-1.5">
           <TagList bookmarkId={bookmarkId} />
           <TagsSelector bookmarkId={bookmarkId} />
         </div>
       </Section>
-      <Section title="Lists">
+      <Section title={t("saved.lists")}>
         <div className="flex flex-col divide-y overflow-hidden rounded-lg border bg-card">
           {/* The picker sits above the lists so adding one doesn't push it
               (and its open dropdown) down. */}

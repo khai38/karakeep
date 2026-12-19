@@ -58,6 +58,9 @@ const zSettingsSchema = z.object({
   // Set once people have saved through the share sheet, or have seen or
   // dismissed the tip that shows them how.
   shareSheetTipSeen: z.boolean().optional().default(false),
+  // When true, items saved via the share sheet are private by default
+  // instead of sharing with the community.
+  shareSheetSavePrivate: z.boolean().optional().default(false),
   customHeaders: z.record(z.string(), z.string()).optional().default({}),
   // Reader settings (local device overrides)
   readerFontSize: z.number().int().min(12).max(24).optional(),
@@ -97,6 +100,7 @@ const useSettings = create<AppSettingsState>((set, get) => ({
       keepScreenOnWhileReading: false,
       showSidebar: true,
       shareSheetTipSeen: false,
+      shareSheetSavePrivate: false,
       customHeaders: {},
       toolbarActions: DEFAULT_TOOLBAR_ACTIONS,
       overflowActions: DEFAULT_OVERFLOW_ACTIONS,

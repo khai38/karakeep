@@ -821,7 +821,8 @@
       "account": "Tài khoản",
       "preferences": "Tùy chọn",
       "data": "Dữ liệu",
-      "automation": "Tự động hóa"
+      "automation": "Tự động hóa",
+      "support": "Hỗ trợ"
     },
     "preferences": {
       "nav": "Chung",
@@ -1014,7 +1015,10 @@
       "description": "Gửi lời mời tới người dùng mới tham gia Sao Việt Bookmark. Họ sẽ nhận email hướng dẫn tạo tài khoản và được gán vai trò \"user\".",
       "email": "Email",
       "created": "Ngày tạo",
-      "actions": "Hành động"
+      "actions": "Hành động",
+      "description_no_email": "Tạo lời mời và sao chép liên kết để gửi cho người dùng. Hệ thống chưa cấu hình email nên lời mời sẽ không được gửi tự động.",
+      "copy_link": "Sao chép liên kết mời",
+      "rotate_link": "Tạo liên kết mời mới"
     },
     "toasts": {
       "user_created": "Đã tạo người dùng",
@@ -1035,7 +1039,13 @@
       "embeddings_enqueued": "Đã xếp hàng tạo lại bản nhúng",
       "reprocess_enqueued": "Đã xếp hàng xử lý lại tệp đính kèm",
       "inference_enqueued": "Đã xếp hàng công việc suy luận",
-      "maintenance_enqueued": "Đã xếp hàng yêu cầu bảo trì quản trị!"
+      "maintenance_enqueued": "Đã xếp hàng yêu cầu bảo trì quản trị!",
+      "invite_created_copied": "Đã tạo lời mời. Liên kết mời đã được sao chép vào bộ nhớ tạm.",
+      "invite_created_manual": "Đã tạo lời mời nhưng chưa cấu hình email. Hãy sao chép liên kết mời và gửi cho người dùng.",
+      "invite_link_copied": "Đã sao chép liên kết mời.",
+      "invite_copy_failed": "Không thể sao chép liên kết mời. Hãy sao chép thủ công.",
+      "invite_resent_copied": "Đã tạo liên kết mời mới và sao chép vào bộ nhớ tạm.",
+      "invite_resent_manual": "Đã tạo liên kết mời mới nhưng chưa cấu hình email. Hãy sao chép liên kết và gửi cho người dùng."
     },
     "common": {
       "unlimited_placeholder": "Không giới hạn (để trống)",
@@ -1156,12 +1166,12 @@
     "share_list": "Chia sẻ danh sách",
     "rss": {
       "title": "Nguồn cấp RSS",
-      "description": "Bật nguồn cấp RSS cho danh sách này.",
+      "description": "Bật nguồn cấp RSS cho danh sách này. Khi bật, RSS chia sẻ mọi dấu trang trong danh sách, kể cả dấu trang riêng tư của chủ danh sách (dấu trang riêng tư của người khác vẫn được giữ kín), cho ai có liên kết; dấu trang không tự xuất hiện trong Cộng đồng hay tìm kiếm cộng đồng.",
       "feed_url": "URL nguồn cấp RSS"
     },
     "public_list": {
       "title": "Danh sách công khai",
-      "description": "Cho phép người khác xem danh sách này.",
+      "description": "Cho phép người khác xem danh sách này. Khi bật, liên kết công khai hiển thị mọi dấu trang trong danh sách, kể cả dấu trang riêng tư của chủ danh sách (dấu trang riêng tư của người khác vẫn được giữ kín); quyền riêng tư bên ngoài danh sách không thay đổi.",
       "share_link": "Chia sẻ liên kết"
     },
     "delete_list": {
@@ -2043,7 +2053,10 @@
     "onboarding_4": "Lưu nguồn, mở Tin liên quan và chia sẻ tri thức với cộng đồng",
     "onboarding_budget": "Mỗi lần quét và xem trước đều tính vào ngân sách AI của hệ thống; bạn có thể theo dõi mức sử dụng trong Cài đặt.",
     "onboarding_community": "Khám phá cộng đồng",
-    "onboarding_help": "Về Sao Việt Bookmark (nguồn AGPL)"
+    "onboarding_help": "Về Sao Việt Bookmark (nguồn AGPL)",
+    "archive_pending": "Đang lưu bản gốc…",
+    "archive_retry": "Lưu lại bản gốc",
+    "archive_retrying": "Đang xếp hàng lưu lại…"
   },
   "library": {
     "title": "Thư viện",
@@ -2237,7 +2250,8 @@
       "submit": "Đăng nhập",
       "forgot": "Quên mật khẩu?",
       "no_account": "Chưa có tài khoản?",
-      "signup_link": "Đăng ký"
+      "signup_link": "Đăng ký",
+      "forgot_unavailable": "Chức năng khôi phục mật khẩu chưa khả dụng vì hệ thống chưa cấu hình máy chủ email. Vui lòng liên hệ quản trị viên để được đặt lại mật khẩu."
     },
     "signup": {
       "unavailable_title": "Chưa thể đăng ký",
@@ -2276,7 +2290,10 @@
       "email_label": "Email",
       "email_placeholder": "Nhập địa chỉ email của bạn",
       "submit": "Gửi liên kết đặt lại",
-      "unexpected_error": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại."
+      "unexpected_error": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.",
+      "unavailable_title": "Chưa thể khôi phục mật khẩu",
+      "unavailable_desc": "Hệ thống chưa cấu hình gửi email nên không thể gửi liên kết đặt lại mật khẩu.",
+      "unavailable_alert": "Vui lòng liên hệ quản trị viên để được đặt lại mật khẩu."
     },
     "reset": {
       "title_success": "Đặt lại mật khẩu thành công",
@@ -2310,7 +2327,8 @@
       "signin": "Đăng nhập",
       "resend": "Gửi lại email xác minh",
       "sending": "Đang gửi...",
-      "back": "Quay lại đăng nhập"
+      "back": "Quay lại đăng nhập",
+      "email_not_configured": "Hệ thống chưa cấu hình gửi email nên không thể gửi lại thư xác minh. Vui lòng liên hệ quản trị viên."
     },
     "check_email": {
       "invalid_title": "Yêu cầu không hợp lệ",
@@ -2323,7 +2341,8 @@
       "resend_sent": "Đã gửi lại email xác minh tới địa chỉ của bạn.",
       "resend_failed": "Không gửi lại được email xác minh.",
       "sending": "Đang gửi...",
-      "resend": "Gửi lại email xác minh"
+      "resend": "Gửi lại email xác minh",
+      "email_not_configured": "Hệ thống chưa cấu hình gửi email. Vui lòng liên hệ quản trị viên để được hỗ trợ xác minh tài khoản."
     },
     "invite": {
       "loading_title": "Đang tải lời mời",
@@ -2536,5 +2555,67 @@
     "daily_quota": "Đã chạy {count}/{limit} lần hôm nay",
     "open_library": "Mở trong thư viện",
     "no_watch_sharee": "Chủ sở hữu chưa bật theo dõi tin liên quan."
+  },
+  "support": {
+    "common": {
+      "back": "Quay lại",
+      "downloads": "Tải xuống ứng dụng",
+      "help": "Trợ giúp",
+      "source": "Mã nguồn (AGPL-3.0)",
+      "agpl_note": "Sao Việt Bookmark — dựa trên Karakeep (AGPL-3.0). Mã nguồn tương ứng có tại trang Mã nguồn."
+    },
+    "help": {
+      "title": "Trợ giúp sử dụng Sao Việt Bookmark",
+      "intro": "Các hướng dẫn ngắn cho những việc thường gặp. Giao diện mặc định tiếng Việt; biểu tượng quả địa cầu trên thanh bên để đổi ngôn ngữ.",
+      "open_import": "Mở Nhập / Xuất dữ liệu",
+      "open_ai_settings": "Mở cài đặt AI",
+      "sections": {
+        "capture": {
+          "title": "Lưu trang và ghi chú",
+          "body": "Dán liên kết hoặc nội dung vào ô lưu mới. Với người dùng đã đăng nhập, mục lưu mặc định ở chế độ cộng đồng (người dùng khác đọc được, không công khai ra Internet); tích “Lưu riêng tư” nếu chỉ muốn mình xem. Có thể đổi lại quyền riêng tư của từng bookmark bất cứ lúc nào trong trang chi tiết. Tiện ích trình duyệt và ứng dụng di động dùng chung tài khoản này."
+        },
+        "organize": {
+          "title": "Tìm kiếm, thẻ và danh sách",
+          "body": "Gắn thẻ, thêm vào danh sách thủ công hoặc tạo danh sách thông minh bằng truy vấn (ví dụ tag:tin-tuc). Tìm kiếm từ khóa hoạt động luôn; tìm kiếm ngữ nghĩa dùng embedding chạy cục bộ và chỉ xuất hiện khi quản trị viên bật. Trang chi tiết có thể lưu bản PDF, ảnh chụp toàn trang, lưu trữ HTML khi nguồn gốc còn truy cập được, OCR văn bản ảnh tiếng Việt/Anh khi được bật và tải video theo yêu cầu khi được bật."
+        },
+        "ai": {
+          "title": "AI, chủ đề và tin mới",
+          "body": "AI có thể tự động gắn thẻ và tóm tắt bookmark nếu quản trị viên bật worker suy luận; mọi lệnh gọi đều đi qua ngân sách tháng và bị chặn khi vượt hạn mức, kèm thông báo tiếng Việt. Chủ đề (Topics) theo dõi tin theo từ khóa và tần suất; mục Tin mới và Tin liên quan dẫn về nguồn gốc kèm trích dẫn. Thư viện lưu nguồn và ghi chú/highlight lại để đọc về sau."
+        },
+        "sharing": {
+          "title": "Cộng đồng, danh sách công khai và RSS",
+          "body": "Bảng tin cộng đồng chỉ hiển thị các bookmark ở chế độ cộng đồng và chưa bị kiểm duyệt ẩn. Khi chủ sở hữu bật công khai một danh sách hoặc tạo liên kết RSS, người có liên kết xem được mọi bookmark được phép trong danh sách đó, kể cả bookmark riêng tư; việc này không làm bookmark xuất hiện trong bảng tin cộng đồng hay tìm kiếm cộng đồng. Bookmark bị kiểm duyệt ẩn luôn bị loại khỏi danh sách công khai."
+        },
+        "backup": {
+          "title": "Sao lưu, xuất và nhập dữ liệu",
+          "body": "Trang Nhập / Xuất tải về tệp JSON gồm bookmark (kèm quyền riêng tư), danh sách, chủ đề, thư viện, ghi chú, tin liên quan và thông báo. Khi nhập lại tệp JSON, quyền riêng tư được giữ nguyên; tệp xuất cũ không có trường quyền riêng tư sẽ mặc định riêng tư. Các tệp từ công cụ khác luôn được nhập ở chế độ riêng tư. Bản sao lưu tự động trong Cài đặt → Sao lưu dùng cùng định dạng này và sẽ khôi phục chủ đề ở trạng thái tạm dừng để tránh tự quét ngoài ý muốn."
+        },
+        "account": {
+          "title": "Tài khoản, lời mời và mật khẩu",
+          "body": "Hệ thống đóng đăng ký công khai; quản trị viên tạo lời mời và gửi liên kết. Nếu máy chủ chưa cấu hình email, giao diện sẽ nói rõ thay vì giả vờ gửi: quản trị viên sao chép liên kết mời, và đặt lại mật khẩu qua trang Quản trị. Quên mật khẩu, xác minh email và gửi lại lời mời chỉ hoạt động khi email đã được cấu hình. Cần trợ giúp thêm, hãy liên hệ quản trị viên hệ thống."
+        }
+      }
+    },
+    "downloads": {
+      "title": "Tải xuống Sao Việt Bookmark",
+      "intro": "Tiện ích trình duyệt, công cụ dòng lệnh và ứng dụng di động. Các nút chỉ xuất hiện khi bản dựng tương ứng đã được triển khai trên máy chủ này.",
+      "not_available": "Bản dựng chưa có sẵn trên máy chủ này.",
+      "mobile_unavailable": "Ứng dụng Android chưa có bản APK trên máy chủ này (cần bộ công cụ Android SDK để dựng). Bạn vẫn có thể dùng giao diện web trên điện thoại.",
+      "chrome_title": "Tiện ích Chrome / Edge / Cốc Cốc",
+      "chrome_body": "Tải tệp zip, giải nén, mở chrome://extensions, bật Chế độ dành cho nhà phát triển, chọn “Tải tiện ích đã giải nén” và trỏ tới thư mục vừa giải nén.",
+      "chrome_download": "Tải tiện ích Chrome (.zip)",
+      "firefox_title": "Tiện ích Firefox",
+      "firefox_body": "Tải tệp zip, giải nén, mở about:debugging#/runtime/this-firefox, chọn “Tải tiện ích tạm thời” và trỏ tới manifest.json trong thư mục vừa giải nén.",
+      "firefox_download": "Tải tiện ích Firefox (.zip)",
+      "cli_title": "CLI, MCP và SDK",
+      "cli_body": "Gói dòng lệnh hỗ trợ đăng nhập, lưu bookmark và migrate dữ liệu; máy chủ MCP và SDK dùng chung API v1 với khóa API. Migrate luôn giữ quyền riêng tư của bookmark nguồn hoặc đặt riêng tư nếu không có thông tin. Hướng dẫn chi tiết nằm trong tệp README của gói.",
+      "cli_download": "Tải bộ công cụ CLI/MCP/SDK (.tar.gz)",
+      "mobile_title": "Ứng dụng di động (Android / iOS)",
+      "mobile_body": "Mã nguồn ứng dụng Expo nằm trong gói mã nguồn AGPL. Bản APK chỉ được phát hành khi môi trường dựng có Android SDK.",
+      "mobile_download": "Tải APK Android",
+      "api_title": "API v1 và khóa API",
+      "api_body": "Tạo khóa API trong Cài đặt → Khóa API để dùng REST API, CLI hoặc MCP. Đặc tả OpenAPI công khai có tại /api/openapi.json.",
+      "api_keys_link": "Quản lý khóa API"
+    }
   }
 }

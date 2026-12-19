@@ -637,7 +637,9 @@
     "tip_title": "Lưu từ mọi ứng dụng",
     "tip_body": "Thêm Sao Việt Bookmark vào bảng chia sẻ để lưu liên kết mà không cần sao chép.",
     "tip_action": "Chỉ cho tôi cách",
-    "tip_dismiss": "Đóng mẹo"
+    "tip_dismiss": "Đóng mẹo",
+    "save_private": "Lưu riêng tư khi chia sẻ",
+    "save_private_footer": "Mặc định tắt: liên kết, văn bản, ảnh và PDF chia sẻ qua bảng chia sẻ sẽ ở chế độ cộng đồng. Bật để mọi mục lưu từ bảng chia sẻ luôn riêng tư."
   },
   "sharing": {
     "still_saving": "Vẫn đang lưu…",

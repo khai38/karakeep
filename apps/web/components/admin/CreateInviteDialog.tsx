@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
+import { useClientConfig } from "@/lib/clientConfig";
 import { useTranslation } from "@/lib/i18n/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -37,6 +38,7 @@ export default function CreateInviteDialog({
   children,
 }: CreateInviteDialogProps) {
   const { t } = useTranslation();
+  const clientConfig = useClientConfig();
   const api = useTRPC();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -58,10 +60,29 @@ export default function CreateInviteDialog({
 
   const createInviteMutation = useMutation(
     api.invites.create.mutationOptions({
-      onSuccess: () => {
-        toast({
-          description: t("admin.toasts.invite_sent"),
-        });
+      onSuccess: async (result) => {
+        if (result.emailSent) {
+          toast({
+            description: t("admin.toasts.invite_sent"),
+          });
+        } else {
+          let copied = false;
+          if (navigator.clipboard?.writeText) {
+            try {
+              await navigator.clipboard.writeText(result.inviteUrl);
+              copied = true;
+            } catch {
+              copied = false;
+            }
+          }
+          toast({
+            description: t(
+              copied
+                ? "admin.toasts.invite_created_copied"
+                : "admin.toasts.invite_created_manual",
+            ),
+          });
+        }
         queryClient.invalidateQueries(api.invites.list.pathFilter());
         setOpen(false);
         form.reset();
@@ -84,7 +105,9 @@ export default function CreateInviteDialog({
         <DialogHeader>
           <DialogTitle>{t("admin.invites.send_user_invitation")}</DialogTitle>
           <DialogDescription>
-            {t("admin.invites.description")}
+            {clientConfig.auth.emailConfigured
+              ? t("admin.invites.description")
+              : t("admin.invites.description_no_email")}
           </DialogDescription>
         </DialogHeader>
 

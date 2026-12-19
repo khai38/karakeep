@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { requestPasswordReset } from "@/lib/auth/client";
+import { useClientConfig } from "@/lib/clientConfig";
 import { useTranslation } from "@/lib/i18n/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, CheckCircle } from "lucide-react";
@@ -35,6 +36,7 @@ const forgotPasswordSchema = z.object({
 
 export default function ForgotPasswordForm() {
   const { t } = useTranslation();
+  const clientConfig = useClientConfig();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const router = useRouter();
@@ -55,6 +57,35 @@ export default function ForgotPasswordForm() {
     }
     setIsSubmitted(true);
   };
+
+  if (!clientConfig.auth.emailConfigured) {
+    return (
+      <Card className="w-full">
+        <CardHeader className="text-center">
+          <CardTitle className="text-xl font-semibold">
+            {t("auth.forgot.unavailable_title")}
+          </CardTitle>
+          <CardDescription>{t("auth.forgot.unavailable_desc")}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <Alert>
+            <AlertCircle className="size-4" />
+            <AlertDescription>
+              {t("auth.forgot.unavailable_alert")}
+            </AlertDescription>
+          </Alert>
+          <ActionButton
+            variant="outline"
+            loading={false}
+            onClick={() => router.push("/signin")}
+            className="w-full"
+          >
+            {t("auth.forgot.back")}
+          </ActionButton>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="w-full">

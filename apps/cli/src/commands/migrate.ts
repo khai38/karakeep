@@ -696,6 +696,9 @@ async function migrateBookmarks(
           createdAt: b.createdAt,
           crawlPriority: "low" as const,
           source: b.source === null ? undefined : b.source,
+          // Never let a migrated bookmark default to community visibility:
+          // preserve the source visibility when present, otherwise private.
+          visibility: b.visibility ?? ("private" as const),
         };
         let createdId: string | null = null;
         switch (b.content.type) {

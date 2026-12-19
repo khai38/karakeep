@@ -83,6 +83,7 @@ export class ImportSessionsService {
       listIds: string[];
       sourceAddedAt?: Date;
       archived?: boolean;
+      visibility?: "private" | "community";
     }[],
   ): Promise<void> {
     if (session.status !== "staging") {
@@ -115,6 +116,7 @@ export class ImportSessionsService {
         listIds: bookmark.listIds,
         sourceAddedAt: bookmark.sourceAddedAt,
         archived: bookmark.archived,
+        visibility: bookmark.visibility ?? "private",
         status: "pending" as const,
       })),
     );

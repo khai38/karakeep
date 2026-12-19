@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { sendVerificationEmail, verifyEmail } from "@/lib/auth/client";
+import { useClientConfig } from "@/lib/clientConfig";
 import { useTranslation } from "@/lib/i18n/client";
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle, Loader2, XCircle } from "lucide-react";
@@ -24,6 +25,7 @@ import {
 
 export default function VerifyEmailPage() {
   const { t } = useTranslation();
+  const clientConfig = useClientConfig();
   const searchParams = useSearchParams();
   const router = useRouter();
   const [status, setStatus] = useState<"loading" | "success" | "error">(
@@ -156,7 +158,12 @@ export default function VerifyEmailPage() {
                 </AlertDescription>
               </Alert>
               <div className="space-y-2">
-                {email && (
+                {email && !clientConfig.auth.emailConfigured && (
+                  <p className="text-center text-sm text-muted-foreground">
+                    {t("auth.verify.email_not_configured")}
+                  </p>
+                )}
+                {email && clientConfig.auth.emailConfigured && (
                   <Button
                     onClick={handleResendEmail}
                     variant="outline"

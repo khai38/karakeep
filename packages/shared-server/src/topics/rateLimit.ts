@@ -8,7 +8,11 @@ export type TopicRateLimitAction =
   | "scan"
   | "create"
   | "copy"
-  | "format";
+  | "format"
+  | "ai_summarize"
+  | "ai_retag"
+  | "ai_bulk"
+  | "archive_retry";
 
 const LIMITS: Record<
   TopicRateLimitAction,
@@ -19,6 +23,26 @@ const LIMITS: Record<
   create: { windowMs: 60_000, max: 10, label: "tạo chủ đề" },
   copy: { windowMs: 60_000, max: 10, label: "sao chép chủ đề" },
   format: { windowMs: 60_000, max: 5, label: "tạo định dạng tổng hợp" },
+  ai_summarize: {
+    windowMs: 5 * 60_000,
+    max: 20,
+    label: "tóm tắt bằng AI",
+  },
+  ai_retag: {
+    windowMs: 5 * 60_000,
+    max: 20,
+    label: "gắn thẻ lại bằng AI",
+  },
+  ai_bulk: {
+    windowMs: 10 * 60_000,
+    max: 10,
+    label: "chạy lại AI hàng loạt",
+  },
+  archive_retry: {
+    windowMs: 60_000,
+    max: 10,
+    label: "lưu lại bản gốc",
+  },
 };
 
 export class TopicRateLimitError extends Error {

@@ -14,16 +14,27 @@ import {
 } from "@karakeep/db/schema";
 import {
   AdminMaintenanceQueue,
+  AI_ROUTE_EMBEDDING,
+  AI_ROUTE_IMAGE_TAG,
+  AI_ROUTE_SUMMARY,
+  AI_ROUTE_TAG,
+  assertAiBudgetSync,
   AssetPreprocessingQueue,
+  BudgetExhaustedError,
   buildCrawlIdempotencyKey,
   EmbeddingsQueue,
+  enforceTopicRateLimitSync,
   FeedQueue,
   LinkCrawlerQueue,
   LowPriorityCrawlerQueue,
   OpenAIQueue,
   QueuePriority,
+  resolveAiProviderModel,
+  resolveEmbeddingProviderModel,
   SearchIndexingQueue,
+  TopicRateLimitError,
   triggerSearchReindex,
+  UnknownModelPriceError,
   VideoWorkerQueue,
   WebhookQueue,
   zSystemAdminMaintenanceTaskSchema,
@@ -54,6 +65,44 @@ const adminBookmarksProcedure = createAdminScopedProcedure("bookmarks");
 const adminJobsProcedure = createAdminScopedProcedure("jobs");
 const adminSystemProcedure = createAdminScopedProcedure("system");
 const adminUsersProcedure = createAdminScopedProcedure("users");
+
+function rethrowAiBudgetError(err: unknown): never {
+  if (err instanceof TRPCError) throw err;
+  if (err instanceof BudgetExhaustedError) {
+    throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: err.message });
+  }
+  if (err instanceof UnknownModelPriceError) {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: err.message });
+  }
+  if (err instanceof TopicRateLimitError) {
+    throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: err.message });
+  }
+  throw err;
+}
+
+function guardAdminAiRoute(
+  db: Parameters<typeof assertAiBudgetSync>[0],
+  route: string,
+  model: string,
+) {
+  try {
+    assertAiBudgetSync(db, route, model);
+  } catch (err) {
+    rethrowAiBudgetError(err);
+  }
+}
+
+function guardAdminAiRateLimit(
+  db: Parameters<typeof enforceTopicRateLimitSync>[0],
+  userId: string,
+  action: "ai_summarize" | "ai_retag",
+) {
+  try {
+    enforceTopicRateLimitSync(db, userId, action);
+  } catch (err) {
+    rethrowAiBudgetError(err);
+  }
+}
 
 function modifiedWithin(modifiedWithinSeconds?: number) {
   return modifiedWithinSeconds === undefined
@@ -341,6 +390,9 @@ export const adminAppRouter = router({
       const status = input?.status ?? "all";
       const modifiedAtFilter = modifiedWithin(input?.modifiedWithinSeconds);
 
+      const embeddingTarget = resolveEmbeddingProviderModel();
+      guardAdminAiRoute(ctx.db, AI_ROUTE_EMBEDDING, embeddingTarget.model);
+
       if (status === "all" && input?.modifiedWithinSeconds === undefined) {
         const vectorStore = await getVectorStoreClient();
         await vectorStore?.clearIndex();
@@ -441,6 +493,14 @@ export const adminAppRouter = router({
       }),
     )
     .mutation(async ({ input, ctx }) => {
+      const textTarget = resolveAiProviderModel("text");
+      if (input.type === "summarize") {
+        guardAdminAiRoute(ctx.db, AI_ROUTE_SUMMARY, textTarget.model);
+      } else {
+        const imageTarget = resolveAiProviderModel("image");
+        guardAdminAiRoute(ctx.db, AI_ROUTE_TAG, textTarget.model);
+        guardAdminAiRoute(ctx.db, AI_ROUTE_IMAGE_TAG, imageTarget.model);
+      }
       const statusFilter =
         input.status === "all"
           ? undefined
@@ -1029,6 +1089,18 @@ export const adminAppRouter = router({
         });
       }
 
+      guardAdminAiRateLimit(ctx.db, ctx.user.id, "ai_retag");
+      guardAdminAiRoute(
+        ctx.db,
+        AI_ROUTE_TAG,
+        resolveAiProviderModel("text").model,
+      );
+      guardAdminAiRoute(
+        ctx.db,
+        AI_ROUTE_IMAGE_TAG,
+        resolveAiProviderModel("image").model,
+      );
+
       await OpenAIQueue.enqueue(
         {
           bookmarkId: input.bookmarkId,
@@ -1061,6 +1133,13 @@ export const adminAppRouter = router({
           message: "Only link bookmarks can be summarized",
         });
       }
+
+      guardAdminAiRateLimit(ctx.db, ctx.user.id, "ai_summarize");
+      guardAdminAiRoute(
+        ctx.db,
+        AI_ROUTE_SUMMARY,
+        resolveAiProviderModel("text").model,
+      );
 
       await OpenAIQueue.enqueue(
         {

@@ -2,7 +2,9 @@
 // by the remote sandbox on behalf of asset preprocessing workers configured
 // with SANDBOX_REMOTE_URL.
 
+import fs from "node:fs";
 import os from "os";
+import path from "node:path";
 import { execa } from "execa";
 
 import serverConfig from "@karakeep/shared/config";
@@ -81,8 +83,16 @@ export const localAssetProcessor: AssetProcessor = {
       return null;
     }
     const { createWorker } = await import("tesseract.js");
+    const cachePath =
+      serverConfig.ocr.cacheDir ??
+      (serverConfig.dataDir
+        ? path.join(serverConfig.dataDir, "ocr-cache")
+        : os.tmpdir());
+    // Keep the traineddata cache directory present so a persistent volume can
+    // be pre-seeded and reused without re-downloading on every cold container.
+    fs.mkdirSync(cachePath, { recursive: true });
     const worker = await createWorker(serverConfig.ocr.langs, undefined, {
-      cachePath: serverConfig.ocr.cacheDir ?? os.tmpdir(),
+      cachePath,
     });
     // OCR runs in a worker thread that keeps going after the job times out.
     // terminate() (in the finally) stops it at once, but then recognize()'s

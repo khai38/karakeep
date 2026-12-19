@@ -9,6 +9,7 @@ export const DEFAULT_CLIENT_CONFIG: ZClientConfig = {
     disableSignups: false,
     disablePasswordAuth: false,
     oauthAutoRedirect: false,
+    emailConfigured: false,
   },
   turnstile: null,
   inference: {

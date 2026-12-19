@@ -4,12 +4,14 @@ import { getInMemoryDB } from "@karakeep/db/drizzle";
 import { schema } from "@karakeep/db";
 import { eq } from "drizzle-orm";
 
+import { assertAiBudgetSync, recordAiUsageSync } from "../aiBudget";
 import {
   BUDGET_EXHAUSTED,
   BudgetExhaustedError,
   budgetStatusSync,
   recordUsageSync,
   requireBudgetSync,
+  UnknownModelPriceError,
 } from "../budget";
 import { ensureSnapshotSync } from "../snapshots";
 import { ALERT_STATE_KEY, BUDGET_KEY, monthKey, setSetting } from "../settings";
@@ -132,6 +134,57 @@ describe("budget", () => {
     const db = freshDb();
     expect(budgetStatusSync(db).level).toBe("none");
     expect(() => requireBudgetSync(db)).not.toThrow();
+  });
+
+  it("blocks AI calls with unknown model price and records real usage with cached pricing", () => {
+    const db = freshDb();
+    expect(() =>
+      assertAiBudgetSync(db, "karakeep_tag", "unknown-model-x"),
+    ).toThrowError(UnknownModelPriceError);
+    expect(() =>
+      assertAiBudgetSync(db, "karakeep_tag", "deepseek-chat"),
+    ).not.toThrow();
+    const cost = recordAiUsageSync(db, {
+      route: "karakeep_tag",
+      provider: "openai-compatible",
+      model: "deepseek-chat",
+      userId: "member-1",
+      inputTokens: 1000,
+      outputTokens: 500,
+      cachedTokens: 400,
+    });
+    // deepseek-chat: 0.28 input, 0.42 output per 1M; cached tokens billed at input rate
+    expect(cost).toBeCloseTo((1000 * 0.28 + 500 * 0.42) / 1_000_000, 10);
+    const row = db.select().from(schema.tsUsage).all().at(-1);
+    expect(row).toMatchObject({
+      kind: "llm",
+      step: "karakeep_tag",
+      provider: "openai-compatible",
+      model: "deepseek-chat",
+      inputTokens: 1000,
+      outputTokens: 500,
+      cachedTokens: 400,
+      userId: "member-1",
+    });
+    expect(row?.costUsd).toBeCloseTo(cost, 10);
+  });
+
+  it("treats the local embedding model as explicitly zero-cost when budget is available", () => {
+    const db = freshDb();
+    expect(() =>
+      assertAiBudgetSync(
+        db,
+        "karakeep_embedding",
+        "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+      ),
+    ).not.toThrow();
+    const cost = recordAiUsageSync(db, {
+      route: "karakeep_embedding",
+      provider: "local",
+      model: "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+      inputTokens: 120,
+    });
+    expect(cost).toBe(0);
   });
 });
 

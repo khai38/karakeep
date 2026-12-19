@@ -4,6 +4,10 @@ import { db } from "@karakeep/db";
 import { bookmarks, customPrompts, users } from "@karakeep/db/schema";
 import {
   addLogFields,
+  AI_ROUTE_SUMMARY,
+  assertAiBudgetSync,
+  recordAiUsageSync,
+  resolveAiProviderModel,
   setSpanAttributes,
   triggerSearchReindex,
   ZOpenAIRequest,
@@ -160,9 +164,24 @@ export async function runSummarization(
     "inference.prompt.size": Buffer.byteLength(summaryPrompt, "utf8"),
   });
 
+  const { provider: aiProvider, model: aiModel } =
+    resolveAiProviderModel("text");
+  assertAiBudgetSync(db, AI_ROUTE_SUMMARY, aiModel);
+
   const summaryResult = await inferenceClient.inferFromText(summaryPrompt, {
     schema: null, // Summaries are typically free-form text
     abortSignal: job.abortSignal,
+  });
+
+  recordAiUsageSync(db, {
+    route: AI_ROUTE_SUMMARY,
+    provider: aiProvider,
+    model: aiModel,
+    responseModel: summaryResult.model,
+    userId: bookmarkData.userId,
+    inputTokens: summaryResult.inputTokens,
+    outputTokens: summaryResult.outputTokens,
+    cachedTokens: summaryResult.cachedTokens,
   });
 
   if (!summaryResult.response) {

@@ -3,6 +3,7 @@
 import { ActionButton } from "@/components/ui/action-button";
 import { ButtonWithTooltip } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
+import { useClientConfig } from "@/lib/clientConfig";
 import { useTranslation } from "@/lib/i18n/client";
 import {
   Table,
@@ -18,7 +19,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { formatRelativeTime } from "@/lib/date-format";
-import { Mail, MailX, UserPlus } from "lucide-react";
+import { Copy, Mail, MailX, UserPlus } from "lucide-react";
 
 import { useTRPC } from "@karakeep/shared-react/trpc";
 
@@ -28,6 +29,7 @@ import CreateInviteDialog from "./CreateInviteDialog";
 
 export default function InvitesList() {
   const { t, i18n } = useTranslation();
+  const clientConfig = useClientConfig();
   const api = useTRPC();
   const queryClient = useQueryClient();
   const { data: invites } = useSuspenseQuery(api.invites.list.queryOptions());
@@ -53,10 +55,29 @@ export default function InvitesList() {
 
   const { mutateAsync: resendInvite, isPending: isResendPending } = useMutation(
     api.invites.resend.mutationOptions({
-      onSuccess: () => {
-        toast({
-          description: t("admin.toasts.invite_resent"),
-        });
+      onSuccess: async (result) => {
+        if (result.emailSent) {
+          toast({
+            description: t("admin.toasts.invite_resent"),
+          });
+        } else {
+          let copied = false;
+          if (navigator.clipboard?.writeText) {
+            try {
+              await navigator.clipboard.writeText(result.inviteUrl);
+              copied = true;
+            } catch {
+              copied = false;
+            }
+          }
+          toast({
+            description: t(
+              copied
+                ? "admin.toasts.invite_resent_copied"
+                : "admin.toasts.invite_resent_manual",
+            ),
+          });
+        }
         queryClient.invalidateQueries(api.invites.list.pathFilter());
       },
       onError: (e) => {
@@ -71,6 +92,27 @@ export default function InvitesList() {
   );
 
   const activeInvites = invites?.invites || [];
+
+  const copyInviteLink = async (inviteUrl: string) => {
+    if (!navigator.clipboard?.writeText) {
+      toast({
+        variant: "destructive",
+        description: t("admin.toasts.invite_copy_failed"),
+      });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      toast({
+        description: t("admin.toasts.invite_link_copied"),
+      });
+    } catch {
+      toast({
+        variant: "destructive",
+        description: t("admin.toasts.invite_copy_failed"),
+      });
+    }
+  };
 
   const renderInviteTable = (
     inviteList: NonNullable<typeof invites>["invites"],
@@ -101,7 +143,19 @@ export default function InvitesList() {
                   {
                     <>
                       <ButtonWithTooltip
-                        tooltip={t("admin.invites.resend_invite")}
+                        tooltip={t("admin.invites.copy_link")}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => copyInviteLink(invite.inviteUrl)}
+                      >
+                        <Copy className="size-3.5" size={14} />
+                      </ButtonWithTooltip>
+                      <ButtonWithTooltip
+                        tooltip={
+                          clientConfig.auth.emailConfigured
+                            ? t("admin.invites.resend_invite")
+                            : t("admin.invites.rotate_link")
+                        }
                         variant="outline"
                         size="sm"
                         onClick={() => resendInvite({ inviteId: invite.id })}

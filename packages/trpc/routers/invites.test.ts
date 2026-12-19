@@ -2,8 +2,10 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { invites, users } from "@karakeep/db/schema";
+import serverConfig from "@karakeep/shared/config";
 
 import type { CustomTestContext } from "../testUtils";
+import { sendInviteEmail } from "../email";
 import { createTestUser, defaultBeforeEach, getApiCaller } from "../testUtils";
 
 // Mock server config with email settings
@@ -624,5 +626,41 @@ describe("Invites Router", () => {
     // Note: In a real test environment, we'd need to properly mock the email module
     // This test demonstrates the structure but may not actually verify the mock call
     // due to how the module is imported in the router
+  });
+
+  test<CustomTestContext>("without SMTP, invite flows return copyable link and do not pretend to send email", async ({
+    db,
+  }) => {
+    const savedSmtp = serverConfig.email.smtp;
+    (serverConfig.email as { smtp?: typeof savedSmtp }).smtp = undefined;
+    try {
+      vi.mocked(sendInviteEmail).mockClear();
+      const admin = await createTestUser(db, {
+        name: "Admin User",
+        email: "admin@test.com",
+        password: "pass1234",
+      });
+      const adminCaller = getApiCaller(db, admin.id, admin.email, "admin");
+
+      const created = await adminCaller.invites.create({
+        email: "newuser@test.com",
+      });
+      expect(created.emailSent).toBe(false);
+      expect(created.inviteUrl).toMatch(/\/invite\/[0-9a-f]{64}$/);
+      expect(sendInviteEmail).not.toHaveBeenCalled();
+
+      const listed = await adminCaller.invites.list();
+      expect(listed.invites[0]?.inviteUrl).toBe(created.inviteUrl);
+
+      const resent = await adminCaller.invites.resend({
+        inviteId: created.id,
+      });
+      expect(resent.emailSent).toBe(false);
+      expect(resent.inviteUrl).toMatch(/\/invite\/[0-9a-f]{64}$/);
+      expect(resent.inviteUrl).not.toBe(created.inviteUrl);
+      expect(sendInviteEmail).not.toHaveBeenCalled();
+    } finally {
+      (serverConfig.email as { smtp?: typeof savedSmtp }).smtp = savedSmtp;
+    }
   });
 });

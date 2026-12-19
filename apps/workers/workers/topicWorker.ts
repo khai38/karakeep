@@ -4,16 +4,19 @@ import { and, eq, gt, isNotNull, isNull, lte, or } from "drizzle-orm";
 import { db } from "@karakeep/db";
 import { schema } from "@karakeep/db";
 import {
+  TopicArchiveQueue,
   TopicFormatQueue,
   TopicRelatedQueue,
   TopicScanQueue,
   related,
   topics,
+  zTopicArchiveRequestSchema,
   zTopicFormatRequestSchema,
   zTopicRelatedRequestSchema,
   zTopicScanRequestSchema,
 } from "@karakeep/shared-server";
 import type {
+  ZTopicArchiveRequest,
   ZTopicFormatRequest,
   ZTopicRelatedRequest,
   ZTopicScanRequest,
@@ -78,6 +81,42 @@ async function runTopicFormat(job: DequeuedJob<ZTopicFormatRequest>) {
       return;
     }
     throw err;
+  }
+}
+
+async function runTopicArchive(job: DequeuedJob<ZTopicArchiveRequest>) {
+  const outcome = await topics.processTopicArchive(db, job.data.archiveId);
+  logger.info(
+    `[topics] archive ${job.data.archiveId} finished with status ${outcome}`,
+  );
+}
+
+export class TopicArchiveWorker {
+  static async build() {
+    logger.info("Starting TopicScanner input archive worker ...");
+    return (await getQueueClient())!.createRunner<ZTopicArchiveRequest>(
+      TopicArchiveQueue,
+      {
+        run: withWorkerTracing(
+          "topicArchiveWorker.run",
+          withWorkerEventLog("topicArchiveWorker.run", runTopicArchive),
+        ),
+        onComplete: async (job) => {
+          workerStatsCounter.labels("topics", "completed").inc();
+          logger.info(`[topics][${job.id}] archive job completed`);
+        },
+        onError: async (job) => {
+          workerStatsCounter.labels("topics", "failed").inc();
+          logger.error(`[topics][${job.id}] archive job failed: ${job.error}`);
+        },
+      },
+      {
+        concurrency: 2,
+        pollIntervalMs: 1000,
+        timeoutSecs: 120,
+        validator: zTopicArchiveRequestSchema,
+      },
+    );
   }
 }
 

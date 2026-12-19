@@ -17,6 +17,7 @@ import {
   toNetscapeFormat,
   zExportSchema,
 } from "@karakeep/shared/import-export";
+import { exportTopicScannerData } from "@karakeep/shared-server";
 import { MAX_NUM_BOOKMARKS_PER_PAGE } from "@karakeep/shared/types/bookmarks";
 
 export const dynamic = "force-dynamic";
@@ -82,10 +83,12 @@ export async function GET(request: NextRequest) {
     }
 
     const exportData: z.infer<typeof zExportSchema> = {
+      version: 2,
       bookmarks: bookmarks
         .map((b) => toExportFormat(b, bookmarkListMap.get(b.id) ?? []))
         .filter((b) => b.content !== null),
       lists: ownedLists.map(toExportListFormat),
+      ts: exportTopicScannerData(db, ctx.user.id),
     };
 
     return new Response(JSON.stringify(exportData), {

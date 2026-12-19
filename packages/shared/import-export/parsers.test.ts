@@ -525,6 +525,45 @@ describe("parseKarakeepBookmarkFile", () => {
     });
     expect(result.bookmarks[0].listExternalIds).toEqual(["manual"]);
   });
+
+  it("preserves visibility and TopicScanner sections from V8 exports", () => {
+    const json = JSON.stringify({
+      version: 2,
+      lists: [],
+      bookmarks: [
+        {
+          createdAt: 123,
+          title: "Public",
+          tags: [],
+          lists: [],
+          content: { type: "link", url: "https://one.example" },
+          note: null,
+          archived: false,
+          visibility: "community",
+        },
+        {
+          createdAt: 124,
+          title: "Private",
+          tags: [],
+          lists: [],
+          content: { type: "text", text: "private" },
+          note: null,
+          archived: false,
+          visibility: "private",
+        },
+      ],
+      ts: {
+        topics: [{ id: 1, title: "Chủ đề", visibility: "community" }],
+        savedSources: [],
+      },
+    });
+
+    const result = parseImportFile("karakeep", json);
+    expect(result.bookmarks[0]?.visibility).toBe("community");
+    expect(result.bookmarks[1]?.visibility).toBe("private");
+    expect(result.ts?.topics?.[0]?.title).toBe("Chủ đề");
+    expect(result.ts?.topics?.[0]?.visibility).toBe("community");
+  });
 });
 
 describe("parseInstapaperBookmarkFile", () => {

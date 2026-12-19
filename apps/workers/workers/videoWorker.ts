@@ -119,6 +119,18 @@ async function runWorker(job: DequeuedJob<ZVideoRequest>) {
   const stats = await fs.promises.stat(assetPath);
   const fileSize = stats.size;
 
+  const maxSizeBytes = serverConfig.crawler.maxVideoDownloadSize * 1024 * 1024;
+  if (
+    serverConfig.crawler.maxVideoDownloadSize > 0 &&
+    fileSize > maxSizeBytes
+  ) {
+    logger.warn(
+      `[VideoCrawler][${jobId}] Discarding video of ${fileSize} bytes from "${url}" as it exceeds CRAWLER_VIDEO_DOWNLOAD_MAX_SIZE=${serverConfig.crawler.maxVideoDownloadSize}MB.`,
+    );
+    await deleteVideoFile(jobId, videoAssetId);
+    return;
+  }
+
   try {
     const quotaApproved = await QuotaService.checkStorageQuota(
       db,

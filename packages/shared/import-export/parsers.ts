@@ -6,6 +6,7 @@ import { parse } from "csv-parse/sync";
 import { z } from "zod";
 
 import { BookmarkTypes } from "../types/bookmarks";
+import type { ZExportTsData } from "./exporters";
 import { zExportSchema } from "./exporters";
 
 export type ImportSource =
@@ -30,6 +31,7 @@ export interface ParsedBookmark {
   addDate?: number;
   notes?: string;
   archived?: boolean;
+  visibility?: "private" | "community";
   paths: string[][];
   // Optional list IDs from the source file (used with top-level `lists`).
   listExternalIds?: string[];
@@ -48,6 +50,7 @@ export interface ParsedImportList {
 export interface ParsedImportFile {
   bookmarks: ParsedBookmark[];
   lists: ParsedImportList[];
+  ts?: ZExportTsData;
 }
 
 function parseNetscapeBookmarkFile(textContent: string): ParsedBookmark[] {
@@ -224,6 +227,7 @@ function parseKarakeepBookmarkFile(textContent: string): ParsedImportFile {
       addDate: bookmark.createdAt,
       notes: bookmark.note ?? undefined,
       archived: bookmark.archived,
+      visibility: bookmark.visibility,
       paths: [],
       listExternalIds: (bookmark.lists ?? []).filter((listId) =>
         manualListIds.has(listId),
@@ -234,6 +238,7 @@ function parseKarakeepBookmarkFile(textContent: string): ParsedImportFile {
   return {
     bookmarks: parsedBookmarks,
     lists: parsedLists,
+    ts: parsed.data.ts,
   };
 }
 
@@ -670,6 +675,7 @@ export function parseImportFile(
     return {
       bookmarks: deduplicateBookmarks(parsed.bookmarks),
       lists: parsed.lists,
+      ts: parsed.ts,
     };
   }
 

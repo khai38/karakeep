@@ -186,20 +186,26 @@ registerTool(
         .describe(
           "If type is text, the text to be bookmarked. If the type is link, then it's the URL to be bookmarked.",
         ),
+      visibility: z
+        .enum(["private", "community"])
+        .optional()
+        .describe(`Who can see the bookmark.`),
     }),
   },
-  async ({ title, type, content }): Promise<CallToolResult> => {
+  async ({ title, type, content, visibility }): Promise<CallToolResult> => {
     const res = await karakeepClient.POST(`/bookmarks`, {
       body:
         type === "link"
           ? {
               type: "link",
               title,
+              visibility,
               url: content,
             }
           : {
               type: "text",
               title,
+              visibility,
               text: content,
             },
     });
@@ -263,6 +269,10 @@ registerTool(
         .datetime()
         .optional()
         .describe(`Override the bookmark's createdAt timestamp (ISO 8601).`),
+      visibility: z
+        .enum(["private", "community"])
+        .optional()
+        .describe(`Who can see the bookmark.`),
     }),
   },
   async ({ bookmarkId, ...fields }): Promise<CallToolResult> => {

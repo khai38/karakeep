@@ -220,7 +220,7 @@ export async function createTopic(
   db: DB,
   user: { id: string },
   input: CreateTopicInput,
-  deps: { fetchImpl?: typeof fetch } = {},
+  _deps: { fetchImpl?: typeof fetch } = {},
 ): Promise<typeof schema.tsTopics.$inferSelect> {
   const raw = input.raw_input.trim();
   if (!raw) throw new TopicError("Nội dung chủ đề đang trống");
@@ -263,48 +263,20 @@ export async function createTopic(
     .get();
   const archiveUrl = splitUrlAndNote(raw);
   if (archiveUrl) {
-    try {
-      const fetched = await safeFetchText(archiveUrl.url, {
-        fetchImpl: deps.fetchImpl,
-        maxBytes: 2_000_000,
-        isBlockedHost: (host) => isDomainBlocked(db, host),
-      });
-      const page = extractReadableHtml(fetched.body);
-      db.insert(schema.tsInputArchives)
-        .values({
-          topicId: topic.id,
-          position: 0,
-          inputUrl: raw,
-          url: fetched.finalUrl,
-          platform: null,
-          kind: "url",
-          status:
-            fetched.status < 400 && page.text.length > 0 ? "done" : "failed",
-          error: fetched.status >= 400 ? `HTTP ${fetched.status}` : null,
-          title: page.title || fetched.finalUrl,
-          author: page.author ?? null,
-          publishedAt: page.publishedAt ?? null,
-          text: page.text.slice(0, 200_000),
-          attempts: 1,
-          archivedAt: new Date(),
-          createdAt: new Date(),
-        })
-        .run();
-    } catch (err) {
-      db.insert(schema.tsInputArchives)
-        .values({
-          topicId: topic.id,
-          position: 0,
-          inputUrl: raw,
-          url: archiveUrl.url,
-          kind: "url",
-          status: "failed",
-          error: err instanceof Error ? err.message : String(err),
-          attempts: 1,
-          createdAt: new Date(),
-        })
-        .run();
-    }
+    db.insert(schema.tsInputArchives)
+      .values({
+        topicId: topic.id,
+        position: 0,
+        inputUrl: raw,
+        url: archiveUrl.url,
+        platform: null,
+        kind: "url",
+        status: "pending",
+        attempts: 0,
+        text: "",
+        createdAt: now,
+      })
+      .run();
   }
   auditLog(db, {
     actorUserId: user.id,
@@ -315,6 +287,101 @@ export async function createTopic(
   });
   trackEvent(db, "topic_created", { mode: topic.mode }, user.id);
   return topic;
+}
+
+export function listPendingTopicArchives(
+  db: DB,
+  topicId: number,
+): (typeof schema.tsInputArchives.$inferSelect)[] {
+  return db
+    .select()
+    .from(schema.tsInputArchives)
+    .where(
+      and(
+        eq(schema.tsInputArchives.topicId, topicId),
+        eq(schema.tsInputArchives.status, "pending"),
+      ),
+    )
+    .all();
+}
+
+export async function processTopicArchive(
+  db: DB,
+  archiveId: number,
+  deps: { fetchImpl?: typeof fetch } = {},
+): Promise<"done" | "failed" | "skipped"> {
+  const archive = db
+    .select()
+    .from(schema.tsInputArchives)
+    .where(eq(schema.tsInputArchives.id, archiveId))
+    .get();
+  if (!archive) return "skipped";
+  if (archive.status === "done") return "done";
+  const attempts = archive.attempts + 1;
+  const now = new Date();
+  try {
+    const fetched = await safeFetchText(archive.url, {
+      fetchImpl: deps.fetchImpl,
+      maxBytes: 2_000_000,
+      isBlockedHost: (host) => isDomainBlocked(db, host),
+    });
+    const page = extractReadableHtml(fetched.body);
+    const ok = fetched.status < 400 && page.text.length > 0;
+    db.update(schema.tsInputArchives)
+      .set({
+        url: fetched.finalUrl,
+        status: ok ? "done" : "failed",
+        error: ok
+          ? null
+          : fetched.status >= 400
+            ? `HTTP ${fetched.status}`
+            : "Trang không có nội dung đọc được",
+        title: page.title || fetched.finalUrl,
+        author: page.author ?? null,
+        publishedAt: page.publishedAt ?? null,
+        text: page.text.slice(0, 200_000),
+        attempts,
+        archivedAt: ok ? now : archive.archivedAt,
+      })
+      .where(eq(schema.tsInputArchives.id, archiveId))
+      .run();
+    return ok ? "done" : "failed";
+  } catch (err) {
+    db.update(schema.tsInputArchives)
+      .set({
+        status: archive.archivedAt ? "partial" : "failed",
+        error: err instanceof Error ? err.message : String(err),
+        attempts,
+      })
+      .where(eq(schema.tsInputArchives.id, archiveId))
+      .run();
+    return "failed";
+  }
+}
+
+export function prepareTopicArchiveRetry(
+  db: DB,
+  user: { id: string },
+  archiveId: number,
+): typeof schema.tsInputArchives.$inferSelect {
+  const archive = db
+    .select()
+    .from(schema.tsInputArchives)
+    .where(eq(schema.tsInputArchives.id, archiveId))
+    .get();
+  if (!archive) throw new TopicError("Không tìm thấy bản lưu", "NOT_FOUND");
+  const access = topicAccess(db, archive.topicId, user.id);
+  if (!access) throw new TopicError("Không tìm thấy bản lưu", "NOT_FOUND");
+  if (!access.isOwner)
+    throw new TopicError("Chỉ chủ chủ đề được lưu lại bản gốc", "FORBIDDEN");
+  if (archive.status === "pending")
+    throw new TopicError("Bản lưu đang được xử lý", "CONFLICT");
+  return db
+    .update(schema.tsInputArchives)
+    .set({ status: "pending", error: null })
+    .where(eq(schema.tsInputArchives.id, archiveId))
+    .returning()
+    .get();
 }
 
 export function topicAccess(

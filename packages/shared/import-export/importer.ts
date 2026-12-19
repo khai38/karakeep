@@ -3,6 +3,7 @@ import {
   MAX_BOOKMARK_TEXT_LENGTH,
 } from "../types/bookmarks";
 import { MAX_LIST_NAME_LENGTH } from "../types/lists";
+import type { ZExportTsData } from "./exporters";
 import { ImportSource, ParsedImportFile, parseImportFile } from "./parsers";
 
 export interface ImportCounts {
@@ -22,6 +23,7 @@ export interface StagedBookmark {
   listIds: string[];
   sourceAddedAt?: Date;
   archived?: boolean;
+  visibility?: "private" | "community";
 }
 
 export interface ImportDeps {
@@ -42,6 +44,7 @@ export interface ImportDeps {
     rootListId: string;
   }) => Promise<{ id: string }>;
   finalizeImportStaging: (sessionId: string) => Promise<void>;
+  importTopicScannerData?: (data: ZExportTsData) => Promise<unknown>;
 }
 
 export interface ImportOptions {
@@ -82,6 +85,9 @@ export async function importBookmarksFromFile(
   const parsedBookmarks = parsedImport.bookmarks;
   const parsedLists = parsedImport.lists;
   if (parsedBookmarks.length === 0) {
+    if (parsedImport.ts && deps.importTopicScannerData) {
+      await deps.importTopicScannerData(parsedImport.ts);
+    }
     return {
       counts: { successes: 0, failures: 0, alreadyExisted: 0, total: 0 },
       rootListId: null,
@@ -258,6 +264,7 @@ export async function importBookmarksFromFile(
         ? new Date(bookmark.addDate * 1000)
         : undefined,
       archived: bookmark.archived,
+      visibility: bookmark.visibility ?? "private",
     };
   });
 
@@ -277,6 +284,13 @@ export async function importBookmarksFromFile(
 
   // Finalize staging - marks session as "pending" for worker pickup
   await deps.finalizeImportStaging(session.id);
+
+  // TopicScanner data in Karakeep exports (topics, library, annotations,
+  // related watches/items, notifications) is restored separately from the
+  // asynchronous bookmark import. It is idempotent and never blocks staging.
+  if (parsedImport.ts && deps.importTopicScannerData) {
+    await deps.importTopicScannerData(parsedImport.ts);
+  }
 
   return {
     counts: {

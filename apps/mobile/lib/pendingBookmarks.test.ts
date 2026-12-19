@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   sent: [] as string[],
+  visibilities: [] as (string | undefined)[],
   respond: (_url: string): Promise<unknown> => Promise.resolve({}),
   signedInKey: "key" as string | undefined,
 }));
@@ -36,9 +37,14 @@ vi.mock("@karakeep/shared-react/providers/trpc-provider", () => ({
   getTRPCClient: () => ({
     bookmarks: {
       createBookmark: {
-        mutate: (input: { url?: string; text?: string }) => {
+        mutate: (input: {
+          url?: string;
+          text?: string;
+          visibility?: string;
+        }) => {
           const sent = input.url ?? `note:${input.text}`;
           state.sent.push(sent);
+          state.visibilities.push(input.visibility);
           return state.respond(sent);
         },
       },
@@ -79,6 +85,7 @@ const queued = () =>
 beforeEach(() => {
   clearPendingBookmarks();
   state.sent = [];
+  state.visibilities = [];
   state.respond = () => Promise.resolve({});
   state.signedInKey = "key";
 });
@@ -188,5 +195,18 @@ describe("pending bookmarks", () => {
     await expect(flushPendingBookmarks(settings)).resolves.toBe(1);
     expect(removed).toEqual([false, true]);
     expect(state.sent).toEqual(["https://a.example"]);
+  });
+});
+
+describe("pending bookmark visibility", () => {
+  it("preserves private visibility through the offline queue", async () => {
+    queuePendingBookmark(settings, {
+      type: "link",
+      url: "https://private.example",
+      visibility: "private",
+    });
+    await flushPendingBookmarks(settings);
+    expect(state.sent).toEqual(["https://private.example"]);
+    expect(state.visibilities).toEqual(["private"]);
   });
 });

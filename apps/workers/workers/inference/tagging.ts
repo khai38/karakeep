@@ -18,8 +18,13 @@ import {
 } from "@karakeep/db/schema";
 import {
   addLogFields,
+  AI_ROUTE_IMAGE_TAG,
+  AI_ROUTE_TAG,
+  assertAiBudgetSync,
   ASSET_TYPES,
   readAsset,
+  recordAiUsageSync,
+  resolveAiProviderModel,
   setSpanAttributes,
   triggerSearchReindex,
 } from "@karakeep/shared-server";
@@ -332,6 +337,13 @@ async function inferTags(
       potentialRelevantTags?.length ?? 0,
   });
 
+  const isImage = bookmark.asset?.assetType === "image";
+  const aiRoute = isImage ? AI_ROUTE_IMAGE_TAG : AI_ROUTE_TAG;
+  const { provider: aiProvider, model: aiModel } = resolveAiProviderModel(
+    isImage ? "image" : "text",
+  );
+  assertAiBudgetSync(db, aiRoute, aiModel);
+
   let response: InferenceResponse | null;
   if (bookmark.link || bookmark.text) {
     response = await inferTagsFromText(
@@ -380,6 +392,19 @@ async function inferTags(
     // Skipped due to missing content or prompt; propagate skip
     return null;
   }
+
+  // Record the paid call before parsing, so an invalid model response is still
+  // accounted for against the monthly budget.
+  recordAiUsageSync(db, {
+    route: aiRoute,
+    provider: aiProvider,
+    model: aiModel,
+    responseModel: response.model,
+    userId: bookmark.userId,
+    inputTokens: response.inputTokens,
+    outputTokens: response.outputTokens,
+    cachedTokens: response.cachedTokens,
+  });
 
   try {
     let tags = openAIResponseSchema.parse(

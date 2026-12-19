@@ -187,6 +187,10 @@ bookmarkCmd
     "--title <title>",
     "if set, this will be used as the bookmark's title",
   )
+  .option(
+    "--private",
+    "keep the bookmark private instead of sharing it with the community",
+  )
   .action(async (opts) => {
     const api = getAPIClient();
 
@@ -200,6 +204,7 @@ bookmarkCmd
             url,
             title: opts.title,
             source: "cli",
+            visibility: opts.private ? "private" : undefined,
           })
           .then((bookmark: ZBookmark) => {
             results.push(normalizeBookmark(bookmark));
@@ -213,6 +218,7 @@ bookmarkCmd
             text,
             title: opts.title,
             source: "cli",
+            visibility: opts.private ? "private" : undefined,
           })
           .then((bookmark: ZBookmark) => {
             results.push(normalizeBookmark(bookmark));
@@ -234,6 +240,7 @@ bookmarkCmd
             text,
             title: opts.title,
             source: "cli",
+            visibility: opts.private ? "private" : undefined,
           })
           .then((bookmark: ZBookmark) => {
             results.push(normalizeBookmark(bookmark));
@@ -283,6 +290,7 @@ bookmarkCmd
             fileName,
             title: opts.title,
             source: "cli",
+            visibility: opts.private ? "private" : undefined,
           });
           results.push(normalizeBookmark(bookmark));
         })().catch(

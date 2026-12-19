@@ -495,7 +495,7 @@ export class Bookmark extends BareBookmark {
     // only settable by server-side callers (search, public lists).
     input: z.infer<typeof zGetBookmarksRequestSchema> & {
       ids?: string[];
-      communityOnly?: boolean;
+      publicList?: boolean;
     },
   ): Promise<{
     bookmarks: Bookmark[];
@@ -565,10 +565,13 @@ export class Bookmark extends BareBookmark {
     // their owner and presented to the caller as not archived/favourited (see
     // Bookmark.asZBookmark), so filter them on that presented value instead of
     // the owner's column. Otherwise the filter would reveal the owner's state.
-    const communityOnlyFilter = input.communityOnly
+    const publicListFilter = input.publicList
       ? and(
-          eq(bookmarks.visibility, "community"),
           isNull(bookmarks.communityHiddenAt),
+          or(
+            eq(bookmarks.visibility, "community"),
+            eq(bookmarks.userId, ctx.user.id),
+          ),
         )
       : undefined;
 
@@ -593,7 +596,7 @@ export class Bookmark extends BareBookmark {
       includesOthersBookmarks = false,
     ): (SQL | undefined)[] => [
       smartListCondition,
-      communityOnlyFilter,
+      publicListFilter,
       buildStateFilter(
         bookmarks.archived,
         input.archived,

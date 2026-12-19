@@ -6,11 +6,13 @@ import { ErrorCallout } from "./components/ErrorCallout";
 import { PopupHeader } from "./components/PopupHeader";
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
+import { useExtI18n } from "./utils/i18n";
 import usePluginSettings from "./utils/settings";
 import { isHttpUrl } from "./utils/url";
 
 export default function ServerAddressPage() {
   const navigate = useNavigate();
+  const { t } = useExtI18n();
   const { settings, setSettings } = usePluginSettings();
 
   const [error, setError] = useState("");
@@ -65,12 +67,12 @@ export default function ServerAddressPage() {
   const handleSave = () => {
     const address = serverAddress.trim();
     if (address == "") {
-      setError("Server address is required");
+      setError(t("server.required"));
       return;
     }
 
     if (!isHttpUrl(address)) {
-      setError("Server address must start with http:// or https://");
+      setError(t("server.invalid"));
       return;
     }
 
@@ -99,13 +101,13 @@ export default function ServerAddressPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PopupHeader title="Server" onBack={handleCancel} />
+      <PopupHeader title={t("server.title")} onBack={handleCancel} />
 
       {error && <ErrorCallout>{error}</ErrorCallout>}
 
       <section className="flex flex-col gap-1.5">
         <label htmlFor="address" className="text-sm font-medium">
-          Server address
+          {t("server.address")}
         </label>
         <Input
           id="address"
@@ -119,16 +121,13 @@ export default function ServerAddressPage() {
             setError("");
           }}
         />
-        <p className="text-xs text-muted-foreground">
-          Use https://topic.aisaoviet.com for Sao Việt Bookmark, or the address
-          of your self-hosted instance.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("server.hint")}</p>
       </section>
 
       <section className="flex flex-col gap-2">
         <div className="flex flex-col gap-0.5">
           <h2 className="text-sm font-medium">
-            Custom headers
+            {t("server.customHeaders")}
             {headers.length > 0 && (
               <span className="font-normal text-muted-foreground">
                 {" "}
@@ -137,8 +136,7 @@ export default function ServerAddressPage() {
             )}
           </h2>
           <p className="text-xs text-muted-foreground">
-            Sent with every request. Useful behind an auth proxy such as
-            Cloudflare Access.
+            {t("server.headersHint")}
           </p>
         </div>
 
@@ -162,8 +160,8 @@ export default function ServerAddressPage() {
                   size="icon"
                   onClick={() => handleRemoveHeader(index)}
                   className="size-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  aria-label={`Remove ${header.key}`}
-                  title="Remove header"
+                  aria-label={`${t("server.removeHeader")} ${header.key}`}
+                  title={t("server.removeHeader")}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -180,16 +178,16 @@ export default function ServerAddressPage() {
           }}
         >
           <Input
-            placeholder="Name"
-            aria-label="Header name"
+            placeholder={t("server.name")}
+            aria-label={t("server.name")}
             value={newHeaderKey}
             onChange={(e) => setNewHeaderKey(e.target.value)}
             autoCapitalize="none"
             className="h-9 min-w-0 font-mono text-xs"
           />
           <Input
-            placeholder="Value"
-            aria-label="Header value"
+            placeholder={t("server.value")}
+            aria-label={t("server.value")}
             value={newHeaderValue}
             onChange={(e) => setNewHeaderValue(e.target.value)}
             autoCapitalize="none"
@@ -201,8 +199,8 @@ export default function ServerAddressPage() {
             size="icon"
             disabled={!newHeaderKey.trim() || !newHeaderValue.trim()}
             className="size-9 shrink-0"
-            aria-label="Add header"
-            title="Add header"
+            aria-label={t("server.addHeader")}
+            title={t("server.addHeader")}
           >
             <Plus className="size-4" />
           </Button>
@@ -212,10 +210,10 @@ export default function ServerAddressPage() {
       {/* Action Buttons */}
       <div className="-mx-4 -mb-4 flex gap-2 border-t p-4">
         <Button variant="outline" onClick={handleCancel} className="flex-1">
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Button onClick={handleSave} className="flex-1">
-          Save
+          {t("common.save")}
         </Button>
       </div>
     </div>

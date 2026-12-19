@@ -13,8 +13,14 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  // tiktoken loads its WASM file relative to its own directory.
-  serverExternalPackages: ["tiktoken"],
+  // tiktoken loads its WASM file relative to its own directory. The local
+  // embedding runtime ships native ONNX binaries and model assets that must
+  // stay outside the server bundle.
+  serverExternalPackages: [
+    "tiktoken",
+    "@huggingface/transformers",
+    "onnxruntime-node",
+  ],
   turbopack: {
     rules: {
       "*.svg": {

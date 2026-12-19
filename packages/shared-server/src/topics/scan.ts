@@ -1,4 +1,4 @@
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 
 import type { DB } from "@karakeep/db";
 import { schema } from "@karakeep/db";
@@ -45,6 +45,7 @@ import {
 } from "./text";
 import type { Brief, Claim, RefInfo } from "./types";
 import { cleanQueries } from "./topics";
+import { fetchYoutubeVideoDetails, resolveYtdlpPath } from "./youtube";
 
 export interface RunScanDeps extends SourceDeps {
   llmDeps?: LlmDeps;
@@ -382,6 +383,172 @@ function buildSourceRefCandidate(
   };
 }
 
+const REVALIDATE_WITHIN_MS = 48 * 60 * 60 * 1000;
+const MAX_REVALIDATIONS_PER_SCAN = 10;
+const REVALIDATE_EXCLUDED_SOURCES = new Set([
+  "reddit",
+  "youtube",
+  "social",
+  "apify",
+  "facebook",
+  "tiktok",
+  "threads",
+  "medium",
+]);
+
+function topicWindowMs(timeWindow: string): number | null {
+  return timeWindow === "24h"
+    ? 24 * 60 * 60 * 1000
+    : timeWindow === "7d"
+      ? 7 * 24 * 60 * 60 * 1000
+      : timeWindow === "30d"
+        ? 30 * 24 * 60 * 60 * 1000
+        : null;
+}
+
+function revalidationAcceptable(
+  prev: typeof schema.tsDocuments.$inferSelect,
+  title: string,
+  text: string,
+  fullText: boolean,
+): boolean {
+  if (!text.trim()) return false;
+  const hash = computeContentHash(title || prev.title, text);
+  if (hash === prev.contentHash) return false;
+  if (prev.fullText && !fullText) return false;
+  return text.length >= (prev.text?.length ?? 0) / 2;
+}
+
+async function revalidateRecentDocuments(opts: {
+  db: DB;
+  topic: typeof schema.tsTopics.$inferSelect;
+  scanId: number;
+  nowFn: () => Date;
+  fetchOpts: {
+    fetchImpl?: typeof fetch;
+    isBlockedHost: (host: string) => boolean;
+  };
+  counts: Record<string, unknown>;
+  fetchedDocs: {
+    doc: typeof schema.tsDocuments.$inferSelect;
+    refNo: number;
+    isNew: boolean;
+    firstSeenAt: Date;
+  }[];
+  alreadyDocIds: Set<number>;
+}): Promise<void> {
+  const { db, topic, scanId, nowFn, fetchOpts, counts, fetchedDocs } = opts;
+  const windowMs = topicWindowMs(topic.timeWindow);
+  const withinMs = Math.min(
+    REVALIDATE_WITHIN_MS,
+    windowMs ?? REVALIDATE_WITHIN_MS,
+  );
+  const cutoff = nowFn().getTime() - withinMs;
+  const rows = db
+    .select({
+      doc: schema.tsDocuments,
+      refNo: schema.tsTopicDocuments.refNo,
+      firstSeenAt: schema.tsTopicDocuments.firstSeenAt,
+    })
+    .from(schema.tsTopicDocuments)
+    .innerJoin(
+      schema.tsDocuments,
+      eq(schema.tsDocuments.id, schema.tsTopicDocuments.documentId),
+    )
+    .where(eq(schema.tsTopicDocuments.topicId, topic.id))
+    .all();
+  const targets = rows
+    .filter(
+      (r) =>
+        !REVALIDATE_EXCLUDED_SOURCES.has(r.doc.source) &&
+        !opts.alreadyDocIds.has(r.doc.id) &&
+        r.doc.publishedAt !== null &&
+        r.doc.publishedAt.getTime() >= cutoff,
+    )
+    .sort((a, b) => a.refNo - b.refNo)
+    .slice(0, MAX_REVALIDATIONS_PER_SCAN);
+  let updatedCount = 0;
+  for (const target of targets) {
+    const prev = target.doc;
+    let page;
+    try {
+      page = await fetchArticlePage(prev.url || prev.canonicalUrl, {
+        ...fetchOpts,
+        conditional: { etag: prev.etag, lastModified: prev.lastModified },
+      });
+    } catch {
+      counts.revalidation_failed = Number(counts.revalidation_failed ?? 0) + 1;
+      continue;
+    }
+    if (page.notModified) {
+      counts.revalidation_not_modified =
+        Number(counts.revalidation_not_modified ?? 0) + 1;
+      continue;
+    }
+    const title = page.html.title || prev.title;
+    const text = page.html.text;
+    if (!revalidationAcceptable(prev, title, text, page.fullText)) {
+      counts.revalidation_rejected =
+        Number(counts.revalidation_rejected ?? 0) + 1;
+      continue;
+    }
+    const now = nowFn();
+    const { document, snapshot } = upsertDocument(db, {
+      url: prev.url,
+      canonicalUrl: prev.canonicalUrl,
+      source: prev.source,
+      title,
+      text: text.slice(0, 200_000),
+      author: page.html.author ?? prev.author,
+      publishedAt: page.html.publishedAt ?? prev.publishedAt,
+      publishedDateOnly: page.html.publishedAt ? false : prev.publishedDateOnly,
+      fullText: page.fullText,
+      fetchedAt: now,
+      etag: page.etag,
+      lastModified: page.lastModified,
+    });
+    const lastRel = db
+      .select({ relevance: schema.tsScanDocuments.relevance })
+      .from(schema.tsScanDocuments)
+      .innerJoin(
+        schema.tsScans,
+        eq(schema.tsScans.id, schema.tsScanDocuments.scanId),
+      )
+      .where(
+        and(
+          eq(schema.tsScans.topicId, topic.id),
+          eq(schema.tsScanDocuments.documentId, document.id),
+        ),
+      )
+      .orderBy(desc(schema.tsScans.id))
+      .limit(1)
+      .get();
+    db.insert(schema.tsScanDocuments)
+      .values({
+        scanId,
+        documentId: document.id,
+        relevance: lastRel?.relevance ?? 2,
+        readFull: page.fullText,
+        contentHash: document.contentHash,
+        changeKind: "updated",
+        dateVerified: Boolean(
+          page.html.publishedAt ?? prev.publishedAt ?? document.publishedAt,
+        ),
+        snapshotId: snapshot.id,
+      })
+      .onConflictDoNothing()
+      .run();
+    fetchedDocs.push({
+      doc: document,
+      refNo: target.refNo,
+      isNew: false,
+      firstSeenAt: target.firstSeenAt ?? nowFn(),
+    });
+    updatedCount++;
+  }
+  if (updatedCount > 0) counts.revalidated_updated = updatedCount;
+}
+
 export async function runScan(
   db: DB,
   scanId: number,
@@ -629,34 +796,6 @@ export async function runScan(
     counts.selected = selected.length;
     counts.documents_attempted = toFetch.length;
     counts.errors = errors.length;
-    if (toFetch.length === 0) {
-      const finishedAt = nowFn();
-      finishScan(
-        db,
-        scanId,
-        "insufficient_data",
-        { counts, progress: {} },
-        finishedAt,
-      );
-      notifyScan(db, owner.id, topic.id, scanId, "scan_partial", {
-        status: "insufficient_data",
-        topic_id: topic.id,
-        topic_title: topic.title,
-        counts,
-      });
-      trackEvent(
-        db,
-        "scan_finished",
-        { status: "insufficient_data", result_count: 0 },
-        owner.id,
-      );
-      scheduleNextScan(db, topic, finishedAt);
-      return { scanId, status: "insufficient_data", counts };
-    }
-    db.update(schema.tsScans)
-      .set({ progress: { step: "fetching", total: toFetch.length, done: 0 } })
-      .where(eq(schema.tsScans.id, scanId))
-      .run();
     const fetchedDocs: {
       doc: typeof schema.tsDocuments.$inferSelect;
       refNo: number;
@@ -669,6 +808,52 @@ export async function runScan(
       fetchImpl: deps.fetchImpl,
       isBlockedHost: (host: string) => isDomainBlocked(db, host),
     };
+    if (toFetch.length === 0) {
+      await revalidateRecentDocuments({
+        db,
+        topic,
+        scanId,
+        nowFn,
+        fetchOpts,
+        counts,
+        fetchedDocs,
+        alreadyDocIds: new Set(),
+      });
+      if (fetchedDocs.length === 0) {
+        const finishedAt = nowFn();
+        finishScan(
+          db,
+          scanId,
+          "insufficient_data",
+          { counts, progress: {} },
+          finishedAt,
+        );
+        notifyScan(db, owner.id, topic.id, scanId, "scan_partial", {
+          status: "insufficient_data",
+          topic_id: topic.id,
+          topic_title: topic.title,
+          counts,
+        });
+        trackEvent(
+          db,
+          "scan_finished",
+          { status: "insufficient_data", result_count: 0 },
+          owner.id,
+        );
+        scheduleNextScan(db, topic, finishedAt);
+        return { scanId, status: "insufficient_data", counts };
+      }
+    }
+    db.update(schema.tsScans)
+      .set({
+        progress: {
+          step: "fetching",
+          total: toFetch.length + fetchedDocs.length,
+          done: 0,
+        },
+      })
+      .where(eq(schema.tsScans.id, scanId))
+      .run();
     for (const { c, idx } of detailed) {
       let title = c.title;
       let text = c.snippet;
@@ -676,20 +861,27 @@ export async function runScan(
       let publishedAt = c.publishedAt ?? null;
       let fullText = false;
       let prefix = "";
+      let etag: string | null = null;
+      let lastModified: string | null = null;
       try {
         if (c.isVideo) {
           let got = false;
-          const ytdlp = deps.ytdlpPath ?? process.env.YTDLP_PATH;
+          const ytdlp = resolveYtdlpPath(deps.ytdlpPath);
           if (ytdlp) {
             try {
-              const page = await fetchArticlePage(c.url, fetchOpts);
-              title = page.html.title || title;
-              text = page.html.text || text;
-              author = page.html.author ?? author;
-              publishedAt = page.html.publishedAt ?? publishedAt;
-              fullText = page.fullText;
-              got = true;
-              prefix = "(Theo video) ";
+              const video = await fetchYoutubeVideoDetails(c.url, {
+                ytdlpPath: ytdlp,
+                timeoutMs: Math.min(deps.timeoutMs ?? 20_000, 20_000),
+              });
+              if (video.text.trim()) {
+                title = video.title || title;
+                text = video.text;
+                author = video.author ?? author;
+                publishedAt = video.publishedAt ?? publishedAt;
+                fullText = video.fromSubtitles;
+                got = true;
+                prefix = "(Theo video) ";
+              }
             } catch {
               got = false;
             }
@@ -700,6 +892,8 @@ export async function runScan(
               title = page.html.title || title;
               text = page.html.text || text;
               fullText = page.fullText;
+              etag = page.etag;
+              lastModified = page.lastModified;
               prefix = "(Theo video) ";
             } catch {
               text = `${c.title}\n${c.snippet}`;
@@ -712,6 +906,8 @@ export async function runScan(
           author = page.html.author ?? author;
           publishedAt = page.html.publishedAt ?? publishedAt;
           fullText = page.fullText;
+          etag = page.etag;
+          lastModified = page.lastModified;
         }
       } catch (err) {
         failedFetches++;
@@ -777,6 +973,8 @@ export async function runScan(
         publishedAt,
         fullText,
         fetchedAt: now,
+        etag,
+        lastModified,
       });
       const link = getOrAssignRefNo(db, topic.id, document.id, now);
       const changeKind = link.isNew
@@ -809,6 +1007,18 @@ export async function runScan(
         })
         .where(eq(schema.tsScans.id, scanId))
         .run();
+    }
+    if (toFetch.length > 0) {
+      await revalidateRecentDocuments({
+        db,
+        topic,
+        scanId,
+        nowFn,
+        fetchOpts,
+        counts,
+        fetchedDocs,
+        alreadyDocIds: new Set(fetchedDocs.map((d) => d.doc.id)),
+      });
     }
     counts.fetched = fetchedDocs.length;
     counts.failed_fetches = failedFetches;

@@ -1,3 +1,7 @@
+import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 
@@ -404,6 +408,230 @@ describe("scan pipeline integration", () => {
     });
     expect(outcome2.status).toBe("insufficient_data");
     expect(llm.mock.calls.length).toBe(callsBefore);
+  });
+
+  it("fetches YouTube metadata and subtitles via yt-dlp instead of generic HTML extraction", async () => {
+    const topic = await seedTopic(db);
+    db.update(schema.tsSourceConfigs)
+      .set({ enabled: true })
+      .where(eq(schema.tsSourceConfigs.name, "youtube"))
+      .run();
+    db.insert(schema.tsYoutubeChannels)
+      .values({ channelId: "UC123", title: "Kênh Vàng" })
+      .run();
+    const dir = mkdtempSync(path.join(os.tmpdir(), "svb-fake-ytdlp-"));
+    const fakeYtdlp = path.join(dir, "fake-ytdlp.mjs");
+    writeFileSync(
+      fakeYtdlp,
+      `#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+const args = process.argv.slice(2);
+if (args.some((a) => a.startsWith("ytsearch"))) process.exit(0);
+const out = args[args.indexOf("-o") + 1];
+const outDir = path.dirname(out);
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(
+  path.join(outDir, "vid123.vi.vtt"),
+  "WEBVTT\\n\\n00:00:00.000 --> 00:00:02.000\\nGiá vàng hôm nay tăng mạnh.\\n\\n00:00:04.000 --> 00:00:06.000\\nChuyên gia nhận định thị trường.\\n",
+);
+console.log(JSON.stringify({ id: "vid123", title: "Phân tích giá vàng SJC mới nhất", channel: "Kênh Vàng", upload_date: "20261218", description: "Mô tả video" }));
+`,
+    );
+    chmodSync(fakeYtdlp, 0o755);
+    const llm = llmFetch();
+    const baseFetch = scanFetch(llm);
+    const fetchImpl = vi.fn(
+      async (input: string | URL | Request, init?: RequestInit) => {
+        const url =
+          typeof input === "string"
+            ? input
+            : input instanceof URL
+              ? input.toString()
+              : input.url;
+        if (url.includes("news.google.com/rss/search")) {
+          return new Response(
+            '<?xml version="1.0"?><rss><channel></channel></rss>',
+            { status: 200, headers: { "content-type": "application/rss+xml" } },
+          );
+        }
+        if (url.includes("youtube.com/feeds/videos.xml")) {
+          return new Response(
+            `<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><entry><title>Giá vàng SJC phân tích mới</title><link rel="alternate" href="https://www.youtube.com/watch?v=vid123"/><published>2026-12-18T08:00:00Z</published><author><name>Kênh Vàng</name></author></entry></feed>`,
+            {
+              status: 200,
+              headers: { "content-type": "application/atom+xml" },
+            },
+          );
+        }
+        return baseFetch(input, init);
+      },
+    );
+    const scan = db
+      .insert(schema.tsScans)
+      .values({
+        topicId: topic.id,
+        trigger: "manual",
+        requestedBy: "owner-1",
+        status: "queued",
+      })
+      .returning()
+      .get();
+    const outcome = await runScan(db, scan.id, {
+      ...makeDeps(llm, fetchImpl),
+      ytdlpPath: fakeYtdlp,
+      now: () => new Date("2026-12-18T12:00:00Z"),
+      skipBroaden: true,
+    });
+    expect(outcome.status).toBe("done");
+    const doc = db.select().from(schema.tsDocuments).get()!;
+    expect(doc.source).toBe("youtube");
+    expect(doc.title).toBe("Phân tích giá vàng SJC mới nhất");
+    expect(doc.text).toContain("(Theo video)");
+    expect(doc.text).toContain("Giá vàng hôm nay tăng mạnh.");
+    expect(doc.text).toContain("Chuyên gia nhận định thị trường.");
+    expect(doc.fullText).toBe(true);
+    const scanDoc = db.select().from(schema.tsScanDocuments).get()!;
+    expect(scanDoc.readFull).toBe(true);
+  });
+
+  it("revalidates recent documents with conditional headers, 304 reuse and updated changeKind", async () => {
+    const topic = await seedTopic(db);
+    const scan1 = db
+      .insert(schema.tsScans)
+      .values({
+        topicId: topic.id,
+        trigger: "manual",
+        requestedBy: "owner-1",
+        status: "queued",
+      })
+      .returning()
+      .get();
+    const llm = llmFetch();
+    const baseFetch = scanFetch(llm);
+    const updatedB =
+      "Chuyên gia nhận định giá vàng đã được cập nhật mới trong phiên chiều nay. Thị trường phản ứng tích cực với thông tin này.";
+    const seenConditional: Record<string, string | null> = {};
+    const fetchImpl = vi.fn(
+      async (input: string | URL | Request, init?: RequestInit) => {
+        const url =
+          typeof input === "string"
+            ? input
+            : input instanceof URL
+              ? input.toString()
+              : input.url;
+        const headers = new Headers(
+          init?.headers as Record<string, string> | undefined,
+        );
+        if (url.includes("news.example.com/gold-a")) {
+          seenConditional["gold-a"] = headers.get("if-none-match");
+          if (headers.get("if-none-match") === '"a1"') {
+            return new Response(null, {
+              status: 304,
+              headers: { etag: '"a1"' },
+            });
+          }
+          return new Response(htmlPage("Giá vàng SJC tăng mạnh", ARTICLE_A), {
+            status: 200,
+            headers: {
+              "content-type": "text/html; charset=utf-8",
+              etag: '"a1"',
+              "last-modified": "Thu, 17 Dec 2026 08:00:00 GMT",
+            },
+          });
+        }
+        if (url.includes("news.example.org/gold-b")) {
+          seenConditional["gold-b"] = headers.get("if-none-match");
+          if (headers.get("if-none-match") === '"b1"') {
+            return new Response(htmlPage("Giá vàng cập nhật", updatedB), {
+              status: 200,
+              headers: {
+                "content-type": "text/html; charset=utf-8",
+                etag: '"b2"',
+                "last-modified": "Fri, 18 Dec 2026 09:00:00 GMT",
+              },
+            });
+          }
+          return new Response(htmlPage("Giá vàng biến động", ARTICLE_B), {
+            status: 200,
+            headers: {
+              "content-type": "text/html; charset=utf-8",
+              etag: '"b1"',
+              "last-modified": "Thu, 17 Dec 2026 09:00:00 GMT",
+            },
+          });
+        }
+        return baseFetch(input, init);
+      },
+    );
+    const now = () => new Date("2026-12-18T12:00:00Z");
+    const outcome1 = await runScan(db, scan1.id, {
+      ...makeDeps(llm, fetchImpl),
+      now,
+      skipBroaden: true,
+    });
+    expect(outcome1.status).toBe("done");
+    const firstDocs = db
+      .select()
+      .from(schema.tsDocuments)
+      .orderBy(schema.tsDocuments.id)
+      .all();
+    expect(firstDocs.map((d) => d.etag).sort()).toEqual(['"a1"', '"b1"']);
+    expect(seenConditional["gold-a"]).toBeNull();
+
+    const scan2 = db
+      .insert(schema.tsScans)
+      .values({
+        topicId: topic.id,
+        trigger: "manual",
+        requestedBy: "owner-1",
+        status: "queued",
+      })
+      .returning()
+      .get();
+    const outcome2 = await runScan(db, scan2.id, {
+      ...makeDeps(llm, fetchImpl),
+      now,
+      skipBroaden: true,
+    });
+    expect(outcome2.status).toBe("done");
+    expect(outcome2.counts.revalidated_updated).toBe(1);
+    expect(outcome2.counts.revalidation_not_modified).toBe(1);
+    expect(seenConditional["gold-a"]).toBe('"a1"');
+    expect(seenConditional["gold-b"]).toBe('"b1"');
+    const docs = db
+      .select()
+      .from(schema.tsDocuments)
+      .orderBy(schema.tsDocuments.id)
+      .all();
+    const goldA = docs.find((d) => d.canonicalUrl.includes("gold-a"))!;
+    const goldB = docs.find((d) => d.canonicalUrl.includes("gold-b"))!;
+    expect(goldA.text).toContain(ARTICLE_A);
+    expect(goldA.etag).toBe('"a1"');
+    expect(goldB.text).toContain("đã được cập nhật mới");
+    expect(goldB.etag).toBe('"b2"');
+    expect(goldB.lastModified).toBe("Fri, 18 Dec 2026 09:00:00 GMT");
+    const secondScanDocs = db
+      .select()
+      .from(schema.tsScanDocuments)
+      .where(eq(schema.tsScanDocuments.scanId, scan2.id))
+      .all();
+    expect(secondScanDocs).toHaveLength(1);
+    expect(secondScanDocs[0].documentId).toBe(goldB.id);
+    expect(secondScanDocs[0].changeKind).toBe("updated");
+    const snapA = db
+      .select()
+      .from(schema.tsDocumentSnapshots)
+      .where(eq(schema.tsDocumentSnapshots.documentId, goldA.id))
+      .all();
+    const snapB = db
+      .select()
+      .from(schema.tsDocumentSnapshots)
+      .where(eq(schema.tsDocumentSnapshots.documentId, goldB.id))
+      .all();
+    expect(snapA).toHaveLength(1);
+    expect(snapB).toHaveLength(2);
+    expect(snapB.map((s) => s.version).sort()).toEqual([1, 2]);
   });
 
   it("filters candidates outside the topic time window", async () => {

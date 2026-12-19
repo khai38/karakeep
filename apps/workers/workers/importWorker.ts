@@ -388,6 +388,7 @@ export class ImportWorker {
         crawlPriority: "low" as const,
         archived: staged.archived ?? false,
         source: "import",
+        visibility: staged.visibility ?? "private",
       };
 
       let bookmarkRequest: CreateBookmarkInput;

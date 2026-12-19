@@ -1,7 +1,9 @@
-# Karakeep MCP Server
+# Sao Việt Bookmark MCP Server
 
-This is the Karakeep MCP server, which is a server that can be used to interact
-with Karakeep from other tools.
+This is the MCP server for Sao Việt Bookmark (based on Karakeep). It lets MCP
+clients search, read, create and organize bookmarks through API v1. Set
+`KARAKEEP_API_ADDR` (defaults to `https://topic.aisaoviet.com`) and
+`KARAKEEP_API_KEY` from Settings → API Keys.
 
 ## Supported Tools
 
@@ -44,46 +46,30 @@ with Karakeep from other tools.
 
 Currently, the MCP server only exposes tools (no resources).
 
-## Usage with Claude Desktop
+## Usage with Claude Desktop / MCP clients
 
-From NPM:
+The download bundle (`saoviet-bookmark-cli.tar.gz` from `/downloads`) contains
+a self-contained `mcp/index.js`. Point your MCP client at it:
 
 ```json
 {
   "mcpServers": {
-    "karakeep": {
-      "command": "npx",
-      "args": [
-        "@karakeep/mcp"
-      ],
+    "saoviet-bookmark": {
+      "command": "node",
+      "args": ["/path/to/saoviet-bookmark-cli/mcp/index.js"],
       "env": {
-        "KARAKEEP_API_ADDR": "https://<YOUR_SERVER_ADDR>",
-        "KARAKEEP_API_KEY": "<YOUR_TOKEN>",
-        "KARAKEEP_CUSTOM_HEADERS": "{\"CF-Access-Client-Id\": \"...\", \"CF-Access-Client-Secret\": \"...\"}"
+        "KARAKEEP_API_ADDR": "https://topic.aisaoviet.com",
+        "KARAKEEP_API_KEY": "<YOUR_TOKEN>"
       }
     }
   }
 }
 ```
 
-From Docker:
+`KARAKEEP_API_ADDR` defaults to `https://topic.aisaoviet.com`; set it only for
+another server. Create an API key under Settings → API Keys. Optional
+`KARAKEEP_CUSTOM_HEADERS` passes extra HTTP headers as a JSON object.
 
-```json
-{
-  "mcpServers": {
-    "karakeep": {
-      "command": "docker",
-      "args": [
-        "run",
-        "-e",
-        "KARAKEEP_API_ADDR=https://<YOUR_SERVER_ADDR>",
-        "-e",
-        "KARAKEEP_API_KEY=<YOUR_TOKEN>",
-        "-e",
-        "KARAKEEP_CUSTOM_HEADERS={\"CF-Access-Client-Id\": \"...\", \"CF-Access-Client-Secret\": \"...\"}",
-        "ghcr.io/karakeep-app/karakeep-mcp:latest"
-      ]
-    }
-  }
-}
-```
+New bookmarks default to community visibility for logged-in users. Pass
+`visibility: "private"` to `create-bookmark` (or `update-bookmark`) to keep a
+bookmark private.

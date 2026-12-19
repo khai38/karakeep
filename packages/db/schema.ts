@@ -1118,6 +1118,9 @@ export const importStagingBookmarks = sqliteTable(
     listIds: text("listIds", { mode: "json" }).$type<string[]>(),
     sourceAddedAt: integer("sourceAddedAt", { mode: "timestamp" }),
     archived: integer("archived", { mode: "boolean" }),
+    visibility: text("visibility", { enum: ["private", "community"] })
+      .notNull()
+      .default("private"),
 
     // Processing state
     status: text("status", {

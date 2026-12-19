@@ -921,7 +921,8 @@
       "account": "Account",
       "preferences": "Preferences",
       "data": "Data",
-      "automation": "Automation"
+      "automation": "Automation",
+      "support": "Support"
     },
     "preferences": {
       "nav": "General",
@@ -1114,7 +1115,10 @@
       "description": "Send an invitation to a new user to join Sao Việt Bookmark. They will receive an email with instructions to create their account and will be assigned the \"user\" role.",
       "email": "Email",
       "created": "Created",
-      "actions": "Actions"
+      "actions": "Actions",
+      "description_no_email": "Create an invite and copy its link to share with the user. Email is not configured, so the invite will not be sent automatically.",
+      "copy_link": "Copy invite link",
+      "rotate_link": "Generate new invite link"
     },
     "toasts": {
       "user_created": "User created successfully",
@@ -1135,7 +1139,13 @@
       "embeddings_enqueued": "Embedding regeneration enqueued",
       "reprocess_enqueued": "Reprocessing enqueued",
       "inference_enqueued": "Inference jobs enqueued",
-      "maintenance_enqueued": "Admin maintenance request has been enqueued!"
+      "maintenance_enqueued": "Admin maintenance request has been enqueued!",
+      "invite_created_copied": "Invite created. The invite link was copied to the clipboard.",
+      "invite_created_manual": "Invite created, but email is not configured. Copy the invite link and send it to the user.",
+      "invite_link_copied": "Invite link copied.",
+      "invite_copy_failed": "Could not copy the invite link. Copy it manually.",
+      "invite_resent_copied": "New invite link created and copied to the clipboard.",
+      "invite_resent_manual": "New invite link created, but email is not configured. Copy the link and send it to the user."
     },
     "common": {
       "unlimited_placeholder": "Unlimited (leave empty)",
@@ -1193,12 +1203,12 @@
     },
     "rss": {
       "title": "RSS feed",
-      "description": "Enable an RSS feed for this list.",
+      "description": "Enable an RSS feed for this list. When enabled, RSS shares every bookmark in the list, including the list owner's private bookmarks (other users' private bookmarks stay hidden), with anyone holding the link; bookmarks are not added to Community or community search.",
       "feed_url": "RSS feed URL"
     },
     "public_list": {
       "title": "Public list",
-      "description": "Allow others to view this list.",
+      "description": "Allow others to view this list. When enabled, the public link shows every bookmark in the list, including the list owner's private bookmarks (other users' private bookmarks stay hidden); privacy outside the list is unchanged.",
       "share_link": "Share link"
     },
     "collaborators": {
@@ -2043,7 +2053,10 @@
     "onboarding_4": "Save sources, open Related news and share knowledge with the community",
     "onboarding_budget": "Every scan and preview counts toward the system AI budget; usage is visible in Settings.",
     "onboarding_community": "Explore community",
-    "onboarding_help": "About Sao Việt Bookmark (AGPL source)"
+    "onboarding_help": "About Sao Việt Bookmark (AGPL source)",
+    "archive_pending": "Saving the original…",
+    "archive_retry": "Retry archive",
+    "archive_retrying": "Queueing retry…"
   },
   "library": {
     "title": "Library",
@@ -2237,7 +2250,8 @@
       "submit": "Sign in",
       "forgot": "Forgot your password?",
       "no_account": "Don't have an account?",
-      "signup_link": "Sign up"
+      "signup_link": "Sign up",
+      "forgot_unavailable": "Password recovery is unavailable because email delivery is not configured. Contact an administrator to reset your password."
     },
     "signup": {
       "unavailable_title": "Sign-up unavailable",
@@ -2276,7 +2290,10 @@
       "email_label": "Email",
       "email_placeholder": "Enter your email address",
       "submit": "Send reset link",
-      "unexpected_error": "An unexpected error occurred. Please try again."
+      "unexpected_error": "An unexpected error occurred. Please try again.",
+      "unavailable_title": "Password recovery unavailable",
+      "unavailable_desc": "Email delivery is not configured, so password reset links cannot be sent.",
+      "unavailable_alert": "Contact an administrator to reset your password."
     },
     "reset": {
       "title_success": "Password reset successful",
@@ -2310,7 +2327,8 @@
       "signin": "Sign in",
       "resend": "Resend verification email",
       "sending": "Sending...",
-      "back": "Back to sign in"
+      "back": "Back to sign in",
+      "email_not_configured": "Email delivery is not configured, so the verification email cannot be resent. Contact an administrator."
     },
     "check_email": {
       "invalid_title": "Invalid request",
@@ -2323,7 +2341,8 @@
       "resend_sent": "A new verification email has been sent to your email address.",
       "resend_failed": "Failed to resend verification email.",
       "sending": "Sending...",
-      "resend": "Resend verification email"
+      "resend": "Resend verification email",
+      "email_not_configured": "Email delivery is not configured. Contact an administrator for help verifying your account."
     },
     "invite": {
       "loading_title": "Loading invitation",
@@ -2536,5 +2555,67 @@
     "daily_quota": "{count}/{limit} runs used today",
     "open_library": "Open in library",
     "no_watch_sharee": "The owner has not enabled related news yet."
+  },
+  "support": {
+    "common": {
+      "back": "Back",
+      "downloads": "Download apps",
+      "help": "Help",
+      "source": "Source code (AGPL-3.0)",
+      "agpl_note": "Sao Việt Bookmark — based on Karakeep (AGPL-3.0). Corresponding source is available on the Source page."
+    },
+    "help": {
+      "title": "Sao Việt Bookmark help",
+      "intro": "Short guides for common tasks. The default interface language is Vietnamese; use the globe icon in the sidebar to switch languages.",
+      "open_import": "Open Import / Export",
+      "open_ai_settings": "Open AI settings",
+      "sections": {
+        "capture": {
+          "title": "Saving pages and notes",
+          "body": "Paste a link or note into the new bookmark box. For signed-in users new saves default to community visibility (readable by other signed-in users, not public on the Internet); tick “Save privately” to keep it to yourself. You can change a bookmark’s visibility at any time on its detail page. The browser extension and mobile app use the same account."
+        },
+        "organize": {
+          "title": "Search, tags and lists",
+          "body": "Add tags, use manual lists or build smart lists with queries (for example tag:news). Keyword search always works; semantic search uses a local embedding model and only appears when the administrator enables it. Detail pages can keep PDFs, full-page screenshots, HTML archives when reachable, Vietnamese/English image OCR when enabled, and on-demand video downloads when enabled."
+        },
+        "ai": {
+          "title": "AI, topics and related news",
+          "body": "AI can auto-tag and summarize bookmarks when the administrator enables the inference worker. Every call goes through the monthly budget cap and fails closed with a clear Vietnamese error when exhausted. Topics watch news by query and schedule; New and Related news link back to original sources with citations. The Library keeps sources and your notes/highlights for later reading."
+        },
+        "sharing": {
+          "title": "Community, public lists and RSS",
+          "body": "The community feed shows only community-visible, non-moderated bookmarks. When an owner makes a list public or creates an RSS link, anyone with the link can see every allowed bookmark in that list, including private ones; this never adds those bookmarks to the community feed or community search. Moderation-hidden bookmarks are always excluded from public lists."
+        },
+        "backup": {
+          "title": "Backup, export and import",
+          "body": "Import / Export downloads a JSON file with bookmarks (including privacy), lists, topics, library, notes, related watches/items and notifications. Re-importing a JSON file preserves visibility; older exports without visibility default to private. Files from other tools always import as private. Automatic backups in Settings → Backups use the same format and restore topics in a paused state so nothing scans unexpectedly."
+        },
+        "account": {
+          "title": "Account, invites and passwords",
+          "body": "Public signup is closed; administrators create invites and share the link. When email is not configured the UI says so instead of pretending: admins copy invite links and reset passwords from the Admin page. Forgot password, email verification and invite resend only work when email is configured. Contact your administrator for further help."
+        }
+      }
+    },
+    "downloads": {
+      "title": "Download Sao Việt Bookmark",
+      "intro": "Browser extensions, command-line tools and mobile app. Buttons only appear when the matching build is present on this server.",
+      "not_available": "This build is not available on this server yet.",
+      "mobile_unavailable": "No Android APK is available on this server yet (building it requires the Android SDK). You can still use the web app on your phone.",
+      "chrome_title": "Chrome / Edge / Chromium extension",
+      "chrome_body": "Download the zip, extract it, open chrome://extensions, enable Developer mode, choose “Load unpacked” and select the extracted folder.",
+      "chrome_download": "Download Chrome extension (.zip)",
+      "firefox_title": "Firefox extension",
+      "firefox_body": "Download the zip, extract it, open about:debugging#/runtime/this-firefox, choose “Load Temporary Add-on” and select manifest.json inside the extracted folder.",
+      "firefox_download": "Download Firefox extension (.zip)",
+      "cli_title": "CLI, MCP and SDK",
+      "cli_body": "The command-line bundle supports login, saving bookmarks and migrating data; the MCP server and SDK share API v1 with API keys. Migration preserves source visibility or uses private when unknown. See each package’s README for details.",
+      "cli_download": "Download CLI/MCP/SDK bundle (.tar.gz)",
+      "mobile_title": "Mobile app (Android / iOS)",
+      "mobile_body": "The Expo app source is included in the AGPL source archive. An APK is only published when the build environment has the Android SDK.",
+      "mobile_download": "Download Android APK",
+      "api_title": "API v1 and API keys",
+      "api_body": "Create an API key in Settings → API Keys to use the REST API, CLI or MCP. The public OpenAPI spec is at /api/openapi.json.",
+      "api_keys_link": "Manage API keys"
+    }
   }
 }

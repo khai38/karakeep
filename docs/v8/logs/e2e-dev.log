@@ -1,0 +1,33 @@
+
+▶ guest sees vi default, honest no-SMTP forgot message, switches to en and back
+✓ guest sees vi default, honest no-SMTP forgot message, switches to en and back
+
+▶ guest Help and Downloads pages render Vietnamese, no karakeep.com links, artifacts downloadable
+✓ guest Help and Downloads pages render Vietnamese, no karakeep.com links, artifacts downloadable
+
+▶ admin signs in and sees V8 settings help/downloads links
+✓ admin signs in and sees V8 settings help/downloads links
+
+▶ admin profile exposes Help/Downloads and pages render signed-in
+✓ admin profile exposes Help/Downloads and pages render signed-in
+
+▶ export JSON v2 includes visibility and ts backup sections
+✓ export JSON v2 includes visibility and ts backup sections
+
+▶ invite without SMTP shows honest text, creates copyable link and revokes cleanly
+✓ invite without SMTP shows honest text, creates copyable link and revokes cleanly
+
+▶ list detail warns that public list/RSS share private bookmarks explicitly
+✓ list detail warns that public list/RSS share private bookmarks explicitly
+
+▶ member sees Help/Downloads, no SMTP forgot message and can sign in
+✓ member sees Help/Downloads, no SMTP forgot message and can sign in
+
+▶ mobile viewport renders Help and Downloads
+✓ mobile viewport renders Help and Downloads
+
+▶ dark mode sign-in and Help render
+✓ dark mode sign-in and Help render
+
+ALL 10 V8 E2E steps passed
+{"results":[{"step":"guest sees vi default, honest no-SMTP forgot message, switches to en and back","status":"passed"},{"step":"guest Help and Downloads pages render Vietnamese, no karakeep.com links, artifacts downloadable","status":"passed"},{"step":"admin signs in and sees V8 settings help/downloads links","status":"passed"},{"step":"admin profile exposes Help/Downloads and pages render signed-in","status":"passed"},{"step":"export JSON v2 includes visibility and ts backup sections","status":"passed"},{"step":"invite without SMTP shows honest text, creates copyable link and revokes cleanly","status":"passed"},{"step":"list detail warns that public list/RSS share private bookmarks explicitly","status":"passed"},{"step":"member sees Help/Downloads, no SMTP forgot message and can sign in","status":"passed"},{"step":"mobile viewport renders Help and Downloads","status":"passed"},{"step":"dark mode sign-in and Help render","status":"passed"}],"runId":"1797688991496-3581","qaInviteEmail":"qa-v8-invite-1797688991496-3581@example.invalid"}

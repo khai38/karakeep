@@ -761,4 +761,72 @@ describe("importBookmarksFromFile", () => {
     // Verify finalizeImportStaging was called
     expect(finalizeImportStaging).toHaveBeenCalledWith("session-1");
   });
+
+  it("stages visibility and restores TopicScanner data from Karakeep exports", async () => {
+    const stagedBookmarks: StagedBookmark[] = [];
+    const importTopicScannerData = vi.fn().mockResolvedValue(undefined);
+    const json = JSON.stringify({
+      version: 2,
+      lists: [],
+      bookmarks: [
+        {
+          createdAt: 123,
+          title: "Public",
+          tags: [],
+          lists: [],
+          content: { type: "link", url: "https://one.example" },
+          note: null,
+          archived: false,
+          visibility: "community",
+        },
+        {
+          createdAt: 124,
+          title: "Legacy",
+          tags: [],
+          lists: [],
+          content: { type: "link", url: "https://two.example" },
+          note: null,
+          archived: false,
+        },
+      ],
+      ts: {
+        topics: [{ id: 1, title: "Chủ đề khôi phục" }],
+        savedSources: [],
+      },
+    });
+    const mockFile = {
+      text: vi.fn().mockResolvedValue(json),
+    } as unknown as File;
+
+    const res = await importBookmarksFromFile({
+      file: mockFile,
+      source: "karakeep",
+      rootListName: "Khôi phục",
+      deps: {
+        createList: vi.fn(async (input: { name: string; icon: string }) => ({
+          id: input.name,
+        })),
+        createImportSession: vi.fn(async () => ({ id: "session-1" })),
+        stageImportedBookmarks: vi.fn(
+          async (input: {
+            importSessionId: string;
+            bookmarks: StagedBookmark[];
+          }) => {
+            stagedBookmarks.push(...input.bookmarks);
+          },
+        ),
+        finalizeImportStaging: vi.fn(),
+        importTopicScannerData,
+      },
+    });
+
+    expect(res.counts.total).toBe(2);
+    expect(stagedBookmarks[0]?.visibility).toBe("community");
+    // Older exports without a visibility field must remain private.
+    expect(stagedBookmarks[1]?.visibility).toBe("private");
+    expect(importTopicScannerData).toHaveBeenCalledTimes(1);
+    expect(importTopicScannerData.mock.calls[0][0].topics[0].title).toBe(
+      "Chủ đề khôi phục",
+    );
+  });
 });

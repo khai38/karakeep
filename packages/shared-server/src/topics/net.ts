@@ -154,6 +154,8 @@ export interface SafeFetchResult {
   status: number;
   contentType: string;
   body: string;
+  etag: string | null;
+  lastModified: string | null;
 }
 
 type LookupCallback = (
@@ -252,7 +254,11 @@ export async function safeFetchText(
         signal: AbortSignal.timeout(opts.timeoutMs ?? 20_000),
         ...(dispatcher ? { dispatcher } : {}),
       } as RequestInit);
-      if (response.status >= 300 && response.status < 400) {
+      if (
+        response.status >= 300 &&
+        response.status < 400 &&
+        response.status !== 304
+      ) {
         const location = response.headers.get("location");
         await response.body?.cancel();
         if (!location)
@@ -282,6 +288,8 @@ export async function safeFetchText(
         status: response.status,
         contentType,
         body: buffer.toString("utf8"),
+        etag: response.headers.get("etag"),
+        lastModified: response.headers.get("last-modified"),
       };
     } finally {
       if (dispatcher) {

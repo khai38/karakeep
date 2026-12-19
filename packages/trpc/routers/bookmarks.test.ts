@@ -15,6 +15,9 @@ import {
   bookmarks,
   rssFeedImportsTable,
   tagsOnBookmarks,
+  tsAppSettings,
+  tsModelPrices,
+  tsUsage,
   users,
 } from "@karakeep/db/schema";
 import * as sharedServer from "@karakeep/shared-server";
@@ -1180,13 +1183,25 @@ describe("Bookmark Routes", () => {
   describe("summarizeBookmark", () => {
     const inferFromText = vi.fn<InferenceClient["inferFromText"]>();
 
-    beforeEach(() => {
+    beforeEach<CustomTestContext>((context) => {
       inferFromText.mockReset();
       vi.spyOn(InferenceClientFactory, "build").mockReturnValue({
         inferFromText,
         inferFromImage: vi.fn(),
         generateEmbeddingFromText: vi.fn(),
       });
+      // The test environment has no provider env, so the resolved model is the
+      // upstream default. Register an explicit price so the fail-closed price
+      // guard can run exactly like it does against a configured deployment.
+      context.db
+        .insert(tsModelPrices)
+        .values({
+          model: serverConfig.inference.textModel,
+          inputUsdPer1m: 1,
+          outputUsdPer1m: 2,
+        })
+        .onConflictDoNothing()
+        .run();
     });
 
     afterEach(() => {
@@ -1369,6 +1384,113 @@ describe("Bookmark Routes", () => {
         }),
       ).rejects.toThrow("Nothing to summarize for this bookmark");
       expect(inferFromText).not.toHaveBeenCalled();
+    });
+
+    test<CustomTestContext>("records real usage and cost on the manual summarize path", async ({
+      apiCallers,
+      db,
+    }) => {
+      inferFromText.mockResolvedValue({
+        response: "Bản tóm tắt",
+        totalTokens: 150,
+        inputTokens: 100,
+        outputTokens: 50,
+        cachedTokens: 20,
+      });
+      const created = await apiCallers[0].bookmarks.createBookmark({
+        type: BookmarkTypes.TEXT,
+        text: "Nội dung cần tóm tắt bằng tiếng Việt",
+      });
+
+      await apiCallers[0].bookmarks.summarizeBookmark({
+        bookmarkId: created.id,
+      });
+
+      const usage = db.select().from(tsUsage).all();
+      expect(usage).toHaveLength(1);
+      expect(usage[0]).toMatchObject({
+        kind: "llm",
+        step: "karakeep_summary_manual",
+        model: serverConfig.inference.textModel,
+        inputTokens: 100,
+        outputTokens: 50,
+        cachedTokens: 20,
+      });
+      // 80 fresh input * $1/M + 20 cached * $1/M + 50 output * $2/M
+      expect(usage[0]!.costUsd).toBeCloseTo((80 + 20 + 100) / 1_000_000, 10);
+    });
+
+    test<CustomTestContext>("fails closed in Vietnamese when the monthly budget is exhausted", async (context) => {
+      const { apiCallers, db } = context;
+      db.insert(tsAppSettings)
+        .values({
+          key: "monthly_budget_usd",
+          value: 0,
+          updatedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: tsAppSettings.key,
+          set: { value: 0, updatedAt: new Date() },
+        })
+        .run();
+      const bookmark = await createBookmarkWithFailedSummary(context);
+
+      await expect(
+        apiCallers[0].bookmarks.summarizeBookmark({ bookmarkId: bookmark.id }),
+      ).rejects.toMatchObject({
+        code: "TOO_MANY_REQUESTS",
+        message: expect.stringContaining("Ngân sách tháng"),
+      });
+      expect(inferFromText).not.toHaveBeenCalled();
+    });
+
+    test<CustomTestContext>("fails closed when the model has no configured price", async (context) => {
+      const { apiCallers } = context;
+      const originalModel = serverConfig.inference.textModel;
+      serverConfig.inference.textModel = "unpriced-test-model";
+      try {
+        const bookmark = await createBookmarkWithFailedSummary(context);
+        await expect(
+          apiCallers[0].bookmarks.summarizeBookmark({
+            bookmarkId: bookmark.id,
+          }),
+        ).rejects.toMatchObject({
+          code: "PRECONDITION_FAILED",
+          message: expect.stringContaining("Chưa cấu hình giá"),
+        });
+        expect(inferFromText).not.toHaveBeenCalled();
+      } finally {
+        serverConfig.inference.textModel = originalModel;
+      }
+    });
+
+    test<CustomTestContext>("rate limits manual summarize per user with a Vietnamese error", async ({
+      apiCallers,
+    }) => {
+      inferFromText.mockResolvedValue({
+        response: "Tóm tắt",
+        totalTokens: 5,
+        inputTokens: 3,
+        outputTokens: 2,
+      });
+      const created = await apiCallers[0].bookmarks.createBookmark({
+        type: BookmarkTypes.TEXT,
+        text: "Nội dung",
+      });
+      for (let i = 0; i < 20; i++) {
+        await apiCallers[0].bookmarks.summarizeBookmark({
+          bookmarkId: created.id,
+        });
+      }
+      await expect(
+        apiCallers[0].bookmarks.summarizeBookmark({
+          bookmarkId: created.id,
+        }),
+      ).rejects.toMatchObject({
+        code: "TOO_MANY_REQUESTS",
+        message: expect.stringContaining("tóm tắt bằng AI"),
+      });
+      expect(inferFromText).toHaveBeenCalledTimes(20);
     });
   });
 

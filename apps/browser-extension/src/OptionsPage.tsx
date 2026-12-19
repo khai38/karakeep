@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Laptop, LogOut, Moon, Sun, SunMoon } from "lucide-react";
+import { Globe, Laptop, LogOut, Moon, Sun, SunMoon } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { PopupHeader } from "./components/PopupHeader";
@@ -17,17 +17,24 @@ import usePluginSettings, {
   DEFAULT_BADGE_CACHE_EXPIRE_MS,
 } from "./utils/settings";
 import { cn } from "./utils/css";
+import { useExtI18n } from "./utils/i18n";
 import { useTheme } from "./utils/ThemeProvider";
 import { useTRPC } from "./utils/trpc";
 
 const THEME_OPTIONS = [
-  { value: "light", icon: Sun, label: "Light mode" },
-  { value: "dark", icon: Moon, label: "Dark mode" },
-  { value: "system", icon: Laptop, label: "System mode" },
+  { value: "light", icon: Sun, label: "options.light" },
+  { value: "dark", icon: Moon, label: "options.dark" },
+  { value: "system", icon: Laptop, label: "options.system" },
+] as const;
+
+const LANG_OPTIONS = [
+  { value: "vi", label: "options.vi" },
+  { value: "en", label: "options.en" },
 ] as const;
 
 export default function OptionsPage() {
   const api = useTRPC();
+  const { t } = useExtI18n();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
@@ -89,11 +96,11 @@ export default function OptionsPage() {
   let accountLabel: React.ReactNode;
   if (whoAmIError) {
     if (whoAmIError.data?.code == "UNAUTHORIZED") {
-      accountLabel = "Not signed in";
+      accountLabel = t("options.notSignedIn");
     } else {
       accountLabel = (
         <span className="text-destructive">
-          Something went wrong: {whoAmIError.message}
+          {t("options.error")}: {whoAmIError.message}
         </span>
       );
     }
@@ -126,11 +133,11 @@ export default function OptionsPage() {
   return (
     <div className="flex flex-col gap-5">
       <PopupHeader
-        title="Settings"
+        title={t("options.title")}
         onBack={location.key !== "default" ? onBack : undefined}
       />
 
-      <SettingsSection title="Account">
+      <SettingsSection title={t("options.account")}>
         <div className="flex items-center gap-3 px-3 py-2.5">
           <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium uppercase">
             {whoami?.email?.[0] ?? "?"}
@@ -148,15 +155,15 @@ export default function OptionsPage() {
             onClick={onLogout}
           >
             <LogOut className="size-3.5" />
-            Sign out
+            {t("options.signOut")}
           </Button>
         </div>
       </SettingsSection>
 
-      <SettingsSection title="Saving">
+      <SettingsSection title={t("options.saving")}>
         <SettingsRow
-          label="Auto-save on open"
-          description="Save the page as soon as you open the extension. When off, you'll confirm first."
+          label={t("options.autoSave")}
+          description={t("options.autoSaveDesc")}
         >
           <Switch
             checked={settings.autoSave}
@@ -165,9 +172,22 @@ export default function OptionsPage() {
             }
           />
         </SettingsRow>
+        {settings.autoSave && (
+          <SettingsRow
+            label={t("options.autoSavePrivate")}
+            description={t("options.autoSavePrivateDesc")}
+          >
+            <Switch
+              checked={settings.autoSavePrivate}
+              onCheckedChange={(checked) =>
+                setSettings((s) => ({ ...s, autoSavePrivate: checked }))
+              }
+            />
+          </SettingsRow>
+        )}
         <SettingsRow
-          label="Client-side crawling"
-          description="Capture the page in your browser, exactly as you see it. Slower, and needs permission to read pages you save."
+          label={t("options.clientCrawl")}
+          description={t("options.clientCrawlDesc")}
         >
           <Switch
             checked={clientSideCrawlingEnabled}
@@ -176,8 +196,8 @@ export default function OptionsPage() {
         </SettingsRow>
         {clientSideCrawlingEnabled && (
           <SettingsRow
-            label="Include images"
-            description="Makes the upload slower."
+            label={t("options.includeImages")}
+            description={t("options.includeImagesDesc")}
             inset
           >
             <Switch
@@ -190,10 +210,10 @@ export default function OptionsPage() {
         )}
       </SettingsSection>
 
-      <SettingsSection title="Toolbar badge">
+      <SettingsSection title={t("options.badge")}>
         <SettingsRow
-          label="Show badge on saved pages"
-          description="Mark the toolbar icon when the current page is already saved."
+          label={t("options.showBadge")}
+          description={t("options.showBadgeDesc")}
         >
           <Switch
             checked={settings.showCountBadge}
@@ -204,8 +224,8 @@ export default function OptionsPage() {
         </SettingsRow>
         {settings.showCountBadge && (
           <SettingsRow
-            label="Cache badge status"
-            description="Fewer requests to your server, but the badge can be stale."
+            label={t("options.cacheBadge")}
+            description={t("options.cacheBadgeDesc")}
           >
             <Switch
               checked={settings.useBadgeCache}
@@ -216,7 +236,7 @@ export default function OptionsPage() {
           </SettingsRow>
         )}
         {settings.showCountBadge && settings.useBadgeCache && (
-          <SettingsRow label="Cache duration" inset>
+          <SettingsRow label={t("options.cacheDuration")} inset>
             <div className="flex items-center gap-2">
               <Input
                 type="number"
@@ -233,24 +253,26 @@ export default function OptionsPage() {
                 }
                 className="h-8 w-20 text-right"
               />
-              <span className="text-xs text-muted-foreground">sec</span>
+              <span className="text-xs text-muted-foreground">
+                {t("options.seconds")}
+              </span>
             </div>
           </SettingsRow>
         )}
       </SettingsSection>
 
-      <SettingsSection title="Appearance">
+      <SettingsSection title={t("options.appearance")}>
         <SettingsRow
           label={
             <span className="flex items-center gap-2">
               <SunMoon className="size-4 text-muted-foreground" />
-              Theme
+              {t("options.theme")}
             </span>
           }
         >
           <div
             role="group"
-            aria-label="Theme"
+            aria-label={t("options.theme")}
             className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
           >
             {THEME_OPTIONS.map(({ value, icon: Icon, label }) => (
@@ -263,11 +285,42 @@ export default function OptionsPage() {
                     "bg-background text-foreground shadow-sm hover:bg-background focus:bg-background",
                 )}
                 aria-pressed={theme === value}
-                aria-label={label}
-                title={label}
+                aria-label={t(label)}
+                title={t(label)}
                 onClick={() => setTheme(value)}
               >
                 <Icon className="size-3.5" />
+              </Button>
+            ))}
+          </div>
+        </SettingsRow>
+        <SettingsRow
+          label={
+            <span className="flex items-center gap-2">
+              <Globe className="size-4 text-muted-foreground" />
+              {t("options.language")}
+            </span>
+          }
+          description={t("options.languageDesc")}
+        >
+          <div
+            role="group"
+            aria-label={t("options.language")}
+            className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
+          >
+            {LANG_OPTIONS.map(({ value, label }) => (
+              <Button
+                key={value}
+                variant="ghost"
+                className={cn(
+                  "h-auto rounded px-2 py-1 text-xs text-muted-foreground focus:bg-background/60",
+                  settings.lang === value &&
+                    "bg-background text-foreground shadow-sm hover:bg-background focus:bg-background",
+                )}
+                aria-pressed={settings.lang === value}
+                onClick={() => setSettings((s) => ({ ...s, lang: value }))}
+              >
+                {t(label)}
               </Button>
             ))}
           </div>

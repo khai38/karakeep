@@ -5,8 +5,12 @@ import { db } from "@karakeep/db";
 import { bookmarks } from "@karakeep/db/schema";
 import {
   addLogFields,
+  AI_ROUTE_EMBEDDING,
+  assertAiBudgetSync,
   EmbeddingsQueue,
   OpenAIQueue,
+  recordAiUsageSync,
+  resolveEmbeddingProviderModel,
   zEmbeddingsRequestSchema,
 } from "@karakeep/shared-server";
 import serverConfig from "@karakeep/shared/config";
@@ -485,9 +489,25 @@ async function runEmbed(
     `[embeddings][${jobId}] Embedding text length: ${embeddingText.length} characters`,
   );
 
+  const { provider: embedProvider, model: embedModel } =
+    resolveEmbeddingProviderModel();
+  assertAiBudgetSync(db, AI_ROUTE_EMBEDDING, embedModel);
+
   const embeddingResponse = await embeddingClient.generateEmbeddingFromText([
     embeddingText,
   ]);
+
+  recordAiUsageSync(db, {
+    route: AI_ROUTE_EMBEDDING,
+    provider: embedProvider,
+    model: embedModel,
+    responseModel: embeddingResponse.model,
+    userId: bookmark.userId,
+    inputTokens:
+      embeddingResponse.inputTokens ?? embeddingResponse.promptTokens,
+    outputTokens: 0,
+    cachedTokens: embeddingResponse.cachedTokens,
+  });
 
   if (
     !embeddingResponse.embeddings ||

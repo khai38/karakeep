@@ -1,5 +1,4 @@
 import { execFile } from "node:child_process";
-import { existsSync } from "node:fs";
 import { BRAND_USER_AGENT_BROWSER } from "@karakeep/shared/brand";
 import { promisify } from "node:util";
 
@@ -18,6 +17,7 @@ import {
 import { isDomainBlocked } from "./documents";
 import { resolveGoogleNewsUrls } from "./googleNews";
 import { canonicalUrl, domainOf, parseLooseDate, searchNorm } from "./text";
+import { resolveYtdlpPath } from "./youtube";
 
 const execFileAsync = promisify(execFile);
 
@@ -301,58 +301,231 @@ export function isSocialDomain(domain: string): boolean {
   );
 }
 
+interface RedditPostRaw {
+  title?: unknown;
+  permalink?: unknown;
+  selftext?: unknown;
+  url?: unknown;
+  is_self?: unknown;
+  created_utc?: unknown;
+  author?: unknown;
+}
+
+function redditCandidatesFromPosts(posts: RedditPostRaw[]): Candidate[] {
+  const candidates: Candidate[] = [];
+  for (const post of posts.slice(0, 10)) {
+    const permalink = typeof post.permalink === "string" ? post.permalink : "";
+    if (!permalink || typeof post.title !== "string") continue;
+    const title = post.title;
+    const link =
+      post.url &&
+      typeof post.url === "string" &&
+      !post.is_self &&
+      /^https?:\/\//i.test(post.url)
+        ? post.url
+        : `https://www.reddit.com${permalink}`;
+    const domain = domainOf(link);
+    candidates.push({
+      url: link,
+      canonical: canonicalUrl(link),
+      title,
+      snippet:
+        typeof post.selftext === "string" ? post.selftext.slice(0, 500) : "",
+      source: "reddit",
+      domain,
+      publishedAt:
+        typeof post.created_utc === "number"
+          ? new Date(post.created_utc * 1000)
+          : null,
+      author: typeof post.author === "string" ? post.author : null,
+      isSocial: true,
+    });
+  }
+  return candidates;
+}
+
+async function getRedditOAuthToken(
+  fetchImpl: typeof fetch,
+  timeoutMs: number,
+  errors: string[],
+): Promise<string | null> {
+  const clientId = process.env.REDDIT_CLIENT_ID;
+  const clientSecret = process.env.REDDIT_CLIENT_SECRET;
+  if (!clientId || !clientSecret) return null;
+  try {
+    const res = await fetchImpl("https://www.reddit.com/api/v1/access_token", {
+      method: "POST",
+      headers: {
+        "user-agent": BRAND_USER_AGENT_BROWSER,
+        authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      body: "grant_type=client_credentials",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) {
+      errors.push(`reddit oauth: HTTP ${res.status}`);
+      return null;
+    }
+    const json = (await res.json()) as { access_token?: unknown };
+    return typeof json.access_token === "string" ? json.access_token : null;
+  } catch (err) {
+    errors.push(
+      `reddit oauth: ${err instanceof Error ? err.message : String(err)}`,
+    );
+    return null;
+  }
+}
+
+async function fetchRedditJson(
+  queries: string[],
+  fetchImpl: typeof fetch,
+  timeoutMs: number,
+  errors: string[],
+  oauthToken?: string,
+): Promise<Candidate[]> {
+  const candidates: Candidate[] = [];
+  for (const rawQuery of queries) {
+    const { text } = cleanQuery(rawQuery);
+    const base = oauthToken
+      ? "https://oauth.reddit.com/search.json"
+      : "https://www.reddit.com/search.json";
+    const url = `${base}?q=${encodeURIComponent(text)}&limit=10&sort=relevance&t=month&raw_json=1`;
+    try {
+      const res = oauthToken
+        ? await fetchImpl(url, {
+            headers: {
+              "user-agent": BRAND_USER_AGENT_BROWSER,
+              authorization: `Bearer ${oauthToken}`,
+              accept: "application/json",
+            },
+            signal: AbortSignal.timeout(timeoutMs),
+          })
+        : await fetchWithTimeout(fetchImpl, url, timeoutMs);
+      if (!res.ok) {
+        errors.push(`reddit: HTTP ${res.status}`);
+        continue;
+      }
+      const json = (await res.json()) as {
+        data?: { children?: { data?: RedditPostRaw }[] };
+      };
+      candidates.push(
+        ...redditCandidatesFromPosts(
+          (json.data?.children ?? []).map((child) => child.data ?? {}),
+        ),
+      );
+    } catch (err) {
+      errors.push(
+        `reddit: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+  return candidates;
+}
+
+const REDDIT_POST_URL_RE =
+  /^https?:\/\/(?:www\.|old\.|new\.)?reddit\.com\/r\/[^/]+\/comments\/([a-z0-9]+)/i;
+
+async function hydrateRedditPosts(
+  candidates: Candidate[],
+  fetchImpl: typeof fetch,
+  timeoutMs: number,
+): Promise<Candidate[]> {
+  const idByCanonical = new Map<string, string>();
+  for (const c of candidates) {
+    const match = c.url.match(REDDIT_POST_URL_RE);
+    if (match) idByCanonical.set(c.canonical, match[1].toLowerCase());
+  }
+  const ids = [...new Set(idByCanonical.values())].slice(0, 10);
+  if (ids.length === 0) return candidates;
+  try {
+    const res = await fetchWithTimeout(
+      fetchImpl,
+      `https://arctic-shift.photon-reddit.com/api/posts/ids?ids=${encodeURIComponent(ids.join(","))}`,
+      timeoutMs,
+    );
+    if (!res.ok) return candidates;
+    const json = (await res.json()) as {
+      data?: (RedditPostRaw & { id?: unknown })[];
+    };
+    const posts = Array.isArray(json.data) ? json.data : [];
+    const byId = new Map<string, RedditPostRaw>();
+    for (const post of posts) {
+      if (typeof post.id === "string") byId.set(post.id.toLowerCase(), post);
+    }
+    return candidates.map((c) => {
+      const match = c.url.match(REDDIT_POST_URL_RE);
+      const id = match?.[1]?.toLowerCase();
+      const post = id ? byId.get(id) : undefined;
+      if (!post) return c;
+      const selftext =
+        typeof post.selftext === "string" ? post.selftext.trim() : "";
+      const title = typeof post.title === "string" ? post.title : c.title;
+      const permalink =
+        typeof post.permalink === "string"
+          ? `https://www.reddit.com${post.permalink}`
+          : c.url;
+      return {
+        ...c,
+        title,
+        url: permalink,
+        canonical: canonicalUrl(permalink),
+        snippet: selftext ? selftext.slice(0, 500) : c.snippet,
+        publishedAt:
+          typeof post.created_utc === "number"
+            ? new Date(post.created_utc * 1000)
+            : c.publishedAt,
+        author: typeof post.author === "string" ? post.author : c.author,
+      };
+    });
+  } catch {
+    return candidates;
+  }
+}
+
 export async function fetchReddit(
   queries: string[],
   deps: SourceDeps = {},
 ): Promise<SourceOutcome> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const timeoutMs = deps.timeoutMs ?? 15_000;
-  const candidates: Candidate[] = [];
   const errors: string[] = [];
-  for (const rawQuery of queries) {
-    const { text } = cleanQuery(rawQuery);
-    const url = `https://www.reddit.com/search.json?q=${encodeURIComponent(text)}&limit=10&sort=relevance&t=month&raw_json=1`;
-    try {
-      const res = await fetchWithTimeout(fetchImpl, url, timeoutMs);
-      if (!res.ok) {
-        errors.push(`reddit: HTTP ${res.status}`);
-        continue;
-      }
-      const json = (await res.json()) as {
-        data?: { children?: { data?: Record<string, unknown> }[] };
-      };
-      for (const child of (json.data?.children ?? []).slice(0, 10)) {
-        const post = child.data ?? {};
-        const permalink =
-          typeof post.permalink === "string" ? post.permalink : "";
-        if (!permalink || typeof post.title !== "string") continue;
-        const link =
-          post.url && typeof post.url === "string" && !post.is_self
-            ? post.url
-            : `https://www.reddit.com${permalink}`;
-        const domain = domainOf(link);
-        candidates.push({
-          url: link,
-          canonical: canonicalUrl(link),
-          title: post.title,
-          snippet:
-            typeof post.selftext === "string"
-              ? post.selftext.slice(0, 500)
-              : "",
-          source: "reddit",
-          domain,
-          publishedAt:
-            typeof post.created_utc === "number"
-              ? new Date(post.created_utc * 1000)
-              : null,
-          author: typeof post.author === "string" ? post.author : null,
-          isSocial: true,
-        });
-      }
-    } catch (err) {
-      errors.push(
-        `reddit: ${err instanceof Error ? err.message : String(err)}`,
+  const oauthErrors: string[] = [];
+  const token = await getRedditOAuthToken(
+    fetchImpl,
+    Math.min(timeoutMs, 10_000),
+    oauthErrors,
+  );
+  let candidates = await fetchRedditJson(
+    queries,
+    fetchImpl,
+    timeoutMs,
+    errors,
+    token ?? undefined,
+  );
+  let usedOAuthFallback = false;
+  if (token && candidates.length === 0) {
+    // OAuth token obtained but search failed/empty; try the public JSON lane.
+    usedOAuthFallback = true;
+    candidates = await fetchRedditJson(queries, fetchImpl, timeoutMs, errors);
+  }
+  if (candidates.length === 0) {
+    const fallback = await fetchSearxng(queries, deps, {
+      extra: "site:reddit.com",
+      sourceName: "reddit",
+    });
+    if (fallback.candidates.length > 0) {
+      candidates = await hydrateRedditPosts(
+        fallback.candidates,
+        fetchImpl,
+        timeoutMs,
       );
+      errors.length = 0;
+    } else {
+      errors.push(...fallback.errors);
+      if (oauthErrors.length > 0 && !usedOAuthFallback) {
+        errors.unshift(...oauthErrors);
+      }
     }
   }
   return { source: "reddit", candidates, errors };
@@ -380,7 +553,10 @@ export async function fetchMedium(
         `https://medium.com/feed/tag/${tagSlug}`,
         timeoutMs,
       );
-      if (!res.ok) continue;
+      if (!res.ok) {
+        errors.push(`medium: HTTP ${res.status}`);
+        continue;
+      }
       for (const item of parseRssItems(await res.text()).slice(0, 10)) {
         if (!item.link || !item.title) continue;
         candidates.push({
@@ -399,6 +575,20 @@ export async function fetchMedium(
         `medium: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
+  }
+  if (candidates.length === 0) {
+    const fallback = await fetchSearxng(queries, deps, {
+      extra: "site:medium.com",
+      sourceName: "medium",
+    });
+    if (fallback.candidates.length > 0) {
+      return {
+        source: "medium",
+        candidates: fallback.candidates,
+        errors: fallback.errors,
+      };
+    }
+    errors.push(...fallback.errors);
   }
   return { source: "medium", candidates, errors };
 }
@@ -465,10 +655,7 @@ export async function fetchYoutubeSearch(
   queries: string[],
   deps: SourceDeps = {},
 ): Promise<SourceOutcome> {
-  const ytdlp =
-    deps.ytdlpPath ??
-    process.env.YTDLP_PATH ??
-    ["/usr/local/bin/yt-dlp", "/usr/bin/yt-dlp"].find((p) => existsSync(p));
+  const ytdlp = resolveYtdlpPath(deps.ytdlpPath);
   if (!ytdlp) return { source: "youtube", candidates: [], errors: [] };
   const candidates: Candidate[] = [];
   const errors: string[] = [];

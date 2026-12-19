@@ -6,17 +6,25 @@ import { z } from "zod";
 
 import serverConfig from "./config";
 import { createCustomFetch } from "./customFetch";
+import { LocalEmbeddingClient } from "./localEmbeddings";
 import logger from "./logger";
 
 export interface InferenceResponse {
   response: string;
   totalTokens: number | undefined;
+  inputTokens?: number;
+  outputTokens?: number;
+  cachedTokens?: number;
+  model?: string;
 }
 
 export interface EmbeddingResponse {
   embeddings: number[][];
   totalTokens: number | undefined;
   promptTokens: number | undefined;
+  inputTokens?: number;
+  cachedTokens?: number;
+  model?: string;
 }
 
 function isNumberArray(value: unknown): value is number[] {
@@ -232,6 +240,9 @@ export class InferenceClientFactory {
 
 export class EmbeddingClientFactory {
   static build(): EmbeddingClient | null {
+    if (serverConfig.embedding.localModel) {
+      return new LocalEmbeddingClient();
+    }
     if (
       serverConfig.embedding.openAIApiKey ||
       serverConfig.embedding.openAIBaseUrl
@@ -282,7 +293,12 @@ export class OpenAIEmbeddingClient implements EmbeddingClient {
     const embeddings = parseEmbeddingResponse(embedResponse);
     validateEmbeddingDimensions(embeddings);
     const usage = parseEmbeddingUsage(embedResponse);
-    return { embeddings, ...usage };
+    return {
+      embeddings,
+      ...usage,
+      inputTokens: usage.promptTokens,
+      model: embedResponse.model ?? serverConfig.embedding.textModel,
+    };
   }
 }
 
@@ -374,7 +390,14 @@ export class OpenAIInferenceClient implements InferenceClient {
     const response = extractOpenAIMessageContent(chatCompletion, {
       allowEmpty: false,
     });
-    return { response, totalTokens: chatCompletion.usage?.total_tokens };
+    return {
+      response,
+      totalTokens: chatCompletion.usage?.total_tokens,
+      inputTokens: chatCompletion.usage?.prompt_tokens,
+      outputTokens: chatCompletion.usage?.completion_tokens,
+      cachedTokens: chatCompletion.usage?.prompt_tokens_details?.cached_tokens,
+      model: chatCompletion.model ?? this.config.textModel,
+    };
   }
 
   async inferFromImage(
@@ -428,7 +451,14 @@ export class OpenAIInferenceClient implements InferenceClient {
     const response = extractOpenAIMessageContent(chatCompletion, {
       allowEmpty: optsWithDefaults.schema === null,
     });
-    return { response, totalTokens: chatCompletion.usage?.total_tokens };
+    return {
+      response,
+      totalTokens: chatCompletion.usage?.total_tokens,
+      inputTokens: chatCompletion.usage?.prompt_tokens,
+      outputTokens: chatCompletion.usage?.completion_tokens,
+      cachedTokens: chatCompletion.usage?.prompt_tokens_details?.cached_tokens,
+      model: chatCompletion.model ?? this.config.imageModel,
+    };
   }
 
   async generateEmbeddingFromText(
@@ -448,7 +478,12 @@ export class OpenAIInferenceClient implements InferenceClient {
     const embedding2D = parseEmbeddingResponse(embedResponse);
     validateEmbeddingDimensions(embedding2D);
     const usage = parseEmbeddingUsage(embedResponse);
-    return { embeddings: embedding2D, ...usage };
+    return {
+      embeddings: embedding2D,
+      ...usage,
+      inputTokens: usage.promptTokens,
+      model: embedResponse.model ?? model,
+    };
   }
 }
 
@@ -533,14 +568,18 @@ export class OllamaInferenceClient implements InferenceClient {
     });
 
     let totalTokens = 0;
+    let inputTokens = 0;
+    let outputTokens = 0;
     let response = "";
     try {
       for await (const part of chatCompletion) {
         response += part.response;
         if (!isNaN(part.eval_count)) {
+          outputTokens += part.eval_count;
           totalTokens += part.eval_count;
         }
         if (!isNaN(part.prompt_eval_count)) {
+          inputTokens += part.prompt_eval_count;
           totalTokens += part.prompt_eval_count;
         }
       }
@@ -561,7 +600,13 @@ export class OllamaInferenceClient implements InferenceClient {
       }
     }
 
-    return { response, totalTokens };
+    return {
+      response,
+      totalTokens,
+      inputTokens: Number.isFinite(inputTokens) ? inputTokens : undefined,
+      outputTokens: Number.isFinite(outputTokens) ? outputTokens : undefined,
+      model,
+    };
   }
 
   async inferFromText(
@@ -610,6 +655,11 @@ export class OllamaInferenceClient implements InferenceClient {
     });
     validateEmbeddingDimensions(embedding.embeddings);
     const usage = parseEmbeddingUsage(embedding);
-    return { embeddings: embedding.embeddings, ...usage };
+    return {
+      embeddings: embedding.embeddings,
+      ...usage,
+      inputTokens: usage.promptTokens,
+      model: serverConfig.embedding.textModel,
+    };
   }
 }

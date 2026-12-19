@@ -39,6 +39,9 @@ export function useBookmarkImport() {
   const { mutateAsync: finalizeImportStaging } = useMutation(
     api.importSessions.finalizeImportStaging.mutationOptions(),
   );
+  const { mutateAsync: importTopicScannerData } = useMutation(
+    api.importSessions.importTopicScannerData.mutationOptions(),
+  );
   const currentImportIds = useRef(new Map<File, string>());
 
   const uploadBookmarkFileMutation = useMutation({
@@ -92,6 +95,9 @@ export function useBookmarkImport() {
             stageImportedBookmarks,
             finalizeImportStaging: async (sessionId: string) => {
               await finalizeImportStaging({ importSessionId: sessionId });
+            },
+            importTopicScannerData: async (data) => {
+              await importTopicScannerData(data);
             },
           },
           onProgress: (id, done, total) => {

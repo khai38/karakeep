@@ -1,6 +1,7 @@
 import { experimental_trpcMiddleware, TRPCError } from "@trpc/server";
 import { z } from "zod";
 
+import { zExportTsSchema } from "@karakeep/shared/import-export";
 import {
   MAX_BOOKMARK_NOTE_LENGTH,
   MAX_BOOKMARK_TEXT_LENGTH,
@@ -17,6 +18,7 @@ import {
 } from "@karakeep/shared/types/importSessions";
 
 import type { AuthedContext } from "../index";
+import { restoreTopicScannerDataSync } from "@karakeep/shared-server";
 import { createScopedAuthedProcedure, router } from "../index";
 import { actorFromContext } from "../lib/actor";
 import { ImportSessionsService } from "../models/importSessions.service";
@@ -118,6 +120,7 @@ export const importSessionsRouter = router({
               listIds: z.array(z.string()).default([]),
               sourceAddedAt: z.date().optional(),
               archived: z.boolean().optional(),
+              visibility: z.enum(["private", "community"]).optional(),
             }),
           )
           .max(50),
@@ -136,6 +139,12 @@ export const importSessionsRouter = router({
     .use(ensureImportSessionAccess)
     .mutation(async ({ ctx }) => {
       await ctx.importSessionsService.finalize(ctx.importSession);
+    }),
+
+  importTopicScannerData: importSessionsProcedure
+    .input(zExportTsSchema)
+    .mutation(async ({ ctx, input }) => {
+      return restoreTopicScannerDataSync(ctx.db, ctx.user.id, input);
     }),
 
   pauseImportSession: importSessionsProcedure

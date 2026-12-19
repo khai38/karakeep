@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { invites, users } from "@karakeep/db/schema";
+import serverConfig from "@karakeep/shared/config";
 import { zUserNameSchema } from "@karakeep/shared/types/users";
 
 import { sendInviteEmail } from "../email";
@@ -16,6 +17,10 @@ import {
 import { User } from "../models/users";
 
 const adminUsersProcedure = createAdminScopedProcedure("users");
+
+function buildInviteUrl(token: string) {
+  return `${serverConfig.publicUrl.replace(/\/+$/, "")}/invite/${token}`;
+}
 
 export const invitesAppRouter = router({
   create: adminUsersProcedure
@@ -58,21 +63,26 @@ export const invitesAppRouter = router({
         })
         .returning();
 
-      // Send invite email
-      try {
-        await sendInviteEmail(
-          input.email,
-          token,
-          ctx.user.name || "Quản trị viên Sao Việt Bookmark",
-        );
-      } catch (error) {
-        console.error("Failed to send invite email:", error);
-        // Don't fail the invite creation if email sending fails
+      let emailSent = false;
+      if (serverConfig.email.smtp) {
+        try {
+          await sendInviteEmail(
+            input.email,
+            token,
+            ctx.user.name || "Quản trị viên Sao Việt Bookmark",
+          );
+          emailSent = true;
+        } catch (error) {
+          console.error("Failed to send invite email:", error);
+          // The invite exists and its link can still be shared manually.
+        }
       }
 
       return {
         id: invite.id,
         email: invite.email,
+        inviteUrl: buildInviteUrl(token),
+        emailSent,
       };
     }),
 
@@ -84,6 +94,7 @@ export const invitesAppRouter = router({
             id: z.string(),
             email: z.string(),
             createdAt: z.date(),
+            inviteUrl: z.string(),
             invitedBy: z.object({
               id: z.string(),
               name: z.string(),
@@ -108,7 +119,13 @@ export const invitesAppRouter = router({
       });
 
       return {
-        invites: dbInvites,
+        invites: dbInvites.map((invite) => ({
+          id: invite.id,
+          email: invite.email,
+          createdAt: invite.createdAt,
+          inviteUrl: buildInviteUrl(invite.token),
+          invitedBy: invite.invitedBy,
+        })),
       };
     }),
 
@@ -256,21 +273,26 @@ export const invitesAppRouter = router({
         })
         .where(eq(invites.id, input.inviteId));
 
-      // Send invite email with new token
-      try {
-        await sendInviteEmail(
-          invite.email,
-          newToken,
-          ctx.user.name || "Quản trị viên Sao Việt Bookmark",
-        );
-      } catch (error) {
-        console.error("Failed to send invite email:", error);
-        // Don't fail the resend if email sending fails
+      let emailSent = false;
+      if (serverConfig.email.smtp) {
+        try {
+          await sendInviteEmail(
+            invite.email,
+            newToken,
+            ctx.user.name || "Quản trị viên Sao Việt Bookmark",
+          );
+          emailSent = true;
+        } catch (error) {
+          console.error("Failed to send invite email:", error);
+          // The rotated link can still be copied and shared manually.
+        }
       }
 
       return {
         id: invite.id,
         email: invite.email,
+        inviteUrl: buildInviteUrl(newToken),
+        emailSent,
       };
     }),
 });

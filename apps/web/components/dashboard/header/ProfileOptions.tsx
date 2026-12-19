@@ -21,6 +21,8 @@ import { useProblemReportStore } from "@/lib/store/useProblemReportStore";
 import { cn } from "@/lib/utils";
 import {
   Bug,
+  CircleHelp,
+  Download,
   Keyboard,
   Laptop,
   LogOut,
@@ -166,6 +168,18 @@ export default function SidebarProfileOptions() {
               </Link>
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem asChild>
+            <Link href="/help">
+              <CircleHelp className="size-4" />
+              {t("options.help")}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/downloads">
+              <Download className="size-4" />
+              {t("support.common.downloads")}
+            </Link>
+          </DropdownMenuItem>
           <Separator className="my-2" />
           <DropdownMenuItem asChild>
             <Link href="/settings/cleanups">

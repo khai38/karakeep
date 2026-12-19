@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BookmarkTypes, ZBookmark } from "../types/bookmarks";
-import { toNetscapeFormat } from "./exporters";
+import { toExportFormat, toNetscapeFormat, zExportSchema } from "./exporters";
 
 function linkBookmark(
   url: string,
@@ -74,5 +74,35 @@ describe("toNetscapeFormat", () => {
     expect(out).not.toContain("<script>");
     expect(out).toContain("&lt;script&gt;");
     expect(out).toContain('TAGS="pwn&quot;&gt;&lt;script&gt;');
+  });
+});
+
+describe("toExportFormat", () => {
+  it("exports visibility, defaulting legacy bookmarks to private", () => {
+    const community = {
+      ...linkBookmark("https://example.com/community"),
+      visibility: "community" as const,
+    };
+    expect(toExportFormat(community).visibility).toBe("community");
+    expect(
+      toExportFormat(linkBookmark("https://example.com/legacy")).visibility,
+    ).toBe("private");
+  });
+
+  it("parses legacy exports as version 1 with private visibility", () => {
+    const parsed = zExportSchema.parse({
+      bookmarks: [
+        {
+          createdAt: 123,
+          title: "Legacy",
+          tags: [],
+          content: { type: "link", url: "https://example.com/legacy" },
+          note: null,
+        },
+      ],
+    });
+    expect(parsed.version).toBe(1);
+    expect(parsed.bookmarks[0]?.visibility).toBe("private");
+    expect(parsed.ts).toBeUndefined();
   });
 });

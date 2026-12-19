@@ -15,9 +15,11 @@ import {
   bookmarkLinks,
   bookmarks,
   sessions,
+  tsModelPrices,
   users,
 } from "@karakeep/db/schema";
 import { QueuePriority } from "@karakeep/shared-server";
+import serverConfig from "@karakeep/shared/config";
 import { BookmarkTypes } from "@karakeep/shared/types/bookmarks";
 
 import type { CustomTestContext } from "../testUtils";
@@ -55,6 +57,29 @@ beforeEach<CustomTestContext>(async (context) => {
   vi.clearAllMocks();
   const testContext = await buildTestContext(true);
   Object.assign(context, testContext);
+  // Register explicit prices for the test environment's default models so
+  // admin AI guards behave as they do with a configured model.
+  testContext.db
+    .insert(tsModelPrices)
+    .values([
+      {
+        model: serverConfig.inference.textModel,
+        inputUsdPer1m: 1,
+        outputUsdPer1m: 2,
+      },
+      {
+        model: serverConfig.inference.imageModel,
+        inputUsdPer1m: 1,
+        outputUsdPer1m: 2,
+      },
+      {
+        model: serverConfig.embedding.textModel,
+        inputUsdPer1m: 1,
+        outputUsdPer1m: 0,
+      },
+    ])
+    .onConflictDoNothing()
+    .run();
 });
 
 describe("Admin Routes", () => {

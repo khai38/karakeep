@@ -5,6 +5,7 @@ import { z } from "zod";
 import { schema } from "@karakeep/db";
 import {
   BudgetExhaustedError,
+  TopicArchiveQueue,
   TopicFormatQueue,
   TopicScanQueue,
   auditLog,
@@ -176,9 +177,9 @@ export const topicsAppRouter = router({
           { id: ctx.user.id },
           input,
         );
+        let scan;
         try {
-          const scan = await createQueuedScan(ctx, topic.id, "manual");
-          return { topic, scan };
+          scan = await createQueuedScan(ctx, topic.id, "manual");
         } catch (err) {
           try {
             topics.deleteTopic(ctx.db, { id: ctx.user.id }, topic.id);
@@ -187,6 +188,32 @@ export const topicsAppRouter = router({
           }
           throw err;
         }
+        for (const archive of topics.listPendingTopicArchives(
+          ctx.db,
+          topic.id,
+        )) {
+          try {
+            await TopicArchiveQueue.enqueue(
+              { archiveId: archive.id },
+              { idempotencyKey: `topic-archive-${archive.id}` },
+            );
+          } catch (err) {
+            ctx.db
+              .update(schema.tsInputArchives)
+              .set({
+                status: "failed",
+                error: "Không xếp được hàng đợi lưu bản gốc",
+                attempts: archive.attempts + 1,
+              })
+              .where(eq(schema.tsInputArchives.id, archive.id))
+              .run();
+            console.error(
+              `Failed to enqueue topic archive ${archive.id}:`,
+              err,
+            );
+          }
+        }
+        return { topic, scan };
       }),
     ),
 
@@ -205,6 +232,39 @@ export const topicsAppRouter = router({
       wrap(() => {
         const { id, ...rest } = input;
         return topics.updateTopic(ctx.db, { id: ctx.user.id }, id, rest);
+      }),
+    ),
+
+  retryArchive: authedProcedure
+    .input(z.object({ archiveId: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) =>
+      wrap(async () => {
+        topics.enforceTopicRateLimitSync(ctx.db, ctx.user.id, "archive_retry");
+        const archive = topics.prepareTopicArchiveRetry(
+          ctx.db,
+          { id: ctx.user.id },
+          input.archiveId,
+        );
+        try {
+          await TopicArchiveQueue.enqueue(
+            { archiveId: archive.id },
+            {
+              idempotencyKey: `topic-archive-retry-${archive.id}-${Date.now()}`,
+            },
+          );
+        } catch (err) {
+          ctx.db
+            .update(schema.tsInputArchives)
+            .set({
+              status: "failed",
+              error: "Không xếp được hàng đợi lưu bản gốc",
+              attempts: archive.attempts + 1,
+            })
+            .where(eq(schema.tsInputArchives.id, archive.id))
+            .run();
+          throw err;
+        }
+        return archive;
       }),
     ),
 

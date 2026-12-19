@@ -441,7 +441,7 @@ describe("unified search and public lists", () => {
     expect(found?.author && "email" in found.author).toBe(false);
   });
 
-  test<CustomTestContext>("public lists only expose community bookmarks", async ({
+  test<CustomTestContext>("public lists share every bookmark in them except hidden ones", async ({
     apiCallers,
     db,
     unauthedAPICaller,
@@ -480,7 +480,22 @@ describe("unified search and public lists", () => {
         limit: 20,
         sortOrder: "desc",
       });
-    expect(res.list.numItems).toBe(1);
-    expect(res.bookmarks.map((b) => b.id)).toEqual([publicBm.id]);
+    expect(res.list.numItems).toBe(2);
+    expect(res.bookmarks.map((b) => b.id).sort()).toEqual(
+      [publicBm.id, privateBm.id].sort(),
+    );
+
+    db.update(schema.bookmarks)
+      .set({ communityHiddenAt: new Date() })
+      .where(eq(schema.bookmarks.id, privateBm.id))
+      .run();
+    const hiddenRes =
+      await unauthedAPICaller.publicBookmarks.getPublicBookmarksInList({
+        listId: list.id,
+        limit: 20,
+        sortOrder: "desc",
+      });
+    expect(hiddenRes.list.numItems).toBe(1);
+    expect(hiddenRes.bookmarks.map((b) => b.id)).toEqual([publicBm.id]);
   });
 });

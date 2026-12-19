@@ -1,8 +1,12 @@
-> **V7 note (Sao Việt Bookmark fork):** production runs a modified Karakeep (AGPL-3.0) branded **Sao Việt Bookmark**.
+> **V8 note (Sao Việt Bookmark fork):** production runs a modified Karakeep (AGPL-3.0) branded **Sao Việt Bookmark**.
 > Vietnamese (`vi`) is the default locale (fallback `en`); new bookmarks/sources/topics default to `visibility = "community"`
-> (signed-in users only) and `private` is opt-in; existing V5/V6 rows stay `private`. Brand allowlist and AGPL rules:
-> `docs/v7/05-brand-rename.md`. V7 docs index: `docs/v7/18-MORNING_REPORT.md`. Keep `LICENSE`, copyright headers,
-> third-party notices and `/source` intact. Never modify the legacy V5 repo `/home/khai/dev/topic-scanner`.
+> (signed-in users only) and `private` is opt-in; import/RSS/CLI migrate default `private`; existing V5/V6 rows stay `private`.
+> V8 adds budget-guarded AI inference/auto-tag/summary, local ONNX embedding (no external embedding provider), OCR eng+vie,
+> crawler archive/PDF/screenshot/video on-demand, full export/backup v2 with TopicScanner data, explicit public list/RSS sharing,
+> snapshot FTS, conditional revalidation, YouTube/Reddit/Medium parity, Help/Downloads and extension/CLI/MCP/SDK bundles.
+> Brand allowlist and AGPL rules: `docs/v7/05-brand-rename.md`; V8 decisions: `docs/v8/17-DECISIONS.md`.
+> V8 docs index: `docs/v8/18-MORNING_REPORT.md`. Keep `LICENSE`, copyright headers, third-party notices and `/source` intact.
+> Never modify the legacy V5 repo `/home/khai/dev/topic-scanner`.
 
 # Karakeep Project Overview
 

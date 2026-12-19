@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 
 import type { DB } from "@karakeep/db";
 import { schema } from "@karakeep/db";
@@ -46,9 +46,23 @@ function makeSnippet(text: string, rawQuery: string, max = 240): string {
   return `${start > 0 ? "…" : ""}${slice}${start + max < text.length ? "…" : ""}`;
 }
 
+interface SnapshotRow {
+  snapshotId: number;
+  documentId: number;
+  topicId: number | null;
+  title: string;
+  text: string;
+  url: string;
+  domain: string;
+  publishedAt: number | null;
+  fetchedAt: number;
+}
+
 /** Vietnamese-aware full-text search using SQLite FTS5 over normalized text.
  * Visibility: topics owned/shared, documents linked to visible topics or in
- * visible saved sources, summaries of visible topics, own annotations. */
+ * visible saved sources, summaries of visible topics, own annotations.
+ * Document and saved-source hits search snapshot content (the immutable copy
+ * the user saw), ranked by FTS5 bm25 with a normalized LIKE fallback. */
 export function searchTopicScanner(
   db: DB,
   userId: string,
@@ -64,17 +78,32 @@ export function searchTopicScanner(
   const topicIds = visibleTopicIds(db, userId);
   const hits: SearchHit[] = [];
   const wantAll = !opts.type || opts.type === "all";
+  const normQuery = searchNorm(rawQuery);
+  const escapedNorm = normQuery.replace(/[\\%_]/g, (m) => `\\${m}`);
+  const likePattern = normQuery.length >= 2 ? `%${escapedNorm}%` : null;
+  const rawTrimmed = rawQuery.trim();
+  const escapedRaw = rawTrimmed.replace(/[\\%_]/g, (m) => `\\${m}`);
+  const titleLikePattern = rawTrimmed.length >= 2 ? `%${escapedRaw}%` : null;
+  // Drizzle's like() has no ESCAPE clause, so use raw SQL with an explicit
+  // backslash escape to make % and _ match literally.
+  const likeEscape = (column: unknown, pattern: string) =>
+    sql`${column} LIKE ${pattern} ESCAPE '\\'`;
+  const topicIdSql = sql.join(
+    topicIds.map((id) => sql`${id}`),
+    sql`, `,
+  );
 
   if ((wantAll || opts.type === "topic") && topicIds.length > 0) {
+    const topicConds = [
+      sql`${schema.tsTopics.id} IN (SELECT rowid FROM ts_topics_fts WHERE ts_topics_fts MATCH ${fts})`,
+    ];
+    if (likePattern) {
+      topicConds.push(likeEscape(schema.tsTopics.searchNorm, likePattern));
+    }
     const rows = db
       .select()
       .from(schema.tsTopics)
-      .where(
-        and(
-          inArray(schema.tsTopics.id, topicIds),
-          sql`${schema.tsTopics.id} IN (SELECT rowid FROM ts_topics_fts WHERE ts_topics_fts MATCH ${fts})`,
-        ),
-      )
+      .where(and(inArray(schema.tsTopics.id, topicIds), or(...topicConds)))
       .orderBy(desc(schema.tsTopics.updatedAt))
       .limit(limit)
       .all();
@@ -91,89 +120,125 @@ export function searchTopicScanner(
     }
   }
 
+  const ftsRankRows =
+    wantAll || opts.type === "document"
+      ? db.all<{ rowid: number; rank: number }>(
+          sql`SELECT rowid, bm25(ts_document_snapshots_fts) AS rank FROM ts_document_snapshots_fts WHERE ts_document_snapshots_fts MATCH ${fts} ORDER BY rank LIMIT ${Math.min(limit * 8, 400)}`,
+        )
+      : [];
+  const rankBySnapshot = new Map(ftsRankRows.map((r) => [r.rowid, r.rank]));
+  const orderByRank = (a: SnapshotRow, b: SnapshotRow) => {
+    const ra = rankBySnapshot.get(a.snapshotId) ?? Number.POSITIVE_INFINITY;
+    const rb = rankBySnapshot.get(b.snapshotId) ?? Number.POSITIVE_INFINITY;
+    if (ra !== rb) return ra - rb;
+    return (b.publishedAt ?? b.fetchedAt) - (a.publishedAt ?? a.fetchedAt);
+  };
+
   if ((wantAll || opts.type === "document") && topicIds.length > 0) {
-    const rows = db
-      .select({
-        doc: schema.tsDocuments,
-        refNo: schema.tsTopicDocuments.refNo,
-        topicId: schema.tsTopics.id,
-        topicTitle: schema.tsTopics.title,
-      })
-      .from(schema.tsDocuments)
-      .innerJoin(
-        schema.tsTopicDocuments,
-        eq(schema.tsTopicDocuments.documentId, schema.tsDocuments.id),
+    const likeClause = titleLikePattern
+      ? sql` OR s.title LIKE ${titleLikePattern} ESCAPE '\\'`
+      : sql``;
+    const rows = db.all<SnapshotRow & { topicId: number }>(sql`
+      SELECT s.id AS snapshotId,
+             td.document_id AS documentId,
+             t.id AS topicId,
+             s.title AS title,
+             s.text AS text,
+             s.url AS url,
+             s.domain AS domain,
+             s.published_at AS publishedAt,
+             s.fetched_at AS fetchedAt
+      FROM ts_topic_documents td
+      JOIN ts_topics t ON t.id = td.topic_id
+      JOIN ts_document_snapshots s ON s.id = COALESCE(
+        (SELECT sd.snapshot_id FROM ts_scan_documents sd
+          JOIN ts_scans sc ON sc.id = sd.scan_id
+          WHERE sc.topic_id = td.topic_id
+            AND sd.document_id = td.document_id
+            AND sd.snapshot_id IS NOT NULL
+          ORDER BY sd.scan_id DESC LIMIT 1),
+        (SELECT s2.id FROM ts_document_snapshots s2
+          WHERE s2.document_id = td.document_id
+          ORDER BY s2.version DESC LIMIT 1)
       )
-      .innerJoin(
-        schema.tsTopics,
-        eq(schema.tsTopics.id, schema.tsTopicDocuments.topicId),
-      )
-      .where(
-        and(
-          inArray(schema.tsTopics.id, topicIds),
-          sql`${schema.tsDocuments.id} IN (SELECT rowid FROM ts_documents_fts WHERE ts_documents_fts MATCH ${fts})`,
-        ),
-      )
-      .orderBy(desc(schema.tsDocuments.fetchedAt))
-      .limit(limit)
-      .all();
+      WHERE td.topic_id IN (${topicIdSql})
+        AND (s.id IN (SELECT rowid FROM ts_document_snapshots_fts
+                      WHERE ts_document_snapshots_fts MATCH ${fts})${likeClause})
+    `);
+    rows.sort(orderByRank);
     const seen = new Set<number>();
     for (const row of rows) {
-      if (seen.has(row.doc.id)) continue;
-      seen.add(row.doc.id);
+      if (seen.has(row.documentId)) continue;
+      seen.add(row.documentId);
       hits.push({
         type: "document",
-        id: row.doc.id,
+        id: row.documentId,
         topicId: row.topicId,
-        title: row.doc.title,
-        snippet: makeSnippet(row.doc.text, rawQuery),
-        url: row.doc.url,
-        domain: row.doc.domain,
-        date: row.doc.publishedAt ?? row.doc.fetchedAt,
+        title: row.title,
+        snippet: makeSnippet(row.text, rawQuery),
+        url: row.url,
+        domain: row.domain,
+        date: new Date(row.publishedAt ?? row.fetchedAt),
       });
+      if (seen.size >= limit) break;
     }
   }
 
   if (wantAll || opts.type === "document") {
-    const rows = db
-      .select({ doc: schema.tsDocuments, saved: schema.tsSavedSources })
-      .from(schema.tsDocuments)
-      .innerJoin(
-        schema.tsSavedSources,
-        eq(schema.tsSavedSources.documentId, schema.tsDocuments.id),
-      )
-      .where(
-        and(
-          eq(schema.tsSavedSources.ownerId, userId),
-          isNull(schema.tsSavedSources.deletedAt),
-          sql`${schema.tsDocuments.id} IN (SELECT rowid FROM ts_documents_fts WHERE ts_documents_fts MATCH ${fts})`,
-        ),
-      )
-      .limit(limit)
-      .all();
+    const likeClause = titleLikePattern
+      ? sql` OR s.title LIKE ${titleLikePattern} ESCAPE '\\'`
+      : sql``;
+    const rows = db.all<SnapshotRow & { savedSourceId: number }>(sql`
+      SELECT saved.id AS savedSourceId,
+             s.id AS snapshotId,
+             saved.document_id AS documentId,
+             NULL AS topicId,
+             s.title AS title,
+             s.text AS text,
+             s.url AS url,
+             s.domain AS domain,
+             s.published_at AS publishedAt,
+             s.fetched_at AS fetchedAt
+      FROM ts_saved_sources saved
+      JOIN ts_document_snapshots s ON s.id = saved.snapshot_id
+      WHERE saved.owner_id = ${userId}
+        AND saved.deleted_at IS NULL
+        AND (s.id IN (SELECT rowid FROM ts_document_snapshots_fts
+                      WHERE ts_document_snapshots_fts MATCH ${fts})${likeClause})
+    `);
+    rows.sort(orderByRank);
+    let added = 0;
     for (const row of rows) {
       const existing = hits.find(
-        (h) => h.type === "document" && h.id === row.doc.id,
+        (h) => h.type === "document" && h.id === row.documentId,
       );
       if (existing) {
-        existing.savedSourceId = row.saved.id;
+        existing.savedSourceId = row.savedSourceId;
         continue;
       }
+      if (added >= limit) continue;
+      added++;
       hits.push({
         type: "document",
-        id: row.doc.id,
+        id: row.documentId,
         topicId: null,
-        savedSourceId: row.saved.id,
-        title: row.doc.title,
-        snippet: makeSnippet(row.doc.text, rawQuery),
-        url: row.doc.url,
-        domain: row.doc.domain,
-        date: row.doc.publishedAt ?? row.doc.fetchedAt,
+        savedSourceId: row.savedSourceId,
+        title: row.title,
+        snippet: makeSnippet(row.text, rawQuery),
+        url: row.url,
+        domain: row.domain,
+        date: new Date(row.publishedAt ?? row.fetchedAt),
       });
     }
   }
 
   if ((wantAll || opts.type === "summary") && topicIds.length > 0) {
+    const summaryConds = [
+      sql`${schema.tsSummaries.id} IN (SELECT rowid FROM ts_summaries_fts WHERE ts_summaries_fts MATCH ${fts})`,
+    ];
+    if (likePattern) {
+      summaryConds.push(likeEscape(schema.tsSummaries.searchNorm, likePattern));
+    }
     const rows = db
       .select({ summary: schema.tsSummaries, scan: schema.tsScans })
       .from(schema.tsSummaries)
@@ -182,10 +247,7 @@ export function searchTopicScanner(
         eq(schema.tsScans.id, schema.tsSummaries.scanId),
       )
       .where(
-        and(
-          inArray(schema.tsScans.topicId, topicIds),
-          sql`${schema.tsSummaries.id} IN (SELECT rowid FROM ts_summaries_fts WHERE ts_summaries_fts MATCH ${fts})`,
-        ),
+        and(inArray(schema.tsScans.topicId, topicIds), or(...summaryConds)),
       )
       .orderBy(desc(schema.tsSummaries.createdAt))
       .limit(limit)
@@ -205,15 +267,16 @@ export function searchTopicScanner(
   }
 
   if (wantAll || opts.type === "annotation") {
+    const annConds = [
+      sql`${schema.tsAnnotations.id} IN (SELECT rowid FROM ts_annotations_fts WHERE ts_annotations_fts MATCH ${fts})`,
+    ];
+    if (likePattern) {
+      annConds.push(likeEscape(schema.tsAnnotations.searchNorm, likePattern));
+    }
     const rows = db
       .select()
       .from(schema.tsAnnotations)
-      .where(
-        and(
-          eq(schema.tsAnnotations.ownerId, userId),
-          sql`${schema.tsAnnotations.id} IN (SELECT rowid FROM ts_annotations_fts WHERE ts_annotations_fts MATCH ${fts})`,
-        ),
-      )
+      .where(and(eq(schema.tsAnnotations.ownerId, userId), or(...annConds)))
       .limit(limit)
       .all();
     for (const row of rows) {

@@ -10,12 +10,16 @@ import {
 } from "@karakeep/db/schema";
 import {
   addLogFields,
+  AI_ROUTE_OCR,
+  assertAiBudgetSync,
   AssetPreprocessingQueue,
   EmbeddingsQueue,
   newAssetId,
   OpenAIQueue,
   QuotaService,
   readAsset,
+  recordAiUsageSync,
+  resolveAiProviderModel,
   saveAsset,
   StorageQuotaError,
   triggerSearchReindex,
@@ -146,6 +150,7 @@ async function readImageTextWithLLM(
   job: AssetJob,
   buffer: Buffer,
   contentType: string,
+  userId: string,
 ): Promise<string | null> {
   const inferenceClient = InferenceClientFactory.build();
   if (!inferenceClient) {
@@ -158,6 +163,10 @@ async function readImageTextWithLLM(
   const base64 = buffer.toString("base64");
   const prompt = buildOCRPrompt();
 
+  const { provider: aiProvider, model: aiModel } =
+    resolveAiProviderModel("image");
+  assertAiBudgetSync(db, AI_ROUTE_OCR, aiModel);
+
   const response = await inferenceClient.inferFromImage(
     prompt,
     contentType,
@@ -167,6 +176,17 @@ async function readImageTextWithLLM(
       abortSignal: job.abortSignal,
     },
   );
+
+  recordAiUsageSync(db, {
+    route: AI_ROUTE_OCR,
+    provider: aiProvider,
+    model: aiModel,
+    responseModel: response.model,
+    userId,
+    inputTokens: response.inputTokens,
+    outputTokens: response.outputTokens,
+    cachedTokens: response.cachedTokens,
+  });
 
   const extractedText = response.response.trim();
   if (!extractedText) {
@@ -200,7 +220,12 @@ async function extractAndSaveImageText(
       `[assetPreprocessing][${jobId}] Attempting to extract text from image using LLM OCR.`,
     );
     try {
-      imageText = await readImageTextWithLLM(job, asset, contentType);
+      imageText = await readImageTextWithLLM(
+        job,
+        asset,
+        contentType,
+        bookmark.userId,
+      );
     } catch (e) {
       if (mustFailJob(job, e)) {
         throw e;

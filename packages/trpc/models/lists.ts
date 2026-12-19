@@ -249,11 +249,16 @@ export abstract class List {
       },
       null,
     );
-    // Public lists and RSS only ever expose bookmarks their owners shared with
-    // the community; private or moderation-hidden bookmarks stay hidden.
-    const communityCond = and(
-      eq(bookmarks.visibility, "community"),
+    // A public list or RSS feed is an explicit share by its owner: the owner's
+    // own bookmarks in the list are exposed including private ones, and other
+    // users' community bookmarks stay visible. Moderation-hidden bookmarks and
+    // other users' private bookmarks are never exposed without their consent.
+    const publicListCond = and(
       isNull(bookmarks.communityHiddenAt),
+      or(
+        eq(bookmarks.visibility, "community"),
+        eq(bookmarks.userId, listdb.userId),
+      ),
     );
     const numItemsRes =
       listObj.type === "manual"
@@ -261,7 +266,7 @@ export abstract class List {
             .select({ count: count() })
             .from(bookmarksInLists)
             .innerJoin(bookmarks, eq(bookmarks.id, bookmarksInLists.bookmarkId))
-            .where(and(eq(bookmarksInLists.listId, listObj.id), communityCond))
+            .where(and(eq(bookmarksInLists.listId, listObj.id), publicListCond))
         : await ctx.db
             .select({ count: count() })
             .from(bookmarks)
@@ -269,7 +274,7 @@ export abstract class List {
               and(
                 eq(bookmarks.userId, listdb.userId),
                 await listObj.getBookmarksCondition(),
-                communityCond,
+                publicListCond,
               ),
             );
     const numItems = numItemsRes[0]?.count ?? 0;
@@ -283,7 +288,7 @@ export abstract class List {
       limit: pagination.limit,
       sortOrder: pagination.order,
       cursor: pagination.cursor,
-      communityOnly: true,
+      publicList: true,
     });
 
     return {

@@ -1,0 +1,1637 @@
+$ turbo test
+• turbo 2.10.13
+
+   • Packages in scope: @karakeep/api, @karakeep/benchmarks, @karakeep/browser-extension, @karakeep/cli, @karakeep/compare-models, @karakeep/db, @karakeep/docs, @karakeep/e2e_tests, @karakeep/github, @karakeep/landing, @karakeep/mcp, @karakeep/mobile, @karakeep/open-api, @karakeep/plugins, @karakeep/sdk, @karakeep/seed-snapshot, @karakeep/shared, @karakeep/shared-react, @karakeep/shared-server, @karakeep/tailwind-config, @karakeep/trpc, @karakeep/tsconfig, @karakeep/v5-migration, @karakeep/web, @karakeep/workers, oxlint
+   • Running test in 26 packages
+   • Remote caching disabled
+
+@karakeep/shared:test: cache bypass, force executing 64ed7808c8ef7338
+@karakeep/mcp:test: cache bypass, force executing f18134773bfac51b
+@karakeep/plugins:test: cache bypass, force executing 01bc3c8058ef0d93
+@karakeep/shared-server:test: cache bypass, force executing 88852aff71414113
+@karakeep/trpc:test: cache bypass, force executing 52c8bef763d4747d
+@karakeep/e2e_tests:test: cache bypass, force executing 6effc454fd16a70e
+@karakeep/workers:test: cache bypass, force executing 57c026c06ce58e77
+@karakeep/api:test: cache bypass, force executing 9ff815285d5eaede
+@karakeep/web:test: cache bypass, force executing b2117ec5e4cd7ec9
+@karakeep/mobile:test: cache bypass, force executing 444a9fc931378bc7
+@karakeep/shared:test: $ vitest
+@karakeep/mcp:test: $ vitest
+@karakeep/trpc:test: $ vitest
+@karakeep/mobile:test: $ vitest run
+@karakeep/api:test: $ vitest
+@karakeep/shared:test: The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+@karakeep/shared-server:test: $ vitest
+@karakeep/plugins:test: $ vitest
+@karakeep/workers:test: $ vitest run
+@karakeep/mcp:test: The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+@karakeep/web:test: $ vitest
+@karakeep/e2e_tests:test: $ vitest run
+@karakeep/shared:test: 
+@karakeep/shared:test: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/khai/dev/karakeep/packages/shared[39m
+@karakeep/shared:test: 
+@karakeep/mcp:test: 
+@karakeep/mcp:test: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/khai/dev/karakeep/apps/mcp[39m
+@karakeep/mcp:test: 
+@karakeep/trpc:test: The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+@karakeep/trpc:test: 
+@karakeep/trpc:test: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/khai/dev/karakeep/packages/trpc[39m
+@karakeep/trpc:test: 
+@karakeep/mobile:test: 
+@karakeep/mobile:test: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/khai/dev/karakeep/apps/mobile[39m
+@karakeep/mobile:test: 
+@karakeep/e2e_tests:test: The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+@karakeep/workers:test: 
+@karakeep/workers:test: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/khai/dev/karakeep/apps/workers[39m
+@karakeep/workers:test: 
+@karakeep/shared-server:test: The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+@karakeep/plugins:test: The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+@karakeep/api:test: 
+@karakeep/api:test: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/khai/dev/karakeep/packages/api[39m
+@karakeep/api:test: 
+@karakeep/e2e_tests:test: 
+@karakeep/web:test: The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+@karakeep/e2e_tests:test: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/khai/dev/karakeep/packages/e2e_tests[39m
+@karakeep/e2e_tests:test: 
+@karakeep/shared-server:test: 
+@karakeep/shared-server:test: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/khai/dev/karakeep/packages/shared-server[39m
+@karakeep/shared-server:test: 
+@karakeep/mcp:test:  [32m✓[39m src/bookmarks.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 152[2mms[22m[39m
+@karakeep/mcp:test:  [32m✓[39m src/highlights.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 168[2mms[22m[39m
+@karakeep/plugins:test: 
+@karakeep/plugins:test: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/khai/dev/karakeep/packages/plugins[39m
+@karakeep/plugins:test: 
+@karakeep/shared:test: [90mstdout[2m | localEmbeddings.test.ts[2m > [22m[2mLocalEmbeddingClient[2m > [22m[2mreturns normalized vectors and token counts from the local pipeline
+@karakeep/shared:test: [22m[39m2026-12-19T13:47:44.589Z [32minfo[39m: [embeddings] Loading local embedding model Xenova/paraphrase-multilingual-MiniLM-L12-v2 (dtype q8) from data/models
+@karakeep/shared:test: 
+@karakeep/shared:test: [90mstdout[2m | localEmbeddings.test.ts[2m > [22m[2mLocalEmbeddingClient[2m > [22m[2mreturns normalized vectors and token counts from the local pipeline
+@karakeep/shared:test: [22m[39m2026-12-19T13:47:44.592Z [32minfo[39m: [embeddings] Local embedding model Xenova/paraphrase-multilingual-MiniLM-L12-v2 loaded
+@karakeep/shared:test: 
+@karakeep/shared:test:  [32m✓[39m localEmbeddings.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 294[2mms[22m[39m
+@karakeep/plugins:test: Starting Restate on ports 46027 (ingress) and 42869 (admin)...
+@karakeep/e2e_tests:test: Starting docker compose on ports karakeep=37657 karakeep-remote=41559 aimock=43613 meili=37443...
+@karakeep/mcp:test:  [32m✓[39m src/utils.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+@karakeep/mcp:test:  [32m✓[39m src/lists.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 197[2mms[22m[39m
+@karakeep/mcp:test:  [32m✓[39m src/tags.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+@karakeep/shared:test:  [32m✓[39m concurrency.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2585[2mms[22m[39m
+@karakeep/shared:test:      [33m[2m✓[22m[39m should limit concurrency [33m 2520[2mms[22m[39m
+@karakeep/web:test: 
+@karakeep/web:test: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/khai/dev/karakeep/apps/web[39m
+@karakeep/web:test: 
+@karakeep/api:test:  [32m✓[39m middlewares/readOnlyMode.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 460[2mms[22m[39m
+@karakeep/api:test:      [33m[2m✓[22m[39m allows writes in normal mode [33m 398[2mms[22m[39m
+@karakeep/e2e_tests:test:  aimock Pulling 
+@karakeep/e2e_tests:test:  meilisearch Pulling 
+@karakeep/e2e_tests:test:  nginx Pulling 
+@karakeep/e2e_tests:test:  garage Pulling 
+@karakeep/mcp:test:  [32m✓[39m src/feedback.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 110[2mms[22m[39m
+@karakeep/api:test: [90mstderr[2m | routes/topics.test.ts[2m > [22m[2mtopics REST error mapping[2m > [22m[2mmaps TOO_MANY_REQUESTS from topic preview to 429 with Vietnamese message
+@karakeep/api:test: [22m[39mTRPCError: Bạn thao tác quá nhanh. Vui lòng thử lại sau 30 giây.
+@karakeep/api:test:     at [90m/home/khai/dev/karakeep/packages/api/[39mroutes/topics.test.ts:11:13
+@karakeep/api:test:     at dispatch (file:///home/khai/dev/karakeep/node_modules/[4mhono[24m/dist/compose.js:18:17)
+@karakeep/api:test:     at file:///home/khai/dev/karakeep/node_modules/[4mhono[24m/dist/compose.js:20:13
+@karakeep/api:test:     at [90m/home/khai/dev/karakeep/packages/api/[39mmiddlewares/trpcAdapter.ts:17:9
+@karakeep/api:test:     at dispatch (file:///home/khai/dev/karakeep/node_modules/[4mhono[24m/dist/compose.js:18:17)
+@karakeep/api:test:     at file:///home/khai/dev/karakeep/node_modules/[4mhono[24m/dist/compose.js:6:10
+@karakeep/api:test:     at file:///home/khai/dev/karakeep/node_modules/[4mhono[24m/dist/hono-base.js:165:27
+@karakeep/api:test:     at #dispatch (file:///home/khai/dev/karakeep/node_modules/[4mhono[24m/dist/hono-base.js:171:5)
+@karakeep/api:test:     at Hono.fetch (file:///home/khai/dev/karakeep/node_modules/[4mhono[24m/dist/hono-base.js:174:24)
+@karakeep/api:test:     at Hono.request (file:///home/khai/dev/karakeep/node_modules/[4mhono[24m/dist/hono-base.js:179:15) {
+@karakeep/api:test:   cause: [90mundefined[39m,
+@karakeep/api:test:   code: [32m'TOO_MANY_REQUESTS'[39m
+@karakeep/api:test: }
+@karakeep/api:test: 
+@karakeep/api:test:  [32m✓[39m routes/topics.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 602[2mms[22m[39m
+@karakeep/api:test:      [33m[2m✓[22m[39m maps TOO_MANY_REQUESTS from topic preview to 429 with Vietnamese message [33m 573[2mms[22m[39m
+@karakeep/trpc:test: Warning: A vi.mock("@karakeep/shared-server") call in "/home/khai/dev/karakeep/packages/trpc/testUtils.ts" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.
+@karakeep/trpc:test: See: https://vitest.dev/guide/mocking/modules#how-it-works
+@karakeep/mcp:test:  [32m✓[39m src/assets.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+@karakeep/mcp:test: 
+@karakeep/mcp:test: [2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+@karakeep/mcp:test: [2m      Tests [22m [1m[32m60 passed[39m[22m[90m (60)[39m
+@karakeep/mcp:test: [2m   Start at [22m 20:47:42
+@karakeep/mcp:test: [2m   Duration [22m 4.90s[2m (transform 1.86s, setup 0ms, import 6.59s, tests 857ms, environment 1ms)[22m
+@karakeep/mcp:test: 
+@karakeep/shared:test:  [32m✓[39m prompts.server.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 4312[2mms[22m[39m
+@karakeep/shared:test:      [33m[2m✓[22m[39m keeps content that fits as is [33m 643[2mms[22m[39m
+@karakeep/shared:test:      [33m[2m✓[22m[39m doesn't block the event loop on unpunctuated Chinese [33m 613[2mms[22m[39m
+@karakeep/shared:test:      [33m[2m✓[22m[39m doesn't block the event loop on unspaced Thai [33m 637[2mms[22m[39m
+@karakeep/shared:test:      [33m[2m✓[22m[39m doesn't block the event loop on emojis [33m 903[2mms[22m[39m
+@karakeep/api:test:  [32m✓[39m middlewares/rateLimit.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 293[2mms[22m[39m
+@karakeep/api:test:  [32m✓[39m utils/readableContent.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+@karakeep/mobile:test:  [32m✓[39m lib/i18n/__tests__/language.test.ts [2m([22m[2m391 tests[22m[2m)[22m[33m 442[2mms[22m[39m
+@karakeep/mobile:test:  [32m✓[39m lib/offlineSync.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 3034[2mms[22m[39m
+@karakeep/mobile:test:      [33m[2m✓[22m[39m waits for Wi-Fi unless cellular is allowed [33m 981[2mms[22m[39m
+@karakeep/mobile:test:      [33m[2m✓[22m[39m downloads every page of a list, and shared articles once [33m 1359[2mms[22m[39m
+@karakeep/mobile:test:  [32m✓[39m lib/i18n/__tests__/plural-polyfill.test.ts [2m([22m[2m63 tests[22m[2m)[22m[33m 1443[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Pulling fs layer 
+@karakeep/e2e_tests:test:  53f8f5e03afd Pulling fs layer 
+@karakeep/e2e_tests:test:  078a40049274 Pulling fs layer 
+@karakeep/e2e_tests:test:  011b276f942b Pulling fs layer 
+@karakeep/e2e_tests:test:  f31895a260ad Pulling fs layer 
+@karakeep/e2e_tests:test:  1ff620b55068 Pulling fs layer 
+@karakeep/shared:test:  [32m✓[39m import-export/exporters.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+@karakeep/e2e_tests:test:  a9c6fa43bf1a Pulling fs layer 
+@karakeep/e2e_tests:test:  881fc932939e Pulling fs layer 
+@karakeep/e2e_tests:test:  430378e043df Pulling fs layer 
+@karakeep/e2e_tests:test:  2059805b74b5 Pulling fs layer 
+@karakeep/e2e_tests:test:  f4ebd0cf1851 Pulling fs layer 
+@karakeep/e2e_tests:test:  d72716520005 Pulling fs layer 
+@karakeep/e2e_tests:test:  efd59dbee6cb Pulling fs layer 
+@karakeep/e2e_tests:test:  1dbf173d44d8 Pulling fs layer 
+@karakeep/web:test:  [32m✓[39m server/clientIp.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 1274[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Pulling fs layer 
+@karakeep/shared:test:  [32m✓[39m import-export/parsers.test.ts [2m([22m[2m32 tests[22m[2m)[22m[33m 1083[2mms[22m[39m
+@karakeep/mobile:test:  [32m✓[39m lib/offlineSyncEngine.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+@karakeep/shared:test:  [32m✓[39m import-export/importer.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 302[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=>                                                 ]  3.146MB/97.75MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [====>                                              ]  8.389MB/97.75MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=====>                                             ]  10.49MB/97.75MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=====>                                             ]  10.49MB/97.75MB
+@karakeep/mobile:test:  [32m✓[39m lib/offlineLibrary.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 152[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=====>                                             ]  10.49MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Downloading [=========================================>         ]  3.146MB/3.792MB
+@karakeep/e2e_tests:test:  a9c6fa43bf1a Download complete 
+@karakeep/mobile:test:  [32m✓[39m lib/pendingBookmarks.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 207[2mms[22m[39m
+@karakeep/mobile:test: 
+@karakeep/mobile:test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+@karakeep/mobile:test: [2m      Tests [22m [1m[32m497 passed[39m[22m[90m (497)[39m
+@karakeep/mobile:test: [2m   Start at [22m 20:47:43
+@karakeep/mobile:test: [2m   Duration [22m 8.60s[2m (transform 3.45s, setup 0ms, import 12.33s, tests 5.33s, environment 35ms)[22m
+@karakeep/mobile:test: 
+@karakeep/e2e_tests:test:  011b276f942b Downloading [==================================================>]  2.014MB/2.014MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=====>                                             ]  10.49MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Download complete 
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=>                                                 ]  1.049MB/28.5MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [===>                                               ]  2.097MB/28.5MB
+@karakeep/shared:test:  [32m✓[39m searchQueryParser.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 216[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [===>                                               ]  2.097MB/28.5MB
+@karakeep/e2e_tests:test:  430378e043df Download complete 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  011b276f942b Download complete 
+@karakeep/e2e_tests:test:  f31895a260ad Download complete 
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======>                                            ]  12.58MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======>                                            ]  12.58MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======>                                            ]  12.58MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [===>                                               ]  2.097MB/28.5MB
+@karakeep/e2e_tests:test:  1ff620b55068 Download complete 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  881fc932939e Downloading [=============>                                     ]  1.049MB/3.854MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======>                                            ]  12.58MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======>                                            ]  12.58MB/97.75MB
+@karakeep/e2e_tests:test:  881fc932939e Downloading [=============>                                     ]  1.049MB/3.854MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=========>                                         ]  17.83MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  881fc932939e Downloading [=============>                                     ]  1.049MB/3.854MB
+@karakeep/e2e_tests:test:  f4ebd0cf1851 Download complete 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  881fc932939e Downloading [========================================>          ]  3.146MB/3.854MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [===========>                                       ]  23.07MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [============>                                      ]  25.17MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  881fc932939e Downloading [==================================================>]  3.854MB/3.854MB
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [==>                                                ]  1.049MB/20.51MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [==>                                                ]  1.049MB/20.51MB
+@karakeep/e2e_tests:test:  efd59dbee6cb Downloading [==================================================>]  1.211kB/1.211kB
+@karakeep/e2e_tests:test:  1dbf173d44d8 Downloading [==================================================>]  1.398kB/1.398kB
+@karakeep/e2e_tests:test:  881fc932939e Downloading [==================================================>]  3.854MB/3.854MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [============>                                      ]  25.17MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  efd59dbee6cb Downloading [==================================================>]  1.211kB/1.211kB
+@karakeep/e2e_tests:test:  1dbf173d44d8 Downloading [==================================================>]  1.398kB/1.398kB
+@karakeep/e2e_tests:test:  881fc932939e Downloading [==================================================>]  3.854MB/3.854MB
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [=======>                                           ]  3.146MB/20.51MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [============>                                      ]  25.17MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [===============>                                   ]  29.36MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  881fc932939e Downloading [==================================================>]  3.854MB/3.854MB
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [==========>                                        ]  4.194MB/20.51MB
+@karakeep/e2e_tests:test:  efd59dbee6cb Downloading [==================================================>]  1.211kB/1.211kB
+@karakeep/e2e_tests:test:  1dbf173d44d8 Downloading [==================================================>]  1.398kB/1.398kB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=================>                                 ]   34.6MB/97.75MB
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [===============>                                   ]  6.291MB/20.51MB
+@karakeep/e2e_tests:test:  efd59dbee6cb Downloading [==================================================>]  1.211kB/1.211kB
+@karakeep/e2e_tests:test:  1dbf173d44d8 Downloading [==================================================>]  1.398kB/1.398kB
+@karakeep/e2e_tests:test:  881fc932939e Downloading [==================================================>]  3.854MB/3.854MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 2 s
+@karakeep/shared-server:test: [90mstdout[2m | src/topics/__tests__/security.test.ts[2m > [22m[2mbudget enforcement on paid paths[2m > [22m[2mfalls back to built-in V5 model prices when no admin row exists
+@karakeep/shared-server:test: [22m[39m2026-12-19T13:47:53.056Z [33mwarn[39m: [topics] Unknown model price for "unknown-model", billing with conservative fallback
+@karakeep/shared-server:test: 
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==================>                                ]  35.65MB/97.75MB
+@karakeep/e2e_tests:test:  881fc932939e Downloading [==================================================>]  3.854MB/3.854MB
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [===============>                                   ]  6.291MB/20.51MB
+@karakeep/e2e_tests:test:  efd59dbee6cb Downloading [==================================================>]  1.211kB/1.211kB
+@karakeep/e2e_tests:test:  1dbf173d44d8 Downloading [==================================================>]  1.398kB/1.398kB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 2 s
+@karakeep/workers:test:  [32m✓[39m workers/utils/html/readableContent.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2205[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m renders MathJax math/tex scripts into MathML via defuddle/node [33m 503[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m unwraps hidden modal wrappers on Facebook and Threads without dropping non-login dialogs [33m 1161[2mms[22m[39m
+@karakeep/e2e_tests:test:  efd59dbee6cb Download complete 
+@karakeep/e2e_tests:test:  1dbf173d44d8 Download complete 
+@karakeep/e2e_tests:test:  881fc932939e Download complete 
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [===============>                                   ]  6.291MB/20.51MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==================>                                ]  35.65MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 2 s
+@karakeep/e2e_tests:test:  881fc932939e Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==================>                                ]   36.7MB/97.75MB
+@karakeep/e2e_tests:test:  078a40049274 Downloading [==================================================>]   2.51MB/2.51MB
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [====================>                              ]  8.389MB/20.51MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 2 s
+@karakeep/e2e_tests:test:  881fc932939e Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [=========================>                         ]  10.49MB/20.51MB
+@karakeep/e2e_tests:test:  d72716520005 Download complete 
+@karakeep/e2e_tests:test:  078a40049274 Download complete 
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=====================>                             ]  41.94MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 2 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======================>                            ]  44.04MB/97.75MB
+@karakeep/e2e_tests:test:  881fc932939e Extracting 1 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 2 s
+@karakeep/web:test:  [32m✓[39m lib/i18n/i18n-config.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 3820[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m keeps every English key translated in Vietnamese [33m 3737[2mms[22m[39m
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [============================>                      ]  11.53MB/20.51MB
+@karakeep/e2e_tests:test:  881fc932939e Extracting 1 s
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [============================>                      ]  11.53MB/20.51MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [========================>                          ]  48.23MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 2 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [========================>                          ]  48.23MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 2 s
+@karakeep/e2e_tests:test:  881fc932939e Extracting 1 s
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [==============================>                    ]  12.58MB/20.51MB
+@karakeep/shared:test:  [32m✓[39m utils/bookmarkUtils.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 217[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [========================>                          ]  48.23MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 2 s
+@karakeep/e2e_tests:test:  881fc932939e Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==========================>                        ]  51.38MB/97.75MB
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [======================================>            ]  15.73MB/20.51MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 2 s
+@karakeep/shared:test:  [32m✓[39m inference.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 201[2mms[22m[39m
+@karakeep/shared:test:  [32m✓[39m signedTokens.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 145[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [===========================>                       ]  54.53MB/97.75MB
+@karakeep/e2e_tests:test:  881fc932939e Extracting 1 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 3 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  2059805b74b5 Downloading [==================================================>]  20.51MB/20.51MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=============================>                     ]  57.67MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 3 s
+@karakeep/workers:test:  [32m✓[39m workers/utils/html/readerViewAssessment.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 3845[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m accepts a structured article with substantial prose [33m 1153[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m does not penalize a single substantive block with low link density as a link collection [33m 1108[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m caps control-heavy homepages even with og:type=article, search URLs, and blockless non-readerable pages [33m 525[2mms[22m[39m
+@karakeep/e2e_tests:test:  881fc932939e Extracting 2 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  4778aed48e94 Download complete 
+@karakeep/e2e_tests:test:  2059805b74b5 Download complete 
+@karakeep/shared:test:  [32m✓[39m utils/reading-progress-dom.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=================================>                 ]  65.01MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 3 s
+@karakeep/shared-server:test:  [32m✓[39m src/topics/__tests__/security.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 4018[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m drops unknown events and strips PII props [33m 919[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m re-checks the cap before every LLM retry attempt [33m 698[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m falls back to built-in V5 model prices when no admin row exists [33m 403[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m enforces V5 saved-source visibility, annotation ownership and snapshot bounds [33m 728[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  881fc932939e Extracting 2 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==================================>                ]  67.11MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 3 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==================================>                ]  67.11MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 3 s
+@karakeep/e2e_tests:test:  881fc932939e Pull complete 
+@karakeep/workers:test:  [32m✓[39m workers/importBatchSelection.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 6255[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m users get an equal share regardless of how many sessions they have [33m 971[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m a single batch is spread across all users with pending items [33m 1275[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m the least recently served user goes first [33m 1084[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m items within a session come out oldest first [33m 1250[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m only pending items from active sessions are selected [33m 1178[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  176c7c726bc3 Download complete 
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [===================================>               ]  70.25MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 3 s
+@karakeep/shared-server:test:  [32m✓[39m src/topics/__tests__/core.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 5019[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m enforces monthly cap, records alert once and escalates [33m 1529[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m returns none when no budget is configured [33m 423[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m blocks AI calls with unknown model price and records real usage with cached pricing [33m 707[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m creates a topic with cleaned queries and restricts access to owner/sharee [33m 619[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m blocks after the per-user preview limit and isolates users [33m 353[2mms[22m[39m
+@karakeep/e2e_tests:test:  430378e043df Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=====================================>             ]   73.4MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 4 s
+@karakeep/e2e_tests:test:  430378e043df Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=====================================>             ]   73.4MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 4 s
+@karakeep/e2e_tests:test:  430378e043df Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=====================================>             ]   73.4MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 4 s
+@karakeep/e2e_tests:test:  430378e043df Extracting 1 s
+@karakeep/shared:test:  [32m✓[39m utils/url.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 111[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=====================================>             ]   73.4MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 4 s
+@karakeep/e2e_tests:test:  430378e043df Pull complete 
+@karakeep/shared:test:  [32m✓[39m utils/highlight-anchoring.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 145[2mms[22m[39m
+@karakeep/e2e_tests:test:  a9c6fa43bf1a Pull complete 
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=====================================>             ]   73.4MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 4 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  f4ebd0cf1851 Pull complete 
+@karakeep/e2e_tests:test:  d72716520005 Pull complete 
+@karakeep/shared:test:  [32m✓[39m utils/redirectUrl.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 96[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======================================>            ]  74.45MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 4 s
+@karakeep/e2e_tests:test:  efd59dbee6cb Pull complete 
+@karakeep/e2e_tests:test:  1dbf173d44d8 Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======================================>            ]  74.45MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/web:test:  [32m✓[39m lib/date-format.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+@karakeep/e2e_tests:test:  1dbf173d44d8 Pull complete 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 4 s
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======================================>            ]   75.5MB/97.75MB
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 1 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 4 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======================================>            ]   75.5MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 4 s
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======================================>            ]   75.5MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 5 s
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======================================>            ]   75.5MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 1 s
+@karakeep/shared-server:test: [90mstdout[2m | src/topics/__tests__/pipeline.test.ts[2m > [22m[2mscan pipeline integration[2m > [22m[2mblocks the scan when the monthly budget is exhausted
+@karakeep/shared-server:test: [22m[39m2026-12-19T13:47:56.104Z [33mwarn[39m: Scan 1 failed: Ngân sách tháng của nhóm đã hết. Liên hệ quản trị viên để nâng trần chi phí.
+@karakeep/shared-server:test: 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 5 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======================================>            ]   75.5MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 5 s
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======================================>            ]   75.5MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 1 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 5 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [======================================>            ]   75.5MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 1 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 5 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=======================================>           ]  76.55MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 5 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/shared:test:  [32m✓[39m readOnlyMode.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 1 s
+@karakeep/shared:test: 
+@karakeep/shared:test: [2m Test Files [22m [1m[32m15 passed[39m[22m[90m (15)[39m
+@karakeep/shared:test: [2m      Tests [22m [1m[32m194 passed[39m[22m[90m (194)[39m
+@karakeep/shared:test: [2m   Start at [22m 20:47:42
+@karakeep/shared:test: [2m   Duration [22m 14.20s[2m (transform 3.38s, setup 0ms, import 17.52s, tests 9.82s, environment 3ms)[22m
+@karakeep/shared:test: 
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 1 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=======================================>           ]  77.59MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 5 s
+@karakeep/e2e_tests:test:  ad291b68956f Pulling fs layer 
+@karakeep/e2e_tests:test:  e478e8306117 Pulling fs layer 
+@karakeep/e2e_tests:test:  06a87bbcad0e Pulling fs layer 
+@karakeep/e2e_tests:test:  607bb95b35a6 Pulling fs layer 
+@karakeep/e2e_tests:test:  f5e02bc6946a Pulling fs layer 
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=====>                                             ]  3.146MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [========================================>          ]  78.64MB/97.75MB
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 2 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 5 s
+@karakeep/api:test: [90mstdout[2m | utils/assets.test.ts[2m > [22m[2mpresigned asset delivery[2m > [22m[2mkeeps the URL stable and caches redirects only within its lifetime
+@karakeep/api:test: [22m[39m2026-01-01T12:10:00.000Z [32minfo[39m: Plugins (Last one wins):
+@karakeep/api:test: 2026-01-01T12:10:00.000Z [32minfo[39m:   assetstore:
+@karakeep/api:test: 2026-01-01T12:10:00.000Z [32minfo[39m:     - Filesystem
+@karakeep/api:test: 2026-01-01T12:10:00.000Z [32minfo[39m:     - S3
+@karakeep/api:test: 2026-01-01T12:10:00.000Z [32minfo[39m:   search:
+@karakeep/api:test: 2026-01-01T12:10:00.000Z [32minfo[39m:   queue:
+@karakeep/api:test: 2026-01-01T12:10:00.000Z [32minfo[39m:     - Liteque
+@karakeep/api:test: 2026-01-01T12:10:00.000Z [32minfo[39m:   ratelimit:
+@karakeep/api:test: 2026-01-01T12:10:00.000Z [32minfo[39m:     - In-Memory Rate Limiter
+@karakeep/api:test: 2026-01-01T12:10:00.000Z [32minfo[39m:   vectorstore:
+@karakeep/api:test: 
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  44136fa355b3 Downloading [==================================================>]       2B/2B
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 2 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [========================================>          ]  78.64MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 5 s
+@karakeep/e2e_tests:test:  44136fa355b3 Download complete 
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [========================================>          ]  78.64MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 2 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 6 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [========================================>          ]  78.64MB/97.75MB
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 2 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 6 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [========================================>          ]  79.69MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 6 s
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 2 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [========================================>          ]  79.69MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 6 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  2059805b74b5 Extracting 2 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [========================================>          ]  79.69MB/97.75MB
+@karakeep/api:test:  [32m✓[39m utils/assets.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 3019[2mms[22m[39m
+@karakeep/api:test:      [33m[2m✓[22m[39m keeps the URL stable and caches redirects only within its lifetime [33m 2968[2mms[22m[39m
+@karakeep/api:test: 
+@karakeep/api:test: [2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+@karakeep/api:test: [2m      Tests [22m [1m[32m28 passed[39m[22m[90m (28)[39m
+@karakeep/api:test: [2m   Start at [22m 20:47:43
+@karakeep/api:test: [2m   Duration [22m 13.50s[2m (transform 6.98s, setup 0ms, import 12.81s, tests 4.42s, environment 1ms)[22m
+@karakeep/api:test: 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 6 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  2059805b74b5 Pull complete 
+@karakeep/e2e_tests:test:  nginx Pulled 
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [========================================>          ]  79.69MB/97.75MB
+@karakeep/e2e_tests:test:  06a87bbcad0e Download complete 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 6 s
+@karakeep/workers:test:  [32m✓[39m workers/sandbox/protocol.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 682[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m reads parts split into 1-byte chunks [33m 451[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=========================================>         ]  81.79MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 6 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=========================================>         ]  81.79MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 6 s
+@karakeep/e2e_tests:test:  f5e02bc6946a Download complete 
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==========================================>        ]  82.84MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 6 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==========================================>        ]  83.89MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 6 s
+@karakeep/e2e_tests:test:  ad291b68956f Download complete 
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==========================================>        ]  83.89MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 7 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==========================================>        ]  83.89MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 7 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [===========================================>       ]  84.93MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 7 s
+@karakeep/shared-server:test:  [32m✓[39m src/topics/__tests__/pipeline.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 7529[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m runs a scan, saves immutable snapshots, cited summary, usage and notifications [33m 661[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m fetches YouTube metadata and subtitles via yt-dlp instead of generic HTML extraction [33m 1022[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m revalidates recent documents with conditional headers, 304 reuse and updated changeKind [33m 1695[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m filters candidates outside the topic time window [33m 1156[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m deduplicates fetched articles with identical content hash across URLs [33m 661[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m rejects SSRF targets and blocks redirects to private addresses [33m 599[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m flags number mismatches and drops bullets with missing/unknown refs in reduce [33m 779[2mms[22m[39m
+@karakeep/e2e_tests:test:  dfeac9fc462b Download complete 
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [===========================================>       ]  85.98MB/97.75MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 7 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [=============================================>     ]  88.08MB/97.75MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [>                                                  ]  1.049MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 7 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==============================================>    ]  90.18MB/97.75MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [>                                                  ]  1.049MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 7 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [===============================================>   ]  92.27MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=>                                                 ]  2.097MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 7 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [================================================>  ]  95.42MB/97.75MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=>                                                 ]  2.097MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 7 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=>                                                 ]  2.097MB/65.33MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=============>                                     ]  1.049MB/3.771MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==================================================>]  97.75MB/97.75MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 7 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Downloading [==================================================>]  97.75MB/97.75MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=============>                                     ]  1.049MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==>                                                ]  3.146MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 7 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Download complete 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==>                                                ]  3.146MB/65.33MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=============>                                     ]  1.049MB/3.771MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 8 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=============>                                     ]  1.049MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==>                                                ]  3.146MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 8 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==>                                                ]  3.146MB/65.33MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=============>                                     ]  1.049MB/3.771MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 8 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=============>                                     ]  1.049MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===>                                               ]  4.194MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 8 s
+@karakeep/workers:test:  [32m✓[39m network.redirect.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===>                                               ]  4.194MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 8 s
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===>                                               ]  4.194MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 8 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===>                                               ]  4.194MB/65.33MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 8 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 8 s
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 8 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=======>                                           ]  4.194MB/28.5MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 8 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 9 s
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 9 s
+@karakeep/web:test:  [32m✓[39m components/dashboard/preview/useNoteDraft.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 441[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 9 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 9 s
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 9 s
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 9 s
+@karakeep/workers:test: [90mstdout[2m | workers/sandbox/server.test.ts[2m > [22m[2mthe sandbox's error statuses[2m > [22m[2manswers a yt-dlp failure with WORK_FAILED_STATUS
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:00.565Z [31merror[39m: [VideoCrawler][1] Failed to download the video: yt-dlp failed
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [===========================>                       ]  2.097MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 9 s
+@karakeep/workers:test: [90mstdout[2m | workers/sandbox/server.test.ts[2m > [22m[2mthe sandbox's error statuses[2m > [22m[2manswers any other video download error with a 500
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:00.643Z [31merror[39m: [VideoCrawler][1] Sandbox request failed: Error: ENOSPC
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=========================================>         ]  3.146MB/3.771MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/shared-server:test: [90mstdout[2m | src/topics/__tests__/related.test.ts[2m > [22m[2mrelated news expansion[2m > [22m[2mblocks the run before LLM or fetch calls when budget is exhausted
+@karakeep/shared-server:test: [22m[39m2026-12-19T13:48:00.694Z [33mwarn[39m: Related run 1 failed: Ngân sách tháng của nhóm đã hết. Liên hệ quản trị viên để nâng trần chi phí.
+@karakeep/shared-server:test: 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 9 s
+@karakeep/workers:test: [90mstdout[2m | workers/sandbox/server.test.ts[2m > [22m[2mthe sandbox's error statuses[2m > [22m[2manswers an asset that fails to parse with WORK_FAILED_STATUS
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:00.718Z [31merror[39m: [assetPreprocessing][1] Sandbox request failed: Error: Error attempting to read image
+@karakeep/workers:test: 
+@karakeep/shared-server:test:  [32m✓[39m src/topics/__tests__/parity.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 992[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m searches snapshots with FTS rank and title fallback, keeping pinned saved snapshots [33m 369[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=========================================>         ]  3.146MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 9 s
+@karakeep/workers:test: [90mstdout[2m | workers/sandbox/server.test.ts[2m > [22m[2mthe sandbox's error statuses[2m > [22m[2mwhen the sandbox's own timeout passes first[2m > [22m[2manswers an OCR that it stopped with a 504
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:00.823Z [31merror[39m: [assetPreprocessing][1] Sandbox request failed: Error: aborted
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 9 s
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=========================================>         ]  3.146MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/workers:test: [90mstdout[2m | workers/sandbox/server.test.ts[2m > [22m[2mthe sandbox's error statuses[2m > [22m[2mwhen the sandbox's own timeout passes first[2m > [22m[2manswers an asset download that it stopped with a 504
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:00.918Z [31merror[39m: [Crawler][1] Sandbox request failed: Error: aborted
+@karakeep/workers:test: 
+@karakeep/workers:test: [90mstdout[2m | workers/sandbox/server.test.ts[2m > [22m[2mthe sandbox's error statuses[2m > [22m[2mwhen the sandbox's own timeout passes first[2m > [22m[2manswers a feed fetch that it stopped with a 504
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:00.986Z [31merror[39m: [feed][1] Sandbox request failed: Error: aborted
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 10 s
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=========================================>         ]  3.146MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/workers:test: [90mstdout[2m | workers/sandbox/server.test.ts[2m > [22m[2mthe sandbox's error statuses[2m > [22m[2mwhen the sandbox's own timeout passes first[2m > [22m[2manswers a yt-dlp run that it stopped with a 504
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:01.060Z [31merror[39m: [VideoCrawler][1] Failed to download the video: yt-dlp was killed
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=========================================>         ]  3.146MB/3.771MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 10 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=========================================>         ]  3.146MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 10 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/workers:test: [90mstdout[2m | workers/sandbox/server.test.ts[2m > [22m[2m/process-pdf[2m > [22m[2mtreats a response missing a requested step as the sandbox being unavailable
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:01.279Z [31merror[39m: [assetPreprocessing][1] Sandbox request failed: Error: A step didn't report its result
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  e478e8306117 Downloading [=========================================>         ]  3.146MB/3.771MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 10 s
+@karakeep/workers:test: [90mstdout[2m | workers/sandbox/server.test.ts[2m > [22m[2m/process-pdf[2m > [22m[2mtreats a step that throws on the sandbox as the sandbox being unavailable
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:01.288Z [31merror[39m: [assetPreprocessing][1] Sandbox request failed: Error: aborted
+@karakeep/workers:test: 
+@karakeep/web:test:  [32m✓[39m lib/hooks/useBookmarkKeyboardNavigation.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 466[2mms[22m[39m
+@karakeep/workers:test: [90mstdout[2m | workers/sandbox/server.test.ts[2m > [22m[2m/fetch-feed[2m > [22m[2mretries when the sandbox fails to do the work
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:01.377Z [31merror[39m: [feed][1] Sandbox request failed: Error: ENOMEM
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  e478e8306117 Download complete 
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=========>                                         ]  5.243MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 10 s
+@karakeep/workers:test: [90mstdout[2m | workers/sandbox/server.test.ts[2m > [22m[2m/fetch-banner[2m > [22m[2mfails when the sandbox fails to download the banner
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:01.432Z [31merror[39m: [Crawler][1] Sandbox request failed: Error: Failed to fetch: 403
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [============>                                      ]   7.34MB/28.5MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 10 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [==================>                                ]  10.49MB/28.5MB
+@karakeep/shared-server:test:  [32m✓[39m src/topics/__tests__/archive.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1502[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m creates a pending archive without fetching during topic creation and processes it in the queue [33m 559[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m restricts retry to the owner and records failed archive attempts [33m 924[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 10 s
+@karakeep/workers:test: [90mstdout[2m | workers/adminMaintenance/tasks/purgeBookmarksOverQuota.test.ts[2m > [22m[2mpurge_bookmarks_over_quota[2m > [22m[2mdeletes the oldest bookmarks until the user is within quota
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:01.649Z [32minfo[39m: [adminMaintenance:purge_bookmarks_over_quota][job] User h07sp09az0tebrruxfl8784x is within their bookmark quota. Deleted 5 bookmarks in this run.
+@karakeep/workers:test: 
+@karakeep/workers:test:  [32m✓[39m workers/sandbox/server.test.ts [2m([22m[2m35 tests[22m[2m)[22m[33m 1098[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [======================>                            ]  12.58MB/28.5MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 10 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [======================>                            ]  12.58MB/28.5MB
+@karakeep/workers:test: [90mstdout[2m | workers/adminMaintenance/tasks/purgeBookmarksOverQuota.test.ts[2m > [22m[2mpurge_bookmarks_over_quota[2m > [22m[2mdoesn't touch other users' bookmarks
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:01.834Z [32minfo[39m: [adminMaintenance:purge_bookmarks_over_quota][job] User v3d6epm5oriw6kejr70zfygy is within their bookmark quota. Deleted 2 bookmarks in this run.
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 10 s
+@karakeep/workers:test: [90mstdout[2m | workers/adminMaintenance/tasks/purgeBookmarksOverQuota.test.ts[2m > [22m[2mpurge_bookmarks_over_quota[2m > [22m[2mis a no-op for users without a quota or within quota
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:01.869Z [32minfo[39m: [adminMaintenance:purge_bookmarks_over_quota][job] User u9sfmo7npkq9iacawje6zzag is within their bookmark quota. Deleted 0 bookmarks in this run.
+@karakeep/workers:test: 
+@karakeep/workers:test: [90mstdout[2m | workers/adminMaintenance/tasks/purgeBookmarksOverQuota.test.ts[2m > [22m[2mpurge_bookmarks_over_quota[2m > [22m[2mis a no-op for users without a quota or within quota
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:01.870Z [32minfo[39m: [adminMaintenance:purge_bookmarks_over_quota][job] User tirp5l7kxpsz4je6yfq3v9tx is within their bookmark quota. Deleted 0 bookmarks in this run.
+@karakeep/workers:test: 
+@karakeep/workers:test: [90mstdout[2m | workers/adminMaintenance/tasks/purgeBookmarksOverQuota.test.ts[2m > [22m[2mpurge_bookmarks_over_quota[2m > [22m[2mis a no-op for a missing user
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:01.891Z [33mwarn[39m: [adminMaintenance:purge_bookmarks_over_quota][job] User does-not-exist not found, nothing to purge
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [======================>                            ]  12.58MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 10 s
+@karakeep/workers:test: [90mstdout[2m | workers/adminMaintenance/tasks/purgeBookmarksOverQuota.test.ts[2m > [22m[2mpurge_bookmarks_over_quota[2m > [22m[2myields by enqueueing a continuation once the time budget is spent
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:01.953Z [32minfo[39m: [adminMaintenance:purge_bookmarks_over_quota][job] Yielding after deleting 2 bookmarks for user ua78050ne8x3exds7ng08e1x. 3 bookmarks still over quota, enqueued a continuation job.
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [======================>                            ]  12.58MB/28.5MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/workers:test: [90mstdout[2m | workers/adminMaintenance/tasks/purgeBookmarksOverQuota.test.ts[2m > [22m[2mpurge_bookmarks_over_quota[2m > [22m[2myields by enqueueing a continuation once the time budget is spent
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:02.018Z [32minfo[39m: [adminMaintenance:purge_bookmarks_over_quota][job] Yielding after deleting 2 bookmarks for user ua78050ne8x3exds7ng08e1x. 1 bookmarks still over quota, enqueued a continuation job.
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 11 s
+@karakeep/workers:test: [90mstdout[2m | workers/adminMaintenance/tasks/purgeBookmarksOverQuota.test.ts[2m > [22m[2mpurge_bookmarks_over_quota[2m > [22m[2myields by enqueueing a continuation once the time budget is spent
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:02.050Z [32minfo[39m: [adminMaintenance:purge_bookmarks_over_quota][job] User ua78050ne8x3exds7ng08e1x is within their bookmark quota. Deleted 1 bookmarks in this run.
+@karakeep/workers:test: 
+@karakeep/workers:test: [90mstdout[2m | workers/adminMaintenance/tasks/purgeBookmarksOverQuota.test.ts[2m > [22m[2mpurge_bookmarks_over_quota[2m > [22m[2mstops when the job is aborted
+@karakeep/workers:test: [22m[39m2026-12-19T13:48:02.067Z [33mwarn[39m: [adminMaintenance:purge_bookmarks_over_quota][job] Aborted after deleting 0 bookmarks for user x4zctmrq76782sfdku7xe90x
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/workers:test:  [32m✓[39m workers/adminMaintenance/tasks/purgeBookmarksOverQuota.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 679[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m deletes the oldest bookmarks until the user is within quota [33m 304[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [=============================>                     ]  16.78MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 11 s
+@karakeep/shared-server:test:  [32m✓[39m src/topics/__tests__/related.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2949[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m runs expansion with cached seed, grounded reason, snapshots, notification and dedupe [33m 364[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m deduplicates different URLs with identical content hash [33m 382[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m blocks the run before LLM or fetch calls when budget is exhausted [33m 683[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m pins related snapshots as immutable and enforces save/snapshot ACL [33m 882[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m enforces watch ACL, dismissal, sharee read-only and scheduler tick [33m 381[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [==================================>                ]  19.92MB/28.5MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 11 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [======================================>            ]  22.02MB/28.5MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 11 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [============================================>      ]  25.17MB/28.5MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Downloading [==================================================>]   28.5MB/28.5MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 11 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Download complete 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 11 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 1 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 1 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 11 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 1 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 1 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 11 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/web:test:  [32m✓[39m lib/userLocalSettings/UserLocalSettingsProvider.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 1 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 12 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 1 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 12 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 1 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 12 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 1 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 12 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 1 s
+@karakeep/e2e_tests:test:  44136fa355b3 Download complete 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 12 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 1 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 2 s
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 12 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  5.243MB/65.33MB
+@karakeep/e2e_tests:test:  e28616392945 Download complete 
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mbetter-auth configuration[2m > [22m[2msign in works with legacy salted passwords
+@karakeep/web:test: [22m[39m2026-12-19T13:48:03.776Z WARN [Better Auth]: Invalid password
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  53f8f5e03afd Extracting 12 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  53f8f5e03afd Pull complete 
+@karakeep/workers:test:  [32m✓[39m workers/utils/feedParser.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 459[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m parses TWZ-style RSS items without dropping them [33m 421[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 2 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  078a40049274 Extracting 1 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 2 s
+@karakeep/shared-server:test:  [32m✓[39m src/eventLogger.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 145[2mms[22m[39m
+@karakeep/e2e_tests:test:  078a40049274 Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 2 s
+@karakeep/e2e_tests:test:  078a40049274 Pull complete 
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 1 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 3 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 3 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 3 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 1 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/workers:test:  [32m✓[39m workers/crawler/remoteCrawler.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 405[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m returns the page before the parse arrives [33m 316[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 3 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 1 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 3 s
+@karakeep/shared-server:test:  [32m✓[39m src/topics/__tests__/backup.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1799[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m exports user-owned topics/library/annotations/related/notifications and restores them [33m 1789[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 2 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/workers:test:  [32m✓[39m workers/crawler/decodeHtml.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 3 s
+@karakeep/web:test:  [32m✓[39m app/.well-known/well-known.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 272[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 2 s
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 4 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Extracting 4 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  1c2f4cd7067f Pull complete 
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 2 s
+@karakeep/e2e_tests:test:  garage Pulled 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/workers:test:  [32m✓[39m workers/utils/html/metascraperSafeFavicon.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 392[2mms[22m[39m
+@karakeep/workers:test:      [33m[2m✓[22m[39m returns favicon candidates discovered by the upstream plugin without fetching them [33m 369[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 2 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/workers:test:  [32m✓[39m workers/utils/html/interstitials.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 92[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/shared-server:test:  [32m✓[39m src/topics/__tests__/sources.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 763[2mms[22m[39m
+@karakeep/shared-server:test:      [33m[2m✓[22m[39m fetches metadata and prefers Vietnamese subtitles through yt-dlp [33m 474[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 3 s
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [====>                                              ]  6.291MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 3 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/shared-server:test:  [32m✓[39m src/queues.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+@karakeep/shared-server:test: 
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 3 s
+@karakeep/shared-server:test: [2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+@karakeep/shared-server:test: [2m      Tests [22m [1m[32m72 passed[39m[22m[90m (72)[39m
+@karakeep/shared-server:test: [2m   Start at [22m 20:47:44
+@karakeep/shared-server:test: [2m   Duration [22m 23.29s[2m (transform 6.09s, setup 0ms, import 34.75s, tests 24.75s, environment 1ms)[22m
+@karakeep/shared-server:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 4 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 4 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 4 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 4 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/workers:test:  [32m✓[39m network.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 134[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 4 s
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mbetter-auth configuration[2m > [22m[2mcross-origin requests and redirects are rejected
+@karakeep/web:test: [22m[39m2026-12-19T13:48:07.881Z ERROR [Better Auth]: Invalid origin: https://evil.example.com
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mbetter-auth configuration[2m > [22m[2mcross-origin requests and redirects are rejected
+@karakeep/web:test: [22m[39m2026-12-19T13:48:07.905Z ERROR [Better Auth]: Invalid callbackURL: https://evil.example.com/
+@karakeep/web:test: 
+@karakeep/workers:test:  [32m✓[39m workers/utils/html/htmlPreprocess.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 4 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/web:test:  [32m✓[39m lib/hooks/useBookmarkBulkActions.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 468[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 4 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 4 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 4 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 4 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 4 s
+@karakeep/workers:test:  [32m✓[39m workers/utils/html/htmlMetadata.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 5 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 5 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 5 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 5 s
+@karakeep/workers:test:  [32m✓[39m workers/utils/html/sites/youtube/metascraper.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 90[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/workers:test:  [32m✓[39m workers/utils/html/metadataResolver.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 5 s
+@karakeep/web:test:  [32m✓[39m lib/bulkActions.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 5 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 5 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 5 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 5 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 5 s
+@karakeep/workers:test:  [32m✓[39m workers/utils/crawlerUtils.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+@karakeep/workers:test: 
+@karakeep/workers:test: [2m Test Files [22m [1m[32m18 passed[39m[22m[90m (18)[39m
+@karakeep/workers:test: [2m      Tests [22m [1m[32m162 passed[39m[22m[90m (162)[39m
+@karakeep/workers:test: [2m   Start at [22m 20:47:43
+@karakeep/workers:test: [2m   Duration [22m 25.83s[2m (transform 7.65s, setup 0ms, import 44.82s, tests 16.78s, environment 14ms)[22m
+@karakeep/workers:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/web:test:  [32m✓[39m components/dashboard/lists/smartListBuilderQuery.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 6 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 6 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 6 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=====>                                             ]   7.34MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 6 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 6 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 6 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/web:test:  [32m✓[39m lib/safeUrl.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 6 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 6 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 6 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 6 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 7 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 7 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 7 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 7 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/web:test:  [32m✓[39m lib/problemReport/recentErrors.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 7 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 7 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 7 s
+@karakeep/trpc:test: [90mstdout[2m | routers/users.test.ts[2m > [22m[2mUser Routes[2m > [22m[2mDelete Account[2m > [22m[2mdeleteAccount - with password
+@karakeep/trpc:test: [22m[39m2026-12-19T13:48:11.154Z [32minfo[39m: Plugins (Last one wins):
+@karakeep/trpc:test: 2026-12-19T13:48:11.158Z [32minfo[39m:   assetstore:
+@karakeep/trpc:test: 2026-12-19T13:48:11.158Z [32minfo[39m:     - Filesystem
+@karakeep/trpc:test: 2026-12-19T13:48:11.158Z [32minfo[39m:   search:
+@karakeep/trpc:test: 2026-12-19T13:48:11.158Z [32minfo[39m:   queue:
+@karakeep/trpc:test: 2026-12-19T13:48:11.158Z [32minfo[39m:     - Liteque
+@karakeep/trpc:test: 2026-12-19T13:48:11.158Z [32minfo[39m:   ratelimit:
+@karakeep/trpc:test: 2026-12-19T13:48:11.158Z [32minfo[39m:     - In-Memory Rate Limiter
+@karakeep/trpc:test: 2026-12-19T13:48:11.158Z [32minfo[39m:   vectorstore:
+@karakeep/trpc:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 7 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 7 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 8 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [======>                                            ]  8.389MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mbetter-auth configuration[2m > [22m[2mchange password
+@karakeep/web:test: [22m[39m2026-12-19T13:48:11.498Z WARN [Better Auth]: Invalid password
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 8 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 8 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 8 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 8 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 8 s
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mbetter-auth configuration[2m > [22m[2mpassword reset isn't available without SMTP
+@karakeep/web:test: [22m[39m2026-12-19T13:48:11.962Z ERROR [Better Auth]: Reset password isn't enabled.Please pass an emailAndPassword.sendResetPassword function in your auth config!
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 8 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 8 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 8 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 8 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 9 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  b14ead0b0feb Extracting 9 s
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  011b276f942b Extracting 1 s
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mwith email verification required[2m > [22m[2musers must verify their email before signing in
+@karakeep/web:test: [22m[39m2026-12-19T13:48:12.642Z WARN [Better Auth]: Invalid password
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  b14ead0b0feb Pull complete 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  011b276f942b Pull complete 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  f31895a260ad Pull complete 
+@karakeep/e2e_tests:test:  1ff620b55068 Pull complete 
+@karakeep/e2e_tests:test:  meilisearch Pulled 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=======>                                           ]  9.437MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mwith email verification required[2m > [22m[2mpassword reset
+@karakeep/web:test: [22m[39m2026-12-19T13:48:13.532Z WARN [Better Auth]: Invalid password
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mwith email verification required[2m > [22m[2mpassword reset emails are only sent to users with a password
+@karakeep/web:test: [22m[39m2026-12-19T13:48:13.926Z WARN [Better Auth]: Reset Password: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/trpc:test:  [32m✓[39m routers/apiKeys.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 13948[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m rejects a duplicate key name as a bad request [33m 1073[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m creates API key successfully [33m 954[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m creates API key with explicit scopes [33m 723[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m cannot revoke another user's key [33m 306[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m an API key can revoke itself [33m 485[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m an API key cannot revoke other keys [33m 1426[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m rejects key with wrong secret [33m 372[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m exchanges credentials for API key [33m 305[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m stores emails lowercased and matches them case-insensitively [33m 457[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m exchanges credentials for API key with explicit scopes [33m 1035[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m rejects wrong password [33m 1178[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m rejects non-existent user [33m 458[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m exchanges a legacy salted password [33m 495[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m rejects unverified user when email verification is enabled [33m 470[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m exchange creates usable key [33m 376[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m validates version 1 keys continues to work [33m 358[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  10.49MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  11.53MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  11.53MB/65.33MB
+@karakeep/trpc:test:  [32m✓[39m routers/users.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 14541[2mms[22m[39m
+@karakeep/trpc:test:      [33m[2m✓[22m[39m create user [33m 1452[2mms[22m[39m
+@karakeep/trpc:test:      [33m[2m✓[22m[39m first user is admin [33m 439[2mms[22m[39m
+@karakeep/trpc:test:      [33m[2m✓[22m[39m unique emails [33m 2084[2mms[22m[39m
+@karakeep/trpc:test:      [33m[2m✓[22m[39m privacy checks [33m 1789[2mms[22m[39m
+@karakeep/trpc:test:      [33m[2m✓[22m[39m update profile name [33m 955[2mms[22m[39m
+@karakeep/trpc:test:      [33m[2m✓[22m[39m user stats - empty user [33m 1008[2mms[22m[39m
+@karakeep/trpc:test:      [33m[2m✓[22m[39m user stats - with data [33m 329[2mms[22m[39m
+@karakeep/trpc:test:      [33m[2m✓[22m[39m user stats - privacy isolation [33m 327[2mms[22m[39m
+@karakeep/trpc:test:      [33m[2m✓[22m[39m bookmark counts [33m 313[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m deleteAccount - with password [33m 857[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m deleteAccount refuses active Stripe subscription [33m 387[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m deleteAccount refuses past_due Stripe subscription [33m 449[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m deleteAccount - wrong password [33m 592[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m updateAvatar - does not delete files referenced by an untrusted image [33m 353[2mms[22m[39m
+@karakeep/trpc:test:      [33m[2m✓[22m[39m is only offered above the threshold [33m 372[2mms[22m[39m
+@karakeep/trpc:test:      [33m[2m✓[22m[39m buckets saves by the user's timezone [33m 343[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  11.53MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [========>                                          ]  11.53MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=========>                                         ]  12.58MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=========>                                         ]  12.58MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=========>                                         ]  12.58MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=========>                                         ]  12.58MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=========>                                         ]  12.58MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=========>                                         ]  12.58MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=========>                                         ]  12.58MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==========>                                        ]  13.63MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==========>                                        ]  13.63MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mtrusted origins[2m > [22m[2mcan be restricted to NEXTAUTH_URL
+@karakeep/web:test: [22m[39m2026-12-19T13:48:16.262Z ERROR [Better Auth]: Invalid origin: http://192.168.1.10:3000
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==========>                                        ]  13.63MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==========>                                        ]  13.63MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==========>                                        ]  13.63MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==========>                                        ]  13.63MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mtrusted origins[2m > [22m[2mcan list extra origins
+@karakeep/web:test: [22m[39m2026-12-19T13:48:16.685Z ERROR [Better Auth]: Invalid origin: http://192.168.1.10:3000
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==========>                                        ]  13.63MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==========>                                        ]  13.63MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==========>                                        ]  13.63MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===========>                                       ]  14.68MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mspoofed client-IP headers don't reset the login limit
+@karakeep/web:test: [22m[39m2026-12-19T13:48:18.269Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mspoofed client-IP headers don't reset the login limit
+@karakeep/web:test: [22m[39m2026-12-19T13:48:18.435Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mspoofed client-IP headers don't reset the login limit
+@karakeep/web:test: [22m[39m2026-12-19T13:48:18.553Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mspoofed client-IP headers don't reset the login limit
+@karakeep/web:test: [22m[39m2026-12-19T13:48:18.670Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mspoofed client-IP headers don't reset the login limit
+@karakeep/web:test: [22m[39m2026-12-19T13:48:18.795Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mspoofed client-IP headers don't reset the login limit
+@karakeep/web:test: [22m[39m2026-12-19T13:48:18.954Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mspoofed client-IP headers don't reset the login limit
+@karakeep/web:test: [22m[39m2026-12-19T13:48:19.078Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mspoofed client-IP headers don't reset the login limit
+@karakeep/web:test: [22m[39m2026-12-19T13:48:19.193Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mspoofed client-IP headers don't reset the login limit
+@karakeep/web:test: [22m[39m2026-12-19T13:48:19.344Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mspoofed client-IP headers don't reset the login limit
+@karakeep/web:test: [22m[39m2026-12-19T13:48:19.472Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:19.884Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:19.995Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:20.127Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:20.232Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:20.358Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:20.525Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/trpc:test: [90mstdout[2m | routers/bookmarks.test.ts[2m > [22m[2mBookmark Routes[2m > [22m[2msummarizeBookmark[2m > [22m[2mmarks a previously failed summary as successful
+@karakeep/trpc:test: [22m[39m2026-12-19T13:48:20.574Z [33mwarn[39m: [ai-budget] karakeep_summary_manual: provider returned no token usage; recorded as 0 tokens
+@karakeep/trpc:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:20.775Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/trpc:test: [90mstdout[2m | routers/bookmarks.test.ts[2m > [22m[2mBookmark Routes[2m > [22m[2msummarizeBookmark[2m > [22m[2mpreserves the previous summary and status when inference returns no summary
+@karakeep/trpc:test: [22m[39m2026-12-19T13:48:20.851Z [33mwarn[39m: [ai-budget] karakeep_summary_manual: provider returned no token usage; recorded as 0 tokens
+@karakeep/trpc:test: 
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:20.879Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:20.975Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:21.064Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:21.164Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/trpc:test: [90mstdout[2m | routers/bookmarks.test.ts[2m > [22m[2mBookmark Routes[2m > [22m[2msummarizeBookmark[2m > [22m[2msummarizes a text bookmark
+@karakeep/trpc:test: [22m[39m2026-12-19T13:48:21.225Z [33mwarn[39m: [ai-budget] karakeep_summary_manual: provider returned no token usage; recorded as 0 tokens
+@karakeep/trpc:test: 
+@karakeep/trpc:test:  [32m✓[39m routers/sharedLists.test.ts [2m([22m[2m81 tests[22m[2m)[22m[33m 20315[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should allow owner to add a collaborator by email [33m 550[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should not allow adding owner as collaborator [33m 584[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should match collaborator email case-insensitively [33m 744[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should not allow adding duplicate collaborator [33m 1193[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should allow owner to update collaborator role [33m 1481[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should allow owner to remove collaborator [33m 1102[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should include owner information in getCollaborators response [33m 737[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should remove collaborator's bookmarks when they are removed [33m 1171[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should allow collaborator to leave list [33m 399[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should remove collaborator's bookmarks when they leave list [33m 487[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should not allow owner to leave their own list [33m 503[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should not allow non-collaborator to manage collaborators [33m 468[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should show shared list in list endpoint [33m 417[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should allow collaborator to get list details [33m 322[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should only filter on the caller's own archived/favourited state [33m 391[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m should not show invitee name for declined invitations [33m 386[2mms[22m[39m
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:21.262Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  15.73MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:21.355Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  16.78MB/65.33MB
+@karakeep/trpc:test: [90mstdout[2m | routers/bookmarks.test.ts[2m > [22m[2mBookmark Routes[2m > [22m[2msummarizeBookmark[2m > [22m[2msummarizes an asset bookmark with extracted content
+@karakeep/trpc:test: [22m[39m2026-12-19T13:48:21.422Z [33mwarn[39m: [ai-budget] karakeep_summary_manual: provider returned no token usage; recorded as 0 tokens
+@karakeep/trpc:test: 
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:21.445Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  16.78MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:21.535Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  16.78MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:21.630Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  16.78MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:21.718Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  16.78MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:21.808Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  16.78MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:21.915Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  16.78MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:22.007Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [============>                                      ]  16.78MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:22.108Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=============>                                     ]  17.83MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:22.210Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=============>                                     ]  17.83MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:22.319Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=============>                                     ]  17.83MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:22.423Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=============>                                     ]  17.83MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:22.517Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [=============>                                     ]  17.83MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:22.612Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:22.712Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:22.840Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:22.962Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:23.107Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:23.212Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:23.305Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:23.424Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:23.519Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:23.660Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:23.827Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:23.918Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:24.006Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:24.098Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/trpc:test: [90mstderr[2m | routers/subscriptions.test.ts[2m > [22m[2mSubscription Routes[2m > [22m[2mhandleWebhook[2m > [22m[2macknowledges webhook for unknown Stripe customer
+@karakeep/trpc:test: [22m[39mIgnoring Stripe webhook for unknown customer ID cus_deleted_user
+@karakeep/trpc:test: 
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:24.184Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:24.272Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:24.393Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:24.482Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/trpc:test: [90mstderr[2m | routers/subscriptions.test.ts[2m > [22m[2mSubscription Routes[2m > [22m[2mhandleWebhook[2m > [22m[2mhandles invalid webhook signature
+@karakeep/trpc:test: [22m[39mWebhook signature verification failed: Error: Invalid signature
+@karakeep/trpc:test:     at Object.<anonymous> [90m(/home/khai/dev/karakeep/packages/trpc/[39mrouters/subscriptions.test.ts:1437:15[90m)[39m
+@karakeep/trpc:test:     at Object.Mock [as constructEvent] (file:///home/khai/dev/karakeep/node_modules/[4m@vitest/spy[24m/dist/index.js:332:34)
+@karakeep/trpc:test:     at [90m/home/khai/dev/karakeep/packages/trpc/[39mrouters/subscriptions.ts:840:33
+@karakeep/trpc:test:     at resolveMiddleware (file:///home/khai/dev/karakeep/node_modules/[4m@trpc/server[24m/dist/initTRPC-T5bbc89W.mjs:221:23)
+@karakeep/trpc:test:     at callRecursive (file:///home/khai/dev/karakeep/node_modules/[4m@trpc/server[24m/dist/initTRPC-T5bbc89W.mjs:256:24)
+@karakeep/trpc:test:     at Object.next (file:///home/khai/dev/karakeep/node_modules/[4m@trpc/server[24m/dist/initTRPC-T5bbc89W.mjs:262:12)
+@karakeep/trpc:test:     at inputValidatorMiddleware (file:///home/khai/dev/karakeep/node_modules/[4m@trpc/server[24m/dist/initTRPC-T5bbc89W.mjs:50:15)
+@karakeep/trpc:test:     at async callRecursive (file:///home/khai/dev/karakeep/node_modules/[4m@trpc/server[24m/dist/initTRPC-T5bbc89W.mjs:256:18)
+@karakeep/trpc:test:     at [90m/home/khai/dev/karakeep/packages/trpc/[39mlib/eventLog.ts:22:22
+@karakeep/trpc:test:     at async callRecursive (file:///home/khai/dev/karakeep/node_modules/[4m@trpc/server[24m/dist/initTRPC-T5bbc89W.mjs:256:18)
+@karakeep/trpc:test: 
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:24.576Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:24.742Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:24.878Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:24.989Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:25.126Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:25.229Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [==============>                                    ]  18.87MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits login attempts per email across client IPs
+@karakeep/web:test: [22m[39m2026-12-19T13:48:25.352Z WARN [Better Auth]: User not found
+@karakeep/web:test: 
+@karakeep/trpc:test:  [32m✓[39m routers/subscriptions.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 8317[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m returns subscription data when subscription exists [32m 300[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m keeps the paid tier and flags the failed payment while past_due [33m 305[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m returns monthly and yearly prices [33m 381[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m creates checkout session for new customer [33m 355[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m creates checkout session with yearly price when billingPeriod is yearly [33m 463[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m throws error if user already has active subscription [33m 335[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m throws error if user has no subscription [33m 307[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m returns quota usage for user with no data [33m 313[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m updates quotas to paid limits on tier promotion [33m 401[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===============>                                   ]  19.92MB/65.33MB
+@karakeep/trpc:test:  [32m✓[39m routers/bookmarks.test.ts [2m([22m[2m56 tests[22m[2m)[22m[33m 8703[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m marks a previously failed summary as successful [33m 448[2mms[22m[39m
+@karakeep/trpc:test:        [33m[2m✓[22m[39m rate limits manual summarize per user with a Vietnamese error [33m 330[2mms[22m[39m
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===============>                                   ]  19.92MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===============>                                   ]  19.92MB/65.33MB
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits password reset requests per email, even without an IP
+@karakeep/web:test: [22m[39m2026-12-19T13:48:25.635Z ERROR [Better Auth]: Reset password isn't enabled.Please pass an emailAndPassword.sendResetPassword function in your auth config!
+@karakeep/web:test: 
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits password reset requests per email, even without an IP
+@karakeep/web:test: [22m[39m2026-12-19T13:48:25.637Z ERROR [Better Auth]: Reset password isn't enabled.Please pass an emailAndPassword.sendResetPassword function in your auth config!
+@karakeep/web:test: 
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits password reset requests per email, even without an IP
+@karakeep/web:test: [22m[39m2026-12-19T13:48:25.638Z ERROR [Better Auth]: Reset password isn't enabled.Please pass an emailAndPassword.sendResetPassword function in your auth config!
+@karakeep/web:test: 
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits password reset requests per email, even without an IP
+@karakeep/web:test: [22m[39m2026-12-19T13:48:25.640Z ERROR [Better Auth]: Reset password isn't enabled.Please pass an emailAndPassword.sendResetPassword function in your auth config!
+@karakeep/web:test: 
+@karakeep/web:test: [90mstderr[2m | server/auth.test.ts[2m > [22m[2mrate limiting[2m > [22m[2mlimits password reset requests per email, even without an IP
+@karakeep/web:test: [22m[39m2026-12-19T13:48:25.642Z ERROR [Better Auth]: Reset password isn't enabled.Please pass an emailAndPassword.sendResetPassword function in your auth config!
+@karakeep/web:test: 
+@karakeep/web:test:  [31m❯[39m server/auth.test.ts [2m([22m[2m25 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 34323[2mms[22m[39m
+@karakeep/web:test: [31m     [31m×[31m sign up creates a user with a credential account[39m[33m 5734[2mms[22m[39m
+@karakeep/web:test: [31m     [31m×[31m sign up validates its input[39m[33m 5136[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m sign in works with legacy salted passwords [33m 1585[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m sign in works from an address other than NEXTAUTH_URL [33m 3002[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m cross-origin requests and redirects are rejected [33m 1128[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m endpoints Karakeep doesn't use are rejected [33m 2249[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m change password [33m 1431[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m password reset isn't available without SMTP [33m 374[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m users must verify their email before signing in [33m 967[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m password reset [33m 693[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m password reset emails are only sent to users with a password [33m 302[2mms[22m[39m
+@karakeep/web:test:      [32m✓[39m signups can be disabled[32m 248[2mms[22m[39m
+@karakeep/web:test:      [32m✓[39m password auth can be disabled[32m 271[2mms[22m[39m
+@karakeep/web:test:      [32m✓[39m demo mode allows signing in but not other writes[32m 293[2mms[22m[39m
+@karakeep/web:test:      [32m✓[39m degraded mode rejects writes with a clear error[32m 296[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m turnstile is required when enabled [33m 309[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m deleting a user removes their sessions and accounts [33m 470[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m can be restricted to NEXTAUTH_URL [33m 547[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m can list extra origins [33m 418[2mms[22m[39m
+@karakeep/web:test:      [32m✓[39m defaults to basic auth with form-urlencoded credentials[32m 293[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m supports client_secret_post [33m 355[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m public clients authenticate with PKCE only [33m 329[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m spoofed client-IP headers don't reset the login limit [33m 1720[2mms[22m[39m
+@karakeep/web:test:      [33m[2m✓[22m[39m limits login attempts per email across client IPs [33m 5879[2mms[22m[39m
+@karakeep/web:test:      [32m✓[39m limits password reset requests per email, even without an IP[32m 290[2mms[22m[39m
+@karakeep/web:test: 
+@karakeep/web:test: [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+@karakeep/web:test: 
+@karakeep/web:test: [41m[1m FAIL [22m[49m server/auth.test.ts[2m > [22mbetter-auth configuration[2m > [22msign up creates a user with a credential account
+@karakeep/web:test: [31m[1mError[22m: Test timed out in 5000ms.
+@karakeep/web:test: If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+@karakeep/web:test: [36m [2m❯[22m server/auth.test.ts:[2m113:3[22m[39m
+@karakeep/web:test:     [90m111|[39m
+@karakeep/web:test:     [90m112|[39m [34mdescribe[39m([32m"better-auth configuration"[39m[33m,[39m () [33m=>[39m {
+@karakeep/web:test:     [90m113|[39m   test("sign up creates a user with a credential account", async () =>…
+@karakeep/web:test:     [90m   |[39m   [31m^[39m
+@karakeep/web:test:     [90m114|[39m     const { db, signUp } = await setup({ FREE_QUOTA_BOOKMARK_LIMIT: "4…
+@karakeep/web:test:     [90m115|[39m
+@karakeep/web:test: 
+@karakeep/web:test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+@karakeep/web:test: 
+@karakeep/web:test: [41m[1m FAIL [22m[49m server/auth.test.ts[2m > [22mbetter-auth configuration[2m > [22msign up validates its input
+@karakeep/web:test: [31m[1mError[22m: Test timed out in 5000ms.
+@karakeep/web:test: If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+@karakeep/web:test: [36m [2m❯[22m server/auth.test.ts:[2m149:3[22m[39m
+@karakeep/web:test:     [90m147|[39m   })[33m;[39m
+@karakeep/web:test:     [90m148|[39m
+@karakeep/web:test:     [90m149|[39m   [34mtest[39m([32m"sign up validates its input"[39m[33m,[39m [35masync[39m () [33m=>[39m {
+@karakeep/web:test:     [90m   |[39m   [31m^[39m
+@karakeep/web:test:     [90m150|[39m     [35mconst[39m { db[33m,[39m signUp } [33m=[39m [35mawait[39m [34msetup[39m()[33m;[39m
+@karakeep/web:test:     [90m151|[39m
+@karakeep/web:test: 
+@karakeep/web:test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+@karakeep/web:test: 
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===============>                                   ]  19.92MB/65.33MB
+@karakeep/web:test: 
+@karakeep/web:test: [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m12 passed[39m[22m[90m (13)[39m
+@karakeep/web:test: [2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m109 passed[39m[22m[90m (111)[39m
+@karakeep/web:test: [2m   Start at [22m 20:47:46
+@karakeep/web:test: [2m   Duration [22m 39.02s[2m (transform 7.82s, setup 0ms, import 16.29s, tests 41.26s, environment 18.37s)[22m
+@karakeep/web:test: 
+@karakeep/web:test: [ELIFECYCLE] Test failed. See above for more details.
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===============>                                   ]  19.92MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===============>                                   ]  19.92MB/65.33MB
+@karakeep/e2e_tests:test:  607bb95b35a6 Downloading [===============>                                   ]  19.92MB/65.33MB
+@karakeep/e2e_tests:test: 
+@karakeep/e2e_tests:test: [31mNo test files found, exiting with code 1
+@karakeep/e2e_tests:test: [39m
+@karakeep/e2e_tests:test: [2minclude: [22m[33mtests/**/*.test.ts[39m
+@karakeep/e2e_tests:test: [2mexclude:  [22m[33m**/node_modules/**[2m, [22m**/.git/**[39m
+@karakeep/e2e_tests:test: 
+@karakeep/plugins:test: [31mNo test files found, exiting with code 1
+@karakeep/plugins:test: [39m
+@karakeep/plugins:test: [2minclude: [22m[33m**/src/tests/**/*.test.ts[39m
+@karakeep/plugins:test: [2mexclude:  [22m[33m**/node_modules/**[2m, [22m**/.git/**[39m
+@karakeep/plugins:test: 
+@karakeep/e2e_tests:test: 
+@karakeep/e2e_tests:test: [31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+@karakeep/e2e_tests:test: [31m[1mError[22m: Command failed: docker compose up --build -d --wait --wait-timeout 60[39m
+@karakeep/plugins:test: 
+@karakeep/plugins:test: [31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+@karakeep/plugins:test: [31m[1mError[22m: Command failed: docker compose up -d[39m
+@karakeep/e2e_tests:test: [90m [2m❯[22m genericNodeError node:internal/errors:[2m999:15[22m[39m
+@karakeep/e2e_tests:test: [90m [2m❯[22m wrappedFn node:internal/errors:[2m544:14[22m[39m
+@karakeep/e2e_tests:test: [90m [2m❯[22m checkExecSyncError node:child_process:[2m1024:11[22m[39m
+@karakeep/plugins:test: [90m [2m❯[22m genericNodeError node:internal/errors:[2m999:15[22m[39m
+@karakeep/plugins:test: [90m [2m❯[22m wrappedFn node:internal/errors:[2m544:14[22m[39m
+@karakeep/plugins:test: [90m [2m❯[22m checkExecSyncError node:child_process:[2m1024:11[22m[39m
+@karakeep/plugins:test: [90m [2m❯[22m execSync node:child_process:[2m1096:15[22m[39m
+@karakeep/plugins:test: [36m [2m❯[22m [as setup] queue-restate/src/tests/setup/startContainers.ts:[2m55:3[22m[39m
+@karakeep/e2e_tests:test: [90m [2m❯[22m execSync node:child_process:[2m1096:15[22m[39m
+@karakeep/e2e_tests:test: [36m [2m❯[22m [as setup] setup/startContainers.ts:[2m58:3[22m[39m
+@karakeep/plugins:test:     [90m 53|[39m     `Starting Restate on ports ${ingressPort} (ingress) and ${adminPor…
+@karakeep/plugins:test:     [90m 54|[39m   )[33m;[39m
+@karakeep/plugins:test:     [90m 55|[39m   [34mexecSync[39m([32m`docker compose up -d`[39m[33m,[39m {
+@karakeep/plugins:test:     [90m   |[39m   [31m^[39m
+@karakeep/plugins:test:     [90m 56|[39m     cwd[33m:[39m path[33m.[39m[34mjoin[39m(__dirname[33m,[39m [32m".."[39m)[33m,[39m
+@karakeep/plugins:test:     [90m 57|[39m     stdio[33m:[39m [32m"ignore"[39m[33m,[39m
+@karakeep/plugins:test: [90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+@karakeep/e2e_tests:test:     [90m 56|[39m     `Starting docker compose on ports karakeep=${karakeepPort} karakee…
+@karakeep/e2e_tests:test:     [90m 57|[39m   )[33m;[39m
+@karakeep/e2e_tests:test:     [90m 58|[39m   execSync(`docker compose up ${buildArg} -d --wait --wait-timeout 60`…
+@karakeep/e2e_tests:test:     [90m   |[39m   [31m^[39m
+@karakeep/e2e_tests:test:     [90m 59|[39m     cwd[33m:[39m __dirname[33m,[39m
+@karakeep/e2e_tests:test:     [90m 60|[39m     stdio[33m:[39m [32m"inherit"[39m[33m,[39m
+@karakeep/e2e_tests:test: [90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+@karakeep/e2e_tests:test: [90m [2m❯[22m TestProject._initializeGlobalSetup ../../node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:[2m10813:21[22m[39m
+@karakeep/e2e_tests:test: [90m [2m❯[22m Vitest.initializeGlobalSetup ../../node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:[2m13812:35[22m[39m
+@karakeep/e2e_tests:test: [90m [2m❯[22m ../../node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:[2m13655:6[22m[39m
+@karakeep/e2e_tests:test: [90m [2m❯[22m ../../node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:[2m13684:11[22m[39m
+@karakeep/e2e_tests:test: 
+@karakeep/e2e_tests:test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+@karakeep/plugins:test: [90m [2m❯[22m TestProject._initializeGlobalSetup ../../node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:[2m10813:21[22m[39m
+@karakeep/plugins:test: [90m [2m❯[22m Vitest.initializeGlobalSetup ../../node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:[2m13812:35[22m[39m
+@karakeep/plugins:test: [90m [2m❯[22m ../../node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:[2m13655:6[22m[39m
+@karakeep/plugins:test: [90m [2m❯[22m ../../node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:[2m13684:11[22m[39m
+@karakeep/plugins:test: 
+@karakeep/plugins:test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+@karakeep/plugins:test: [31m[1mSerialized Error:[22m[39m [90m{ status: null, signal: 'SIGINT', output: [ null, null, null ], pid: 26200, stdout: null, stderr: null }[39m
+@karakeep/plugins:test: 
+@karakeep/plugins:test: 
+@karakeep/plugins:test: 
+@karakeep/e2e_tests:test: [31m[1mSerialized Error:[22m[39m [90m{ status: null, signal: 'SIGINT', output: [ null, null, null ], pid: 26202, stdout: null, stderr: null }[39m
+@karakeep/e2e_tests:test: 
+@karakeep/e2e_tests:test: 
+@karakeep/e2e_tests:test: 
+@karakeep/plugins:test: [ELIFECYCLE] Test failed. See above for more details.
+@karakeep/e2e_tests:test: [ELIFECYCLE] Test failed. See above for more details.
+@karakeep/web#test:  ERROR  command (/home/khai/dev/karakeep/apps/web) /home/khai/.local/opt/node-v26.15.1-linux-x64/bin/pnpm run test exited (1)
+
+ Tasks:    6 successful, 10 total
+Cached:    0 cached, 10 total
+  Time:    46.286s 
+Failed:    @karakeep/web#test
+
+ ERROR  run failed: command  exited (1)
+[ELIFECYCLE] Test failed. See above for more details.
+TEST_EXIT=1

@@ -19,6 +19,7 @@ import {
 import {
   addLogFields,
   BackupQueue,
+  exportTopicScannerData,
   QuotaService,
   saveAssetFromFile,
 } from "@karakeep/shared-server";
@@ -337,6 +338,8 @@ async function streamBookmarksToJsonFile(
     .filter((l) => l.asZBookmarkList().type === "manual")
     .map((l) => l.id);
 
+  const tsData = exportTopicScannerData(ctx.db, ctx.user.id);
+
   return new Promise((resolve, reject) => {
     const writeStream = createWriteStream(outputPath, { encoding: "utf-8" });
     let bookmarkCount = 0;
@@ -344,8 +347,8 @@ async function streamBookmarksToJsonFile(
 
     writeStream.on("error", reject);
 
-    // Start JSON structure with lists first, then bookmarks
-    writeStream.write('{"lists":');
+    // Start JSON structure with version/lists first, then bookmarks and ts data
+    writeStream.write('{"version":2,"lists":');
     writeStream.write(JSON.stringify(exportedLists));
     writeStream.write(',"bookmarks":[');
 
@@ -399,8 +402,10 @@ async function streamBookmarksToJsonFile(
           }
         }
 
-        // Close JSON structure
-        writeStream.write("]}");
+        // Close JSON structure and include TopicScanner data
+        writeStream.write('],"ts":');
+        writeStream.write(JSON.stringify(tsData));
+        writeStream.write("}");
         writeStream.end();
 
         writeStream.on("finish", () => {

@@ -16,6 +16,8 @@ const zSettingsSchema = z.object({
   useSingleFile: z.boolean().default(false),
   singleFileIncludeImages: z.boolean().default(true),
   autoSave: z.boolean().default(true),
+  autoSavePrivate: z.boolean().default(false),
+  lang: z.enum(["vi", "en"]).default("vi"),
 });
 
 const DEFAULT_SETTINGS: Settings = {
@@ -29,6 +31,8 @@ const DEFAULT_SETTINGS: Settings = {
   useSingleFile: false,
   singleFileIncludeImages: true,
   autoSave: true,
+  autoSavePrivate: false,
+  lang: "vi",
 };
 
 export type Settings = z.infer<typeof zSettingsSchema>;

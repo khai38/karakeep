@@ -171,12 +171,18 @@ export default function CredentialsForm({
           </ActionButton>
 
           <div className="text-center">
-            <Link
-              href="/forgot-password"
-              className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-            >
-              {t("auth.signin.forgot")}
-            </Link>
+            {clientConfig.auth.emailConfigured ? (
+              <Link
+                href="/forgot-password"
+                className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              >
+                {t("auth.signin.forgot")}
+              </Link>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {t("auth.signin.forgot_unavailable")}
+              </p>
+            )}
           </div>
         </form>
       </Form>

@@ -17,18 +17,28 @@ import {
 } from "@karakeep/db/schema";
 import {
   addLogFields,
+  AI_ROUTE_SEARCH_EMBEDDING,
+  AI_ROUTE_SUMMARY_MANUAL,
+  assertAiBudgetSync,
   AssetPreprocessingQueue,
   auditLog,
+  BudgetExhaustedError,
   buildCrawlIdempotencyKey,
   EmbeddingsQueue,
+  enforceTopicRateLimitSync,
   LinkCrawlerQueue,
   logEvent,
   LowPriorityCrawlerQueue,
   OpenAIQueue,
   QueuePriority,
   QuotaService,
+  recordAiUsageSync,
+  resolveAiProviderModel,
+  resolveEmbeddingProviderModel,
   SUPPORTED_BOOKMARK_ASSET_TYPES,
+  TopicRateLimitError,
   triggerSearchReindex,
+  UnknownModelPriceError,
   VideoWorkerQueue,
 } from "@karakeep/shared-server";
 import serverConfig from "@karakeep/shared/config";
@@ -87,6 +97,32 @@ import {
   searchCommunityBookmarkIds,
 } from "../lib/community";
 import { WebhooksService } from "../models/webhooks.service";
+
+function rethrowAiBudgetError(err: unknown): never {
+  if (err instanceof TRPCError) throw err;
+  if (err instanceof BudgetExhaustedError) {
+    throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: err.message });
+  }
+  if (err instanceof UnknownModelPriceError) {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: err.message });
+  }
+  if (err instanceof TopicRateLimitError) {
+    throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: err.message });
+  }
+  throw err;
+}
+
+function enforceAiUserRateLimit(
+  db: Parameters<typeof enforceTopicRateLimitSync>[0],
+  userId: string,
+  action: "ai_summarize" | "ai_retag",
+) {
+  try {
+    enforceTopicRateLimitSync(db, userId, action);
+  } catch (err) {
+    rethrowAiBudgetError(err);
+  }
+}
 
 const bookmarksProcedure = createScopedAuthedProcedure("bookmarks");
 const HYBRID_CANDIDATES_PER_SOURCE = MAX_NUM_BOOKMARKS_PER_PAGE;
@@ -383,7 +419,9 @@ export const bookmarksAppRouter = router({
               source: input.source,
               visibility:
                 input.visibility ??
-                (input.source === "import" ? "private" : "community"),
+                (input.source === "import" || input.source === "rss"
+                  ? "private"
+                  : "community"),
               // Every type now ends up with a summarization job: links and
               // texts enqueue one as part of this request, assets once
               // preprocessing has extracted their text. The asset preprocessing
@@ -1250,10 +1288,28 @@ export const bookmarksAppRouter = router({
           }
 
           const semanticSearch = async (limit: number) => {
+            const { provider: embedProvider, model: embedModel } =
+              resolveEmbeddingProviderModel();
+            try {
+              assertAiBudgetSync(ctx.db, AI_ROUTE_SEARCH_EMBEDDING, embedModel);
+            } catch (err) {
+              rethrowAiBudgetError(err);
+            }
             const embeddingResponse =
               await embeddingClient.generateEmbeddingFromText([
                 parsedQuery.text,
               ]);
+            recordAiUsageSync(ctx.db, {
+              route: AI_ROUTE_SEARCH_EMBEDDING,
+              provider: embedProvider,
+              model: embedModel,
+              responseModel: embeddingResponse.model,
+              userId: ctx.user.id,
+              inputTokens:
+                embeddingResponse.inputTokens ?? embeddingResponse.promptTokens,
+              outputTokens: 0,
+              cachedTokens: embeddingResponse.cachedTokens,
+            });
             const vector = embeddingResponse.embeddings[0];
             if (!vector) {
               throw new TRPCError({
@@ -1740,12 +1796,22 @@ export const bookmarksAppRouter = router({
         "bookmark.id": input.bookmarkId,
       });
 
+      enforceAiUserRateLimit(ctx.db, ctx.user.id, "ai_summarize");
+
       const inferenceClient = InferenceClientFactory.build();
       if (!inferenceClient) {
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: "No inference client configured",
         });
+      }
+
+      const { provider: aiProvider, model: aiModel } =
+        resolveAiProviderModel("text");
+      try {
+        assertAiBudgetSync(ctx.db, AI_ROUTE_SUMMARY_MANUAL, aiModel);
+      } catch (err) {
+        rethrowAiBudgetError(err);
       }
       const bookmark = await ctx.db.query.bookmarks.findFirst({
         where: eq(bookmarks.id, input.bookmarkId),
@@ -1839,6 +1905,17 @@ export const bookmarksAppRouter = router({
 
       const summary = await inferenceClient.inferFromText(summaryPrompt, {
         schema: null,
+      });
+
+      recordAiUsageSync(ctx.db, {
+        route: AI_ROUTE_SUMMARY_MANUAL,
+        provider: aiProvider,
+        model: aiModel,
+        responseModel: summary.model,
+        userId: ctx.user.id,
+        inputTokens: summary.inputTokens,
+        outputTokens: summary.outputTokens,
+        cachedTokens: summary.cachedTokens,
       });
 
       if (!summary.response) {

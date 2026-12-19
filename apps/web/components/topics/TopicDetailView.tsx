@@ -239,6 +239,15 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
       },
     }),
   );
+  const retryArchive = useMutation(
+    trpc.topics.retryArchive.mutationOptions({
+      onSuccess: () => {
+        queryClient.invalidateQueries(trpc.topics.get.pathFilter());
+      },
+      onError: (err) =>
+        toast({ description: err.message, variant: "destructive" }),
+    }),
+  );
   const saveSource = useMutation(
     trpc.library.createSaved.mutationOptions({
       onSuccess: (res) => {
@@ -1070,6 +1079,25 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
                   <p className="mt-1 text-muted-foreground">
                     {t("topics.archive_failed")}: {a.error}
                   </p>
+                ) : a.status === "pending" ? (
+                  <p className="mt-1 text-muted-foreground">
+                    {t("topics.archive_pending")}
+                  </p>
+                ) : null}
+                {isOwner &&
+                (a.status === "failed" || a.status === "partial") ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-2 h-7 gap-1.5 text-xs"
+                    disabled={retryArchive.isPending}
+                    onClick={() => retryArchive.mutate({ archiveId: a.id })}
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    {retryArchive.isPending
+                      ? t("topics.archive_retrying")
+                      : t("topics.archive_retry")}
+                  </Button>
                 ) : null}
               </div>
             ))}

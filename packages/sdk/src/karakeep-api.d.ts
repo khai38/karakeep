@@ -795,7 +795,7 @@ export interface paths {
     put?: never;
     /**
      * Submit a problem report
-     * @description Report a problem or send feedback to the administrator of this Karakeep server. The report is emailed to the administrator along with the reporter's account details and a report ID that is also logged server-side. Requires problem reports to be enabled on the server.
+     * @description Report a problem or send feedback to the administrator of this Sao Việt Bookmark server. The report is emailed to the administrator along with the reporter's account details and a report ID that is also logged server-side. Requires problem reports to be enabled on the server.
      */
     post: operations["submitProblemReport"];
     delete?: never;
@@ -879,6 +879,10 @@ export interface components {
         | "import"
         | null;
       userId: string;
+      /** @enum {string} */
+      visibility?: "private" | "community";
+      /** Format: date-time */
+      communityHiddenAt?: string | null;
       tags: {
         id: string;
         name: string;
@@ -963,6 +967,11 @@ export interface components {
         fileName?: string | null;
         size?: number | null;
       }[];
+      author?: {
+        id: string;
+        name: string | null;
+        image: string | null;
+      } | null;
     };
     /** @description Cursor from a previous response to fetch the next page. */
     Cursor: string;
@@ -1206,6 +1215,8 @@ export interface operations {
             | "singlefile"
             | "rss"
             | "import";
+          /** @enum {string} */
+          visibility?: "private" | "community";
         } & (
           | {
               /** @enum {string} */
@@ -1463,6 +1474,8 @@ export interface operations {
           dateModified?: string | null;
           text?: string | null;
           assetContent?: string | null;
+          /** @enum {string} */
+          visibility?: "private" | "community";
         };
       };
     };
@@ -1504,6 +1517,10 @@ export interface operations {
               | "import"
               | null;
             userId: string;
+            /** @enum {string} */
+            visibility?: "private" | "community";
+            /** Format: date-time */
+            communityHiddenAt?: string | null;
           };
         };
       };
@@ -1642,6 +1659,10 @@ export interface operations {
               | "import"
               | null;
             userId: string;
+            /** @enum {string} */
+            visibility?: "private" | "community";
+            /** Format: date-time */
+            communityHiddenAt?: string | null;
           };
         };
       };
@@ -3066,7 +3087,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Temporary redirect to a presigned S3 URL when direct downloads are enabled. Follow it without forwarding Karakeep credentials. */
+      /** @description Temporary redirect to a presigned S3 URL when direct downloads are enabled. Follow it without forwarding Sao Việt Bookmark credentials. */
       307: {
         headers: {
           [name: string]: unknown;

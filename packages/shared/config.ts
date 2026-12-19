@@ -105,6 +105,11 @@ const allEnv = z.object({
   EMBEDDING_OPENAI_API_KEY: z.string().optional(),
   EMBEDDING_OPENAI_BASE_URL: z.string().url().optional(),
   EMBEDDING_TEXT_MODEL: z.string().default("text-embedding-3-small"),
+  EMBEDDING_LOCAL_MODEL: z.string().optional(),
+  EMBEDDING_LOCAL_CACHE_DIR: z.string().optional(),
+  EMBEDDING_LOCAL_DTYPE: z
+    .enum(["fp32", "fp16", "q8", "int8", "uint8", "q4", "bnb4", "q4f16"])
+    .default("q8"),
   EMBEDDING_TEXT_MODEL_DIMENSION_OVERRIDE: z.coerce
     .number()
     .int()
@@ -498,7 +503,8 @@ const serverConfigSchema = allEnv.transform((val, ctx) => {
       isConfigured:
         !!val.OPENAI_API_KEY ||
         !!val.OLLAMA_BASE_URL ||
-        !!val.EMBEDDING_OPENAI_BASE_URL,
+        !!val.EMBEDDING_OPENAI_BASE_URL ||
+        !!val.EMBEDDING_LOCAL_MODEL,
       enableAutoIndexing:
         val.EMBEDDING_ENABLE_AUTO_INDEXING === undefined
           ? // Enabled by default if using the default inference configuration (based on OpenAI models)
@@ -507,6 +513,9 @@ const serverConfigSchema = allEnv.transform((val, ctx) => {
       openAIApiKey: val.EMBEDDING_OPENAI_API_KEY,
       openAIBaseUrl: val.EMBEDDING_OPENAI_BASE_URL,
       textModel: val.EMBEDDING_TEXT_MODEL,
+      localModel: val.EMBEDDING_LOCAL_MODEL,
+      localCacheDir: val.EMBEDDING_LOCAL_CACHE_DIR,
+      localDtype: val.EMBEDDING_LOCAL_DTYPE,
       textModelDimensionOverride: val.EMBEDDING_TEXT_MODEL_DIMENSION_OVERRIDE,
       dimensions: val.EMBEDDING_DIMENSIONS,
       contextLength: val.EMBEDDING_CONTEXT_LENGTH,
@@ -766,6 +775,7 @@ export const clientConfig = {
     disableSignups: serverConfig.auth.disableSignups,
     disablePasswordAuth: serverConfig.auth.disablePasswordAuth,
     oauthAutoRedirect: serverConfig.auth.oauth.autoRedirect,
+    emailConfigured: !!serverConfig.email.smtp,
   },
   turnstile:
     serverConfig.auth.turnstile.enabled && serverConfig.auth.turnstile.siteKey

@@ -1,0 +1,12 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.12 /home/khai/dev/karakeep/packages/trpc
+
+Warning: A vi.mock("@karakeep/shared-server") call in "/home/khai/dev/karakeep/packages/trpc/testUtils.ts" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.
+See: https://vitest.dev/guide/mocking/modules#how-it-works
+
+ Test Files  29 passed (29)
+      Tests  590 passed (590)
+   Start at  20:52:26
+   Duration  39.47s (transform 3.70s, setup 0ms, import 31.51s, tests 81.50s, environment 4ms)
+

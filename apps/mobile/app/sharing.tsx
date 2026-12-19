@@ -73,13 +73,27 @@ function SaveBookmark({ setMode }: { setMode: (mode: Mode) => void }) {
   const canQueue = (input: PendingBookmarkInput) =>
     !!settings.apiKey &&
     (input.type === "text" || /^https?:\/\//i.test(input.url));
+  const visibility = settings.shareSheetSavePrivate
+    ? ("private" as const)
+    : ("community" as const);
   const save = (input: PendingBookmarkInput) => {
-    if (isKnownUnreachable(connectionStatus) && canQueue(input)) {
-      queue(input);
-    } else if (input.type === "link") {
-      mutate({ type: BookmarkTypes.LINK, url: input.url, source: "mobile" });
+    const withVisibility = { ...input, visibility };
+    if (isKnownUnreachable(connectionStatus) && canQueue(withVisibility)) {
+      queue(withVisibility);
+    } else if (withVisibility.type === "link") {
+      mutate({
+        type: BookmarkTypes.LINK,
+        url: withVisibility.url,
+        source: "mobile",
+        visibility,
+      });
     } else {
-      mutate({ type: BookmarkTypes.TEXT, text: input.text, source: "mobile" });
+      mutate({
+        type: BookmarkTypes.TEXT,
+        text: withVisibility.text,
+        source: "mobile",
+        visibility,
+      });
     }
   };
   const { uploadAsset } = useUploadAsset(settings, {
@@ -121,9 +135,9 @@ function SaveBookmark({ setMode }: { setMode: (mode: Mode) => void }) {
       onError: (error, variables) => {
         const input: PendingBookmarkInput | undefined =
           variables.type === BookmarkTypes.LINK
-            ? { type: "link", url: variables.url }
+            ? { type: "link", url: variables.url, visibility }
             : variables.type === BookmarkTypes.TEXT
-              ? { type: "text", text: variables.text }
+              ? { type: "text", text: variables.text, visibility }
               : undefined;
         if (input && isUnreachableError(error) && canQueue(input)) {
           queue(input);

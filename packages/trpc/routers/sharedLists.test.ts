@@ -1,5 +1,7 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, test } from "vitest";
 
+import { bookmarks } from "@karakeep/db/schema";
 import { BookmarkTypes } from "@karakeep/shared/types/bookmarks";
 
 import type { APICallerType, CustomTestContext } from "../testUtils";
@@ -1076,6 +1078,93 @@ describe("Shared Lists", () => {
       expect(publicView.bookmarks.map((b) => b.id).sort()).toEqual(
         [ownerBookmark.id, collabBookmark.id].sort(),
       );
+    });
+
+    test<CustomTestContext>("should expose private bookmarks in an explicitly public list without leaking them to the community feed", async ({
+      apiCallers,
+      unauthedAPICaller,
+      db,
+    }) => {
+      const ownerApi = apiCallers[0];
+      const viewerApi = apiCallers[1];
+
+      const list = await ownerApi.lists.create({
+        name: "Explicit Public List",
+        icon: "📚",
+        type: "manual",
+      });
+      await ownerApi.lists.edit({ listId: list.id, public: true });
+
+      const privateBookmark = await ownerApi.bookmarks.createBookmark({
+        type: BookmarkTypes.TEXT,
+        text: "explicit-share-private-marker",
+        visibility: "private",
+      });
+      const communityBookmark = await ownerApi.bookmarks.createBookmark({
+        type: BookmarkTypes.TEXT,
+        text: "explicit-share-community-marker",
+        visibility: "community",
+      });
+      const hiddenBookmark = await ownerApi.bookmarks.createBookmark({
+        type: BookmarkTypes.TEXT,
+        text: "explicit-share-hidden-marker",
+        visibility: "community",
+      });
+      await db
+        .update(bookmarks)
+        .set({
+          communityHiddenAt: new Date(),
+          communityHiddenReason: "test moderation",
+        })
+        .where(eq(bookmarks.id, hiddenBookmark.id));
+
+      for (const bookmark of [
+        privateBookmark,
+        communityBookmark,
+        hiddenBookmark,
+      ]) {
+        await ownerApi.lists.addToList({
+          listId: list.id,
+          bookmarkId: bookmark.id,
+        });
+      }
+
+      // A collaborator's private bookmark in the list must not be exposed by
+      // the owner toggling the list public.
+      await addAndAcceptCollaborator(ownerApi, viewerApi, list.id, "editor");
+      const collaboratorPrivate = await viewerApi.bookmarks.createBookmark({
+        type: BookmarkTypes.TEXT,
+        text: "explicit-share-collab-private-marker",
+        visibility: "private",
+      });
+      await viewerApi.lists.addToList({
+        listId: list.id,
+        bookmarkId: collaboratorPrivate.id,
+      });
+
+      const publicView =
+        await unauthedAPICaller.publicBookmarks.getPublicBookmarksInList({
+          listId: list.id,
+        });
+      expect(publicView.list.numItems).toBe(2);
+      expect(publicView.bookmarks.map((b) => b.id).sort()).toEqual(
+        [privateBookmark.id, communityBookmark.id].sort(),
+      );
+      expect(publicView.bookmarks.map((b) => b.id)).not.toContain(
+        collaboratorPrivate.id,
+      );
+
+      const feed = await viewerApi.community.feed({
+        kind: "bookmark",
+        q: "explicit-share",
+        limit: 20,
+      });
+      const feedBookmarkIds = feed.items
+        .filter((item) => item.type === "bookmark")
+        .map((item) => item.bookmark.id);
+      expect(feedBookmarkIds).toContain(communityBookmark.id);
+      expect(feedBookmarkIds).not.toContain(privateBookmark.id);
+      expect(feedBookmarkIds).not.toContain(hiddenBookmark.id);
     });
   });
 

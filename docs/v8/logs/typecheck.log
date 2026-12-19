@@ -1,0 +1,68 @@
+$ turbo typecheck
+• turbo 2.10.13
+
+   • Packages in scope: @karakeep/api, @karakeep/benchmarks, @karakeep/browser-extension, @karakeep/cli, @karakeep/compare-models, @karakeep/db, @karakeep/docs, @karakeep/e2e_tests, @karakeep/github, @karakeep/landing, @karakeep/mcp, @karakeep/mobile, @karakeep/open-api, @karakeep/plugins, @karakeep/sdk, @karakeep/seed-snapshot, @karakeep/shared, @karakeep/shared-react, @karakeep/shared-server, @karakeep/tailwind-config, @karakeep/trpc, @karakeep/tsconfig, @karakeep/v5-migration, @karakeep/web, @karakeep/workers, oxlint
+   • Running typecheck in 26 packages
+   • Remote caching disabled
+
+@karakeep/docs:typecheck: cache miss, executing 183f6adaab33266b
+@karakeep/shared:typecheck: cache miss, executing 4da451a81dd6fa99
+@karakeep/open-api:typecheck: cache miss, executing ef1a850d65a1885f
+@karakeep/plugins:typecheck: cache miss, executing 97cc1e8b0e1dcda3
+@karakeep/db:typecheck: cache miss, executing 029e8e01c3a7f9bd
+@karakeep/compare-models:typecheck: cache miss, executing 4b611c3c9bc29c6b
+@karakeep/mcp:typecheck: cache miss, executing 8679987fd948a644
+@karakeep/tailwind-config:typecheck: cache hit, replaying logs 184b0dcd88c77ba5
+@karakeep/tailwind-config:typecheck: $ tsc --noEmit
+@karakeep/sdk:typecheck: cache hit, replaying logs 0f3634d6d8994669
+@karakeep/landing:typecheck: cache hit, replaying logs ef512b688bde0576
+@karakeep/landing:typecheck: $ astro sync && tsc --noEmit
+@karakeep/landing:typecheck: 07:29:57 [vite] Re-optimizing dependencies because lockfile has changed
+@karakeep/landing:typecheck: 07:29:58 [vite] [optimizer] bundling dependencies...
+@karakeep/landing:typecheck: 07:30:06 [content] Syncing content
+@karakeep/landing:typecheck: 07:30:07 [content] Synced content
+@karakeep/landing:typecheck: 07:30:07 [types] Generated 11.30s
+@karakeep/sdk:typecheck: $ tsc --noEmit
+@karakeep/shared-server:typecheck: cache miss, executing 70134c038ecdaeee
+@karakeep/v5-migration:typecheck: cache miss, executing 7511d79aa7363e12
+@karakeep/trpc:typecheck: cache miss, executing 2452bb814dae91db
+@karakeep/shared-server:typecheck: $ tsc --noEmit
+@karakeep/v5-migration:typecheck: $ tsc --noEmit
+@karakeep/open-api:typecheck: $ tsc --noEmit
+@karakeep/compare-models:typecheck: $ tsc --noEmit
+@karakeep/db:typecheck: $ tsc --noEmit
+@karakeep/trpc:typecheck: $ tsc --noEmit
+@karakeep/plugins:typecheck: $ tsc --noEmit
+@karakeep/docs:typecheck: $ tsc --noEmit
+@karakeep/mcp:typecheck: $ tsc --noEmit
+@karakeep/e2e_tests:typecheck: cache miss, executing 455b5c44e32cc603
+@karakeep/cli:typecheck: cache miss, executing a47658943e47b8c8
+@karakeep/shared:typecheck: $ tsc --noEmit
+@karakeep/seed-snapshot:typecheck: cache miss, executing b56b9c17e06b54da
+@karakeep/shared-react:typecheck: cache miss, executing e0ba6d29de7ec0f2
+@karakeep/api:typecheck: cache miss, executing 0d3481e0a0cedb86
+@karakeep/seed-snapshot:typecheck: $ tsc --noEmit
+@karakeep/workers:typecheck: cache miss, executing 714a1b329c17ae16
+@karakeep/benchmarks:typecheck: cache miss, executing 791196970723fcd6
+@karakeep/e2e_tests:typecheck: $ tsc --noEmit
+@karakeep/cli:typecheck: $ tsc --noEmit
+@karakeep/api:typecheck: $ tsc --noEmit
+@karakeep/browser-extension:typecheck: cache miss, executing b49ce7c6698be61f
+@karakeep/benchmarks:typecheck: $ tsc --noEmit
+@karakeep/shared-react:typecheck: $ tsc --noEmit
+@karakeep/browser-extension:typecheck: $ tsc --noEmit
+@karakeep/workers:typecheck: $ tsc --noEmit
+@karakeep/web:typecheck: cache miss, executing a00219e6b954944d
+@karakeep/web:typecheck: $ next typegen && tsc --noEmit
+@karakeep/web:typecheck: Generating route types...
+@karakeep/web:typecheck: ✓ Types generated successfully
+@karakeep/mobile:typecheck: cache miss, executing 8ece6edd4589d1b4
+@karakeep/mobile:typecheck: $ tsc --noEmit
+
+ Tasks:    23 successful, 23 total
+Cached:    3 cached, 23 total
+  Time:    59.997s 
+
+ WARNING  no output files found for task @karakeep/browser-extension#typecheck. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @karakeep/compare-models#typecheck. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @karakeep/docs#typecheck. Please check your `outputs` key in `turbo.json`

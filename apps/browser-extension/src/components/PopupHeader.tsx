@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 
 import Logo from "../Logo";
+import { useExtI18n } from "../utils/i18n";
 import { Button } from "./ui/button";
 
 export function PopupHeader({
@@ -12,6 +13,7 @@ export function PopupHeader({
   onBack?: () => void;
   children?: React.ReactNode;
 }) {
+  const { t } = useExtI18n();
   return (
     <div className="-mx-4 -mt-4 flex h-14 items-center gap-1 border-b px-3">
       {onBack && (
@@ -20,8 +22,8 @@ export function PopupHeader({
           size="icon"
           className="size-8 text-muted-foreground"
           onClick={onBack}
-          aria-label="Back"
-          title="Back"
+          aria-label={t("common.back")}
+          title={t("common.back")}
         >
           <ArrowLeft className="size-4" />
         </Button>

@@ -7,6 +7,7 @@ import {
   SettingsGroup,
   SettingsScreen,
   SettingsSeparator,
+  SettingsToggleRow,
 } from "@/components/settings/settings-list";
 import { AppIcon } from "@/components/ui/AppIcon";
 import { Text } from "@/components/ui/Text";
@@ -137,6 +138,16 @@ export default function ShareSheetGuide() {
       </View>
 
       <ShareSheetIllustration />
+
+      <SettingsGroup footer={t("share_sheet.save_private_footer")}>
+        <SettingsToggleRow
+          label={t("share_sheet.save_private")}
+          value={settings.shareSheetSavePrivate ?? false}
+          onValueChange={(checked) =>
+            void setSettings({ ...settings, shareSheetSavePrivate: checked })
+          }
+        />
+      </SettingsGroup>
 
       <SettingsGroup
         header={t("share_sheet.steps_header")}

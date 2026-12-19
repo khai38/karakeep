@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v4.1.12 /home/khai/dev/karakeep/apps/mobile
+
+
+ Test Files  6 passed (6)
+      Tests  497 passed (497)
+   Start at  20:51:01
+   Duration  1.44s (transform 611ms, setup 0ms, import 2.07s, tests 1.00s, environment 1ms)
+

@@ -324,4 +324,133 @@ describe("V5 parity hardening", () => {
     const otherHits = searchTopicScanner(db, "other-1", "nhan dinh vang");
     expect(otherHits).toEqual([]);
   });
+
+  it("searches snapshots with FTS rank and title fallback, keeping pinned saved snapshots", async () => {
+    const db = freshDb();
+    const topic = await topicService.createTopic(
+      db,
+      { id: "owner-1" },
+      { raw_input: "Theo dõi biển", brief },
+    );
+    const now = new Date();
+    const makeDoc = (
+      suffix: string,
+      currentTitle: string,
+      currentText: string,
+      snapTitle: string,
+      snapText: string,
+      snapHash: string,
+    ) => {
+      const doc = db
+        .insert(schema.tsDocuments)
+        .values({
+          canonicalUrl: `https://news.example.com/${suffix}`,
+          url: `https://news.example.com/${suffix}`,
+          source: "google_news",
+          domain: "news.example.com",
+          title: currentTitle,
+          text: currentText,
+          contentHash: `current-${suffix}`,
+          fetchedAt: now,
+          searchNorm: currentText.toLowerCase(),
+          createdAt: now,
+        })
+        .returning()
+        .get();
+      const snap = ensureSnapshotSync(db, {
+        id: doc.id,
+        contentHash: snapHash,
+        url: doc.url,
+        source: doc.source,
+        domain: doc.domain,
+        title: snapTitle,
+        author: null,
+        publishedAt: null,
+        publishedDateOnly: false,
+        text: snapText,
+        fullText: true,
+        fetchedAt: now,
+      });
+      return { doc, snap };
+    };
+    const a = makeDoc(
+      "whale-a",
+      "Tiêu đề mới",
+      "Nội dung hiện tại đã thay đổi hoàn toàn.",
+      "Cá voi xanh quý hiếm",
+      "Cá voi xanh xuất hiện ngoài khơi cùng đàn con.",
+      "snap-a",
+    );
+    const c = makeDoc(
+      "whale-c",
+      "Tin tổng hợp",
+      "Nội dung mới khác.",
+      "Bản tin biển",
+      Array.from({ length: 80 }, () => "biển xanh mênh mông").join(" ") +
+        " cá voi xanh",
+      "snap-c",
+    );
+    for (const [doc, refNo] of [
+      [a.doc, 1],
+      [c.doc, 2],
+    ] as const) {
+      db.insert(schema.tsTopicDocuments)
+        .values({
+          topicId: topic.id,
+          documentId: doc.id,
+          refNo,
+          firstSeenAt: now,
+        })
+        .run();
+    }
+    const b = makeDoc(
+      "dolphin-b",
+      "Tiêu đề khác",
+      "Nội dung mới không liên quan.",
+      "Cá heo hồng",
+      "Cá heo hồng bơi lội ven bờ.",
+      "snap-b",
+    );
+    db.insert(schema.tsSavedSources)
+      .values({
+        ownerId: "owner-1",
+        documentId: b.doc.id,
+        snapshotId: b.snap.id,
+        visibility: "private",
+        createdAt: now,
+        updatedAt: now,
+      })
+      .run();
+
+    const hits = searchTopicScanner(db, "owner-1", "ca voi xanh", {
+      type: "document",
+    });
+    expect(hits.map((h) => h.title)).toContain("Cá voi xanh quý hiếm");
+    // The old snapshot is what is searched and shown, not the rewritten document.
+    const whale = hits.find((h) => h.id === a.doc.id)!;
+    expect(whale.title).toBe("Cá voi xanh quý hiếm");
+    expect(whale.snippet).toContain("Cá voi xanh xuất hiện");
+    // Ranked FTS: the short, focused snapshot outranks the long noisy one.
+    expect(hits[0].id).toBe(a.doc.id);
+
+    const savedHits = searchTopicScanner(db, "owner-1", "ca heo hong", {
+      type: "document",
+    });
+    expect(savedHits).toHaveLength(1);
+    expect(savedHits[0].savedSourceId).toBeTruthy();
+    expect(savedHits[0].title).toBe("Cá heo hồng");
+    expect(savedHits[0].snippet).toContain("Cá heo hồng bơi lội");
+    // Current rewritten document text must not surface through the pinned saved snapshot.
+    expect(
+      searchTopicScanner(db, "owner-1", "moi khong lien quan", {
+        type: "document",
+      }),
+    ).toEqual([]);
+
+    // Title LIKE fallback when FTS token prefixes do not match a mid-word query.
+    const fallbackHits = searchTopicScanner(db, "owner-1", "eo hồ", {
+      type: "document",
+    });
+    expect(fallbackHits.some((h) => h.title === "Cá heo hồng")).toBe(true);
+  });
 });

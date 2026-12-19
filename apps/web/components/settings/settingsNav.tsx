@@ -4,7 +4,9 @@ import {
   BarChart3,
   BookOpen,
   CreditCard,
+  CircleHelp,
   DatabaseBackup,
+  Download,
   HardDrive,
   KeyRound,
   Link2Off,
@@ -127,6 +129,21 @@ export function settingsNavGroups(t: TFunction): SectionNavGroup[] {
           name: t("settings.api_keys.api_keys"),
           icon: <KeyRound className="size-4" />,
           path: "/settings/api-keys",
+        },
+      ],
+    },
+    {
+      label: t("settings.groups.support"),
+      items: [
+        {
+          name: t("options.help"),
+          icon: <CircleHelp className="size-4" />,
+          path: "/help",
+        },
+        {
+          name: t("support.common.downloads"),
+          icon: <Download className="size-4" />,
+          path: "/downloads",
         },
       ],
     },

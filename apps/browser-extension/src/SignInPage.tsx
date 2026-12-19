@@ -8,6 +8,7 @@ import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
 import Logo from "./Logo";
 import Spinner from "./Spinner";
+import { useExtI18n } from "./utils/i18n";
 import usePluginSettings from "./utils/settings";
 import { useTRPC } from "./utils/trpc";
 
@@ -16,12 +17,10 @@ const enum LoginType {
   ApiKey = "API_KEY",
 }
 
-const CONNECTION_ERROR_MESSAGE =
-  "Couldn't connect to this Sao Việt Bookmark server. Check the server address and your internet connection, then try again.";
-
 function getLoginErrorMessage(
   error: { data?: { code?: string } | null; message: string },
   unauthorizedMessage: string,
+  connectionErrorMessage: string,
 ) {
   if (error.data?.code === "UNAUTHORIZED") {
     return unauthorizedMessage;
@@ -30,7 +29,7 @@ function getLoginErrorMessage(
   // Chrome reports "Failed to fetch", Firefox "NetworkError when attempting
   // to fetch resource."
   if (error.message.toLowerCase().includes("fetch")) {
-    return CONNECTION_ERROR_MESSAGE;
+    return connectionErrorMessage;
   }
 
   return error.message;
@@ -38,6 +37,7 @@ function getLoginErrorMessage(
 
 export default function SignInPage() {
   const api = useTRPC();
+  const { t } = useExtI18n();
   const navigate = useNavigate();
   const { settings, setSettings } = usePluginSettings();
   const [error, setError] = useState<string | undefined>();
@@ -54,7 +54,13 @@ export default function SignInPage() {
           navigate("/options");
         },
         onError: (e) => {
-          setError(getLoginErrorMessage(e, "Incorrect email or password."));
+          setError(
+            getLoginErrorMessage(
+              e,
+              t("signin.badCreds"),
+              t("signin.connectionError"),
+            ),
+          );
         },
       }),
     );
@@ -68,7 +74,13 @@ export default function SignInPage() {
           navigate("/options");
         },
         onError: (e) => {
-          setError(getLoginErrorMessage(e, "That API key isn't valid."));
+          setError(
+            getLoginErrorMessage(
+              e,
+              t("signin.badKey"),
+              t("signin.connectionError"),
+            ),
+          );
         },
       }),
     );
@@ -102,7 +114,7 @@ export default function SignInPage() {
           <>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="email" className="text-sm font-medium">
-                Email
+                {t("signin.email")}
               </label>
               <Input
                 id="email"
@@ -119,7 +131,7 @@ export default function SignInPage() {
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="password" className="text-sm font-medium">
-                Password
+                {t("signin.password")}
               </label>
               <Input
                 id="password"
@@ -136,14 +148,14 @@ export default function SignInPage() {
         ) : (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="apiKey" className="text-sm font-medium">
-              API key
+              {t("signin.apiKey")}
             </label>
             <Input
               id="apiKey"
               name="apiKey"
               type="password"
               autoComplete="off"
-              placeholder="Paste your key"
+              placeholder={t("signin.pasteKey")}
               autoFocus
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
@@ -155,7 +167,7 @@ export default function SignInPage() {
 
         <Button type="submit" disabled={isPending} className="mt-1 gap-2">
           {isPending && <Spinner className="size-4" />}
-          {isPending ? "Signing in…" : "Sign in"}
+          {isPending ? t("signin.signingIn") : t("signin.signIn")}
         </Button>
       </form>
 
@@ -164,7 +176,7 @@ export default function SignInPage() {
           type="button"
           onClick={() => navigate("/server")}
           className="flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 hover:bg-accent hover:text-foreground"
-          title="Change server"
+          title={t("signin.changeServer")}
         >
           <Server className="size-3.5 shrink-0" />
           <span className="truncate">
@@ -184,19 +196,20 @@ export default function SignInPage() {
           className="underline-offset-4 hover:text-foreground hover:underline"
         >
           {loginType === LoginType.Password
-            ? "Use an API key instead"
-            : "Use your password instead"}
+            ? t("signin.useApiKey")
+            : t("signin.usePassword")}
         </button>
-        <span>
-          New to Sao Việt Bookmark?{" "}
+        <span className="text-center">
+          {t("signin.newHere")}{" "}
           <a
             href={`${settings.address}/signup`}
             target="_blank"
             rel="noreferrer"
             className="font-medium text-foreground underline-offset-4 hover:underline"
           >
-            Create account
+            {t("signin.createAccount")}
           </a>
+          <span className="block pt-1">{t("signin.adminNote")}</span>
         </span>
       </div>
     </div>

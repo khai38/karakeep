@@ -648,7 +648,9 @@
     "tip_title": "Save from any app",
     "tip_body": "Add Sao Việt Bookmark to your share sheet to save links without copying them.",
     "tip_action": "Show Me How",
-    "tip_dismiss": "Dismiss tip"
+    "tip_dismiss": "Dismiss tip",
+    "save_private": "Save privately from share sheet",
+    "save_private_footer": "Off by default: links, text, photos and PDFs shared through the share sheet use community visibility. Turn on to keep every share-sheet save private."
   },
   "sharing": {
     "still_saving": "Still saving...",

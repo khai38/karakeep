@@ -227,7 +227,9 @@ export function recordUsageSync(
         ? "format"
         : usage.step === "preview"
           ? "preview"
-          : "scan",
+          : usage.step.startsWith("karakeep_")
+            ? usage.step
+            : "scan",
   );
 }
 
@@ -252,6 +254,16 @@ const DEFAULT_MODEL_PRICES: Record<
   "deepseek-chat": { inputUsdPer1m: 0.28, outputUsdPer1m: 0.42 },
   "qwen-flash": { inputUsdPer1m: 0.05, outputUsdPer1m: 0.4 },
   "glm-4-flash": { inputUsdPer1m: 0, outputUsdPer1m: 0 },
+  // Upstream default image model (OpenAI list price, per 1M tokens).
+  "gpt-4o-mini": { inputUsdPer1m: 0.15, outputUsdPer1m: 0.6 },
+  // OpenAI embedding defaults (list price, per 1M input tokens).
+  "text-embedding-3-small": { inputUsdPer1m: 0.02, outputUsdPer1m: 0 },
+  "text-embedding-3-large": { inputUsdPer1m: 0.13, outputUsdPer1m: 0 },
+  // Local CPU/ONNX embedding model: explicitly zero-cost, no external provider.
+  "Xenova/paraphrase-multilingual-MiniLM-L12-v2": {
+    inputUsdPer1m: 0,
+    outputUsdPer1m: 0,
+  },
 };
 
 export interface ModelPrice {

@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { sendVerificationEmail } from "@/lib/auth/client";
+import { useClientConfig } from "@/lib/clientConfig";
 import { useTranslation } from "@/lib/i18n/client";
 import { useMutation } from "@tanstack/react-query";
 import { Loader2, Mail } from "lucide-react";
@@ -21,6 +22,7 @@ import { validateRedirectUrl } from "@karakeep/shared/utils/redirectUrl";
 
 export default function CheckEmailPage() {
   const { t } = useTranslation();
+  const clientConfig = useClientConfig();
   const searchParams = useSearchParams();
   const router = useRouter();
   const [message, setMessage] = useState("");
@@ -96,40 +98,52 @@ export default function CheckEmailPage() {
             <Mail className="h-12 w-12 text-blue-600" />
           </div>
 
-          <div className="space-y-2 text-center">
-            <p className="text-sm text-muted-foreground">
-              {t("auth.check_email.sent_to")}
-            </p>
-            <p className="font-medium text-foreground">{email}</p>
-            <p className="text-sm text-muted-foreground">
-              {t("auth.check_email.click_link")}
-            </p>
-          </div>
+          {clientConfig.auth.emailConfigured ? (
+            <>
+              <div className="space-y-2 text-center">
+                <p className="text-sm text-muted-foreground">
+                  {t("auth.check_email.sent_to")}
+                </p>
+                <p className="font-medium text-foreground">{email}</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("auth.check_email.click_link")}
+                </p>
+              </div>
 
-          {message && (
+              {message && (
+                <Alert>
+                  <AlertDescription className="text-center">
+                    {message}
+                  </AlertDescription>
+                </Alert>
+              )}
+            </>
+          ) : (
             <Alert>
               <AlertDescription className="text-center">
-                {message}
+                {t("auth.check_email.email_not_configured")}
               </AlertDescription>
             </Alert>
           )}
 
           <div className="space-y-2">
-            <Button
-              onClick={handleResendEmail}
-              variant="outline"
-              className="w-full"
-              disabled={resendEmailMutation.isPending}
-            >
-              {resendEmailMutation.isPending ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  {t("auth.check_email.sending")}
-                </>
-              ) : (
-                t("auth.check_email.resend")
-              )}
-            </Button>
+            {clientConfig.auth.emailConfigured && (
+              <Button
+                onClick={handleResendEmail}
+                variant="outline"
+                className="w-full"
+                disabled={resendEmailMutation.isPending}
+              >
+                {resendEmailMutation.isPending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {t("auth.check_email.sending")}
+                  </>
+                ) : (
+                  t("auth.check_email.resend")
+                )}
+              </Button>
+            )}
             <Button
               onClick={handleBackToSignIn}
               variant="ghost"

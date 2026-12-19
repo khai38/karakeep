@@ -10,11 +10,13 @@
     </a>
 </div>
 
-> **Sao Việt Bookmark (V7.0.0)** — bản sửa đổi dựa trên Karakeep (AGPL-3.0) cho TopicScanner:
+> **Sao Việt Bookmark (V8.0.0)** — bản sửa đổi dựa trên Karakeep (AGPL-3.0) cho TopicScanner:
 > giao diện tiếng Việt mặc định, thương hiệu Sao Việt Bookmark, chia sẻ bookmark cộng đồng nội bộ
-> (chỉ user đã đăng nhập), tin liên quan, vá lỗi bảo mật và đồng bộ tính năng V5.
+> (chỉ user đã đăng nhập), tin liên quan, AI inference/embedding local có budget guard, OCR tiếng Việt,
+> archive/PDF/screenshot/video theo yêu cầu, backup/restore đầy đủ visibility + TopicScanner, public list/RSS
+> chia sẻ tường minh, Help/Downloads và tiện ích/CLI/MCP/SDK tự phục vụ.
 > Mã nguồn tương ứng: `/source` (production: https://topic.aisaoviet.com/source).
-> Tài liệu V7: `docs/v7/` (bắt đầu từ `00-audit.md`, tổng kết `18-MORNING_REPORT.md`).
+> Tài liệu V8: `docs/v8/` (bắt đầu từ `00-audit.md`, tổng kết `18-MORNING_REPORT.md`); V7: `docs/v7/`.
 > Nội dung README bên dưới giữ nguyên từ upstream Karakeep để bảo toàn lịch sử/AGPL.
 
 # <picture><source media="(prefers-color-scheme: dark)" srcset="./screenshots/logo-white.png" /><img alt="Karakeep" height="50px" src="./screenshots/logo.png" /></picture>

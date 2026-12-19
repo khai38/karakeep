@@ -273,7 +273,13 @@ describe("OllamaInferenceClient abort handling", () => {
       makeClient().inferFromText("prompt", {
         abortSignal: new AbortController().signal,
       }),
-    ).resolves.toEqual({ response: "some text", totalTokens: 5 });
+    ).resolves.toEqual({
+      response: "some text",
+      totalTokens: 5,
+      inputTokens: 3,
+      outputTokens: 2,
+      model: "test-text-model",
+    });
     expect(ollamaMocks.generate).toHaveBeenCalledOnce();
     expect(ollamaMocks.abort).not.toHaveBeenCalled();
   });

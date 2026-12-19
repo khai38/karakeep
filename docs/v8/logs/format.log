@@ -1,0 +1,68 @@
+$ turbo format --continue
+• turbo 2.10.13
+
+   • Packages in scope: @karakeep/api, @karakeep/benchmarks, @karakeep/browser-extension, @karakeep/cli, @karakeep/compare-models, @karakeep/db, @karakeep/docs, @karakeep/e2e_tests, @karakeep/github, @karakeep/landing, @karakeep/mcp, @karakeep/mobile, @karakeep/open-api, @karakeep/plugins, @karakeep/sdk, @karakeep/seed-snapshot, @karakeep/shared, @karakeep/shared-react, @karakeep/shared-server, @karakeep/tailwind-config, @karakeep/trpc, @karakeep/tsconfig, @karakeep/v5-migration, @karakeep/web, @karakeep/workers, oxlint
+   • Running format in 26 packages
+   • Remote caching disabled
+
+@karakeep/mcp:format: cache miss, executing 4244843203f8413d
+@karakeep/browser-extension:format: cache miss, executing 7c6df13b5b67b213
+@karakeep/tailwind-config:format: cache hit, suppressing logs 19a5c2622e9d9bbf
+@karakeep/plugins:format: cache hit, suppressing logs 8035ddf785f2c53d
+@karakeep/v5-migration:format: cache hit, suppressing logs fffda2f51fa2f627
+@karakeep/seed-snapshot:format: cache hit, suppressing logs 70f4e9c140431524
+@karakeep/open-api:format: cache hit, suppressing logs fe111f230fd00e68
+@karakeep/api:format: cache hit, suppressing logs 754002415605b029
+@karakeep/web:format: cache miss, executing be2217c6b35e82d0
+@karakeep/e2e_tests:format: cache hit, suppressing logs bd5471042d0dc692
+@karakeep/sdk:format: cache hit, suppressing logs 9653faeee5b94db5
+@karakeep/cli:format: cache hit, suppressing logs 554355eb3a52accf
+@karakeep/shared:format: cache miss, executing e8317305c5943ba3
+@karakeep/benchmarks:format: cache hit, suppressing logs 68bf92f1b77d1e48
+@karakeep/db:format: cache hit, suppressing logs 9a16cd434fb4d6b2
+@karakeep/shared-react:format: cache hit, suppressing logs dd625538bc4434ed
+@karakeep/shared-server:format: cache miss, executing feb862fd5cae423a
+@karakeep/mobile:format: cache hit, suppressing logs cdd0736e89024bc9
+@karakeep/workers:format: cache miss, executing 9c0747df7a4744a1
+@karakeep/trpc:format: cache miss, executing 5db8afb14bebd0e1
+@karakeep/landing:format: cache hit, suppressing logs 18f3ea98f1e13c25
+@karakeep/shared:format: $ oxfmt --ignore-path=../../.gitignore --check .
+@karakeep/shared-server:format: $ oxfmt --ignore-path=../../.gitignore --check .
+@karakeep/workers:format: $ oxfmt --ignore-path=../../.gitignore --check .
+@karakeep/shared:format: Checking formatting...
+@karakeep/shared:format: 
+@karakeep/shared-server:format: Checking formatting...
+@karakeep/shared-server:format: 
+@karakeep/web:format: $ oxfmt --ignore-path=../../.gitignore --check .
+@karakeep/shared:format: All matched files use the correct format.
+@karakeep/shared:format: Finished in 107ms on 78 files using 4 threads.
+@karakeep/shared-server:format: All matched files use the correct format.
+@karakeep/shared-server:format: Finished in 78ms on 49 files using 4 threads.
+@karakeep/workers:format: Checking formatting...
+@karakeep/workers:format: 
+@karakeep/mcp:format: $ oxfmt --ignore-path=../../.gitignore --ignore-path=./.gitignore --check .
+@karakeep/web:format: Checking formatting...
+@karakeep/web:format: 
+@karakeep/browser-extension:format: $ oxfmt --ignore-path=../../.gitignore --ignore-path=./.gitignore --check .
+@karakeep/workers:format: All matched files use the correct format.
+@karakeep/workers:format: Finished in 96ms on 104 files using 4 threads.
+@karakeep/trpc:format: $ oxfmt --ignore-path=../../.gitignore --check .
+@karakeep/mcp:format: Checking formatting...
+@karakeep/mcp:format: 
+@karakeep/mcp:format: All matched files use the correct format.
+@karakeep/mcp:format: Finished in 29ms on 18 files using 4 threads.
+@karakeep/browser-extension:format: Checking formatting...
+@karakeep/browser-extension:format: 
+@karakeep/trpc:format: Checking formatting...
+@karakeep/trpc:format: 
+@karakeep/trpc:format: All matched files use the correct format.
+@karakeep/trpc:format: Finished in 132ms on 93 files using 4 threads.
+@karakeep/browser-extension:format: All matched files use the correct format.
+@karakeep/browser-extension:format: Finished in 2484ms on 50 files using 4 threads.
+@karakeep/web:format: All matched files use the correct format.
+@karakeep/web:format: Finished in 2842ms on 430 files using 4 threads.
+
+ Tasks:    21 successful, 21 total
+Cached:    14 cached, 21 total
+  Time:    4.5s 
+

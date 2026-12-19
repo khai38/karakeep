@@ -425,6 +425,22 @@ export const TopicFormatQueue = createDeferredQueue<ZTopicFormatRequest>(
   },
 );
 
+// TopicScanner V8 async input archive
+export const zTopicArchiveRequestSchema = z.object({
+  archiveId: z.number().int().positive(),
+});
+export type ZTopicArchiveRequest = z.input<typeof zTopicArchiveRequestSchema>;
+
+export const TopicArchiveQueue = createDeferredQueue<ZTopicArchiveRequest>(
+  "topic_archive_queue",
+  {
+    defaultJobArgs: {
+      numRetries: 2,
+    },
+    keepFailedJobs: false,
+  },
+);
+
 // TopicScanner V7 related-news expansion
 export const zTopicRelatedRequestSchema = z.object({
   runId: z.number().int().positive(),

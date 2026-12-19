@@ -92,6 +92,7 @@ export function useUploadAsset(
         assetId,
         assetType,
         source: "mobile",
+        visibility: settings.shareSheetSavePrivate ? "private" : "community",
       });
     },
     onError: (e) => {

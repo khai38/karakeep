@@ -31,18 +31,43 @@ export async function fetchArticlePage(
   deps: {
     fetchImpl?: typeof fetch;
     isBlockedHost?: (host: string) => boolean;
+    conditional?: { etag?: string | null; lastModified?: string | null };
   } = {},
 ): Promise<{
   finalUrl: string;
   html: ExtractedHtml;
   fullText: boolean;
   contentType: string;
+  status: number;
+  notModified: boolean;
+  etag: string | null;
+  lastModified: string | null;
 }> {
+  const headers: Record<string, string> = {};
+  if (deps.conditional?.etag) {
+    headers["if-none-match"] = deps.conditional.etag;
+  }
+  if (deps.conditional?.lastModified) {
+    headers["if-modified-since"] = deps.conditional.lastModified;
+  }
   const fetched = await safeFetchText(url, {
     fetchImpl: deps.fetchImpl,
     maxBytes: 4_000_000,
     isBlockedHost: deps.isBlockedHost,
+    headers,
   });
+  if (fetched.status === 304) {
+    return {
+      finalUrl: fetched.finalUrl,
+      html: { title: "", text: "" },
+      fullText: false,
+      contentType: fetched.contentType,
+      status: 304,
+      notModified: true,
+      etag: fetched.etag,
+      lastModified: fetched.lastModified,
+    };
+  }
   if (fetched.status >= 400)
     throw new Error(`Trang trả về HTTP ${fetched.status}`);
   const ct = fetched.contentType.toLowerCase();
@@ -62,6 +87,10 @@ export async function fetchArticlePage(
       html: { title, text: text.slice(0, 50_000) },
       fullText: false,
       contentType: fetched.contentType,
+      status: fetched.status,
+      notModified: false,
+      etag: fetched.etag,
+      lastModified: fetched.lastModified,
     };
   }
   if (ct.includes("text/plain")) {
@@ -70,6 +99,10 @@ export async function fetchArticlePage(
       html: { title: fetched.finalUrl, text: fetched.body.slice(0, 50_000) },
       fullText: true,
       contentType: fetched.contentType,
+      status: fetched.status,
+      notModified: false,
+      etag: fetched.etag,
+      lastModified: fetched.lastModified,
     };
   }
   const extracted = extractReadableHtml(fetched.body);
@@ -78,6 +111,10 @@ export async function fetchArticlePage(
     html: extracted,
     fullText: extracted.text.length > 800,
     contentType: fetched.contentType,
+    status: fetched.status,
+    notModified: false,
+    etag: fetched.etag,
+    lastModified: fetched.lastModified,
   };
 }
 
@@ -92,6 +129,8 @@ export interface UpsertDocInput {
   publishedDateOnly?: boolean;
   fullText?: boolean;
   fetchedAt?: Date;
+  etag?: string | null;
+  lastModified?: string | null;
 }
 
 export function upsertDocument(
@@ -129,6 +168,8 @@ export function upsertDocument(
         fullText: input.fullText ?? existing.fullText,
         fetchedAt,
         searchNorm: norm,
+        etag: input.etag ?? existing.etag,
+        lastModified: input.lastModified ?? existing.lastModified,
       })
       .where(eq(schema.tsDocuments.id, existing.id))
       .returning()
@@ -150,6 +191,8 @@ export function upsertDocument(
         fullText: input.fullText ?? false,
         fetchedAt,
         searchNorm: norm,
+        etag: input.etag ?? null,
+        lastModified: input.lastModified ?? null,
         createdAt: new Date(),
       })
       .returning()

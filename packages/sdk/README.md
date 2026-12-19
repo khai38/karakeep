@@ -1,4 +1,4 @@
-# Karakeep SDK
+# Sao Việt Bookmark SDK (Karakeep compatible)
 
 This package contains the official typescript SDK for the karakeep API.
 
@@ -15,7 +15,7 @@ import { createKarakeepClient } from "@karakeep/sdk";
 
 // Create a client
 const apiKey = "my-super-secret-key";
-const addr = `https://karakeep.mydomain.com`;
+const addr = `https://topic.aisaoviet.com`;
 const client = createKarakeepClient({
   baseUrl: `${addr}/api/v1/`,
   headers: {
@@ -56,7 +56,9 @@ console.log(searchResponse.status, searchResults, searchError);
 
 ## Docs
 
-API docs can be found [here](https://docs.karakeep.com/api/karakeep-api).
+The API contract for this deployment is served as OpenAPI JSON at
+`https://topic.aisaoviet.com/api/openapi.json` (or `/api/openapi.json` on your
+own instance). The generated types live in `dist/karakeep-api.d.ts`.
 
 ## Versioning
 

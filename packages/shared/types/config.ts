@@ -13,6 +13,7 @@ export const zClientConfigSchema = z.object({
     disableSignups: z.boolean(),
     disablePasswordAuth: z.boolean(),
     oauthAutoRedirect: z.boolean(),
+    emailConfigured: z.boolean(),
   }),
   turnstile: z
     .object({

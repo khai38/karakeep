@@ -18,6 +18,7 @@ import {
   shutdownEventLogger,
   shutdownTracing,
   startQueue,
+  TopicArchiveQueue,
   TopicFormatQueue,
   TopicRelatedQueue,
   TopicScanQueue,
@@ -113,6 +114,7 @@ const workerBuilders = {
   },
   topics: async () => {
     const {
+      TopicArchiveWorker,
       TopicFormatWorker,
       TopicRelatedSchedulerWorker,
       TopicRelatedWorker,
@@ -124,21 +126,25 @@ const workerBuilders = {
     await TopicScanQueue.ensureInit();
     await TopicFormatQueue.ensureInit();
     await TopicRelatedQueue.ensureInit();
+    await TopicArchiveQueue.ensureInit();
     const scanWorker = await TopicScanWorker.build();
     const formatWorker = await TopicFormatWorker.build();
     const relatedWorker = await TopicRelatedWorker.build();
+    const archiveWorker = await TopicArchiveWorker.build();
     return {
       run: async () => {
         await Promise.all([
           scanWorker.run(),
           formatWorker.run(),
           relatedWorker.run(),
+          archiveWorker.run(),
         ]);
       },
       stop: () => {
         scanWorker.stop();
         formatWorker.stop();
         relatedWorker.stop();
+        archiveWorker.stop();
       },
     };
   },
