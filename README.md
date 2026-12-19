@@ -10,6 +10,13 @@
     </a>
 </div>
 
+> **Sao Việt Bookmark (V7.0.0)** — bản sửa đổi dựa trên Karakeep (AGPL-3.0) cho TopicScanner:
+> giao diện tiếng Việt mặc định, thương hiệu Sao Việt Bookmark, chia sẻ bookmark cộng đồng nội bộ
+> (chỉ user đã đăng nhập), tin liên quan, vá lỗi bảo mật và đồng bộ tính năng V5.
+> Mã nguồn tương ứng: `/source` (production: https://topic.aisaoviet.com/source).
+> Tài liệu V7: `docs/v7/` (bắt đầu từ `00-audit.md`, tổng kết `18-MORNING_REPORT.md`).
+> Nội dung README bên dưới giữ nguyên từ upstream Karakeep để bảo toàn lịch sử/AGPL.
+
 # <picture><source media="(prefers-color-scheme: dark)" srcset="./screenshots/logo-white.png" /><img alt="Karakeep" height="50px" src="./screenshots/logo.png" /></picture>
 
 Karakeep (previously Hoarder) is a self-hostable bookmark-everything app with a touch of AI for the data hoarders out there.

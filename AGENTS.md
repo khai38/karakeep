@@ -1,3 +1,9 @@
+> **V7 note (Sao Việt Bookmark fork):** production runs a modified Karakeep (AGPL-3.0) branded **Sao Việt Bookmark**.
+> Vietnamese (`vi`) is the default locale (fallback `en`); new bookmarks/sources/topics default to `visibility = "community"`
+> (signed-in users only) and `private` is opt-in; existing V5/V6 rows stay `private`. Brand allowlist and AGPL rules:
+> `docs/v7/05-brand-rename.md`. V7 docs index: `docs/v7/18-MORNING_REPORT.md`. Keep `LICENSE`, copyright headers,
+> third-party notices and `/source` intact. Never modify the legacy V5 repo `/home/khai/dev/topic-scanner`.
+
 # Karakeep Project Overview
 
 This document provides context about the Karakeep project for the different agents.
