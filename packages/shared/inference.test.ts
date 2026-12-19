@@ -5,6 +5,7 @@ import { OllamaInferenceClient, OpenAIInferenceClient } from "./inference";
 import type { OpenAIInferenceConfig } from "./inference";
 
 const capturedBodies: Record<string, unknown>[] = [];
+const capturedOpenAIOptions: Record<string, unknown>[] = [];
 const defaultResponse = {
   choices: [{ message: { content: "{}" }, finish_reason: "stop" }],
   usage: { total_tokens: 1 },
@@ -13,7 +14,10 @@ let nextResponse: unknown = defaultResponse;
 const tagSchema = z.object({ tags: z.array(z.string()) });
 
 vi.mock("openai", () => {
-  const OpenAIMock = vi.fn().mockImplementation(function () {
+  const OpenAIMock = vi.fn().mockImplementation(function (
+    opts: Record<string, unknown>,
+  ) {
+    capturedOpenAIOptions.push(opts);
     return {
       chat: {
         completions: {
@@ -105,6 +109,26 @@ describe("OpenAIInferenceClient response_format", () => {
       type: "json_schema",
       json_schema: { name: "schema" },
     });
+  });
+});
+
+describe("OpenAIInferenceClient headers", () => {
+  it("sends ASCII-only default headers", () => {
+    new OpenAIInferenceClient(makeConfig("json"));
+
+    const headers = capturedOpenAIOptions.at(-1)?.defaultHeaders as Record<
+      string,
+      string
+    >;
+    expect(headers["X-Title"]).toBe("Sao Viet Bookmark");
+    for (const value of Object.values(headers)) {
+      expect(
+        [...value].every((ch) => {
+          const code = ch.charCodeAt(0);
+          return code >= 0x20 && code <= 0x7e;
+        }),
+      ).toBe(true);
+    }
   });
 });
 

@@ -1,4 +1,7 @@
 export const BRAND_NAME = "Sao Việt Bookmark";
+// HTTP header values must be ASCII (ISO-8859-1); non-Latin brand names break
+// the OpenAI SDK's header encoding.
+export const BRAND_NAME_ASCII = "Sao Viet Bookmark";
 export const BRAND_SHORT_NAME = "Sao Việt";
 export const BRAND_URL = "https://topic.aisaoviet.com";
 export const BRAND_DESCRIPTION =

@@ -1,5 +1,5 @@
 import { Ollama } from "ollama";
-import { BRAND_NAME, BRAND_URL } from "./brand";
+import { BRAND_NAME_ASCII, BRAND_URL } from "./brand";
 import OpenAI from "openai";
 import { zodResponseFormat } from "openai/helpers/zod";
 import { z } from "zod";
@@ -214,7 +214,7 @@ const buildOpenAIClient = (config: OpenAIEmbeddingConfig) =>
     timeout:
       config.timeoutSec !== undefined ? config.timeoutSec * 1000 : undefined,
     defaultHeaders: {
-      "X-Title": BRAND_NAME,
+      "X-Title": BRAND_NAME_ASCII,
       "HTTP-Referer": BRAND_URL,
     },
     fetch: createCustomFetch(
