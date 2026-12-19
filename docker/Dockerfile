@@ -53,6 +53,7 @@ COPY packages/shared-react/package.json ./packages/shared-react/
 COPY packages/shared-server/package.json ./packages/shared-server/
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/trpc/package.json ./packages/trpc/
+COPY tools/v5-migration/package.json ./tools/v5-migration/
 COPY tooling/github/package.json ./tooling/github/
 COPY tooling/oxlint/package.json ./tooling/oxlint/
 COPY tooling/tailwind/package.json ./tooling/tailwind/
