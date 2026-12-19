@@ -61,8 +61,10 @@ Ngày cập nhật: 2026-12-19. Đây là ghi nhận code + unit/integration tes
 
 - Kiểm tra `TopicsList.tsx` empty state: đã có 4 bước hướng dẫn (`onboarding_1`…`4`), cảnh báo budget, link community, link source/help AGPL. **Quyết định:** giữ, không thêm wizard riêng (tránh trùng lặp và việc lớn ngoài phạm vi); ghi exception D-22-v8.
 
-## Còn thiếu / cần production xác minh
+## Trạng thái production Phase 8
 
-- Chạy migration 0104/0105 trên DB production + xác nhận FTS snapshot có dữ liệu (backfill `'rebuild'`).
-- Test revalidation/YouTube/Reddit/Medium thật trên VPS (mạng datacenter có thể khác).
-- Nếu muốn REST retry archive: hiện chỉ tRPC mutation (UI + API key tRPC? API v1 chưa có); ghi chú nếu cần cho client ngoài.
+- Migration `0104_import_staging_visibility` + `0105_snapshot_fts` đã chạy thật trên DB production (106 migrations); `ts_document_snapshots_fts` 649 rows, `ts_documents_fts` 706 rows; `ts_topics` 16, dữ liệu thật không đổi.
+- yt-dlp trong image production là **2026.12.12**; video smoke YouTube tải thành công 629,172 B (xác nhận yt-dlp runtime hoạt động). Transcript YouTube/VTT đã unit test; chưa chạy scan topic YouTube thật trên prod.
+- Revalidation/Reddit/Medium: unit/integration tests pass; **không chạy scan thật prod trong V8** (tránh phát sinh chi phí/ghi dữ liệu thật vào topic admin); ghi trung thực là chưa xác minh runtime prod, cần chủ sản phẩm đồng ý nếu muốn chạy scan thử.
+- Archive queue `topic_archive_queue` worker chạy trong production (log start); chưa có job archive mới nào phát sinh trong V8 vì không tạo topic mới.
+- REST retry archive vẫn không có (chỉ tRPC + UI owner); ghi chú nếu client ngoài cần.

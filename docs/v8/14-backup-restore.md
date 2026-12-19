@@ -28,11 +28,16 @@ Trên VPS, giải nén backup vào temp và kiểm tra bằng Python sqlite3:
 - `ts_usage`: `1104` rows, tổng cost `0.588825` USD
 - gzip decompress thành công; xoá temp sau khi kiểm tra.
 
-## 3. Backup sau deploy / lịch định kỳ
+## 3. Backup sau deploy / lịch định kỳ / kiểm chứng Phase 8
 
 - Script daily hiện có: `~/sites/hub.aisaoviet.com/backup-v6.sh` (cron) → DB gzip 14 ngày, mode 600. V8 giữ nguyên script/cron; không sửa.
 - Backup V8 bổ sung phía app: `backupWorker.ts` xuất JSON `version: 2` gồm bookmarks visibility + `ts` TopicScanner data per-user (khi user/request backup chạy); export route `/api/bookmarks/export?format=json` trả `version: 2` + `visibility` + `ts`.
-- Restore drill cho bản backup app V8 sẽ được chạy ở Phase 8 sau deploy (xem `13-deploy.md`) — lưu ý `restoreTopicScannerDataSync` là per-user, không thay thế restore DB toàn cục.
+- Sau deploy đã tạo 2 backup thủ công:
+  - `karakeep-v6-db-postdeploy-pre-qa-20261219T144710Z.db.gz` — 6,457,106 B, sha `7f6415e79a5a524338339f72d62375c8112959e376ba258a616f692ab58784ea` (đã chmod 600). Drill giải nén temp: DB 20,426,752 B sha `a82eecfb742f6bdfaa319b48b0a79b7e22074c053f4ad9ab902500b6126f55ee`; `integrity_check ok`; migrations **106**; users 1; bookmarks 6 (trạng thái trước requeue); topics 16; usage 1144; tags 0; xoá temp sau drill.
+  - `karakeep-v6-db-pre-redeploy-20261219T153638Z.db.gz` — 6,568,172 B, sha `3e977aa16ebce44b1a5becd892339906b5a7ce70d5a4f2ce50243185f799ac3a`, mode 600 (trước khi đổi image lần cuối).
+- Backup worker/rate-limit prod (`prod-backup-ratelimit.log`): QA admin gọi `backups.triggerBackup` 6 lần → 5 bản `status=success` size 315 B (QA admin lúc đó chưa có bookmark), tải zip qua `/api/assets/<id>` HTTP 200 315 B magic `PK\x03\x04`; lần 6 HTTP 429 `TOO_MANY_REQUESTS`; xoá 5 bản HTTP 200.
+- Export JSON v2 prod E2E kiểm `visibility` + section `ts`; restore `ts` per-user đã integration test (transaction, idempotent, chặn snapshot thiếu thay vì tạo giả), **không chạy restore trên dữ liệu thật admin** ở production; `restoreTopicScannerDataSync` per-user không thay thế restore DB toàn cục.
+- Limitation: backup app khi user rỗng chỉ 315 B; chưa test backup có dữ liệu lớn thật trên prod để tránh ghi asset mới.
 
 ## 4. Rollback plan
 

@@ -27,7 +27,7 @@ Ngày cập nhật: 2026-12-19.
   - `CreateInviteDialog.tsx`: mô tả `description_no_email` khi thiếu SMTP; khi tạo thành công `emailSent=false` → tự copy link vào clipboard, toast `invite_created_copied`/`invite_created_manual` (10s).
   - `InvitesList.tsx`: nút sao chép liên kết, nút "gia hạn/tạo liên kết mới" (`rotate_link` khi không SMTP), resend trả link mới + copy/toast.
 - Test: `packages/trpc/routers/invites.test.ts` thêm test "without SMTP, invite flows return copyable link and do not pretend to send email" (mock bỏ `serverConfig.email.smtp`, assert `emailSent=false`, URL `/invite/<token>`, resend xoay token, `sendInviteEmail` không được gọi); 23/23 tests file pass.
-- Luồng chấp nhận invite `/invite/[token]`, admin reset mật khẩu (Better Auth admin/credential) giữ nguyên code V7; cần xác nhận E2E production bằng user QA ở Phase 8.
+- Luồng chấp nhận invite `/invite/[token]`, admin reset mật khẩu (Better Auth admin/credential) giữ nguyên code V7; đã xác nhận production E2E bước 6 (tạo invite, hiện `description_no_email`, copy link `/invite/<token>`, thu hồi sạch, không giả gửi email).
 
 ## 4. Forgot/reset/verify/admin reset/OAuth blockers
 
@@ -47,7 +47,7 @@ Ngày cập nhật: 2026-12-19.
   - TopicScanner vẫn dùng limiter riêng trong DB (`ts_rate_limits`) cho create/preview/scan/format/copy/AI; bật generic limiter không thay thế limiter này.
 - `TRUSTED_PROXIES`: mặc định `none`. `apps/web/server/clientIp.ts` đọc rightmost X-Forwarded-For; với một Traefik đứng trước, rightmost là IP client thật, không cần tin proxy; đặt `TRUSTED_PROXIES` khi có chuỗi proxy. Không đặt `private` để tránh client nội bộ tự chọn IP.
 - Rủi ro: rate limit login theo IP+email có thể chặn người dùng nếu NAT nhiều người — ngưỡng 10/15 phút/IP + 50/15 phút/email khá rộng; có thể tăng qua code nếu cần.
-- Quyết định deploy: đặt `RATE_LIMITING_ENABLED=true`, giữ `TRUSTED_PROXIES=none` (hoặc không đặt). Test production: login sai vài lần không bị chặn nhầm; header X-Forwarded-For không làm reset limit.
+- Quyết định deploy: đặt `RATE_LIMITING_ENABLED=true`, giữ `TRUSTED_PROXIES=none` (hoặc không đặt). Đã kiểm chứng production: gọi `backups.triggerBackup` 6 lần liên tiếp bằng QA admin → 5 lần HTTP 200, lần 6 HTTP 429 `TOO_MANY_REQUESTS` "Rate limit exceeded. Try again in 3600 seconds." (`prod-backup-ratelimit.log`); login QA nhiều lần qua Playwright không bị chặn nhầm; signup disabled (prod E2E bước 1).
 
 ## 6. G-21 — biến/cờ khác
 
@@ -61,3 +61,4 @@ Ngày cập nhật: 2026-12-19.
 
 - SMTP: đặt các biến `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` (đúng tên trong `config.ts` mục `email.smtp`), rồi `emailConfigured` tự true → UI forgot/verify/resend gửi email thật.
 - OAuth: đặt `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, `OAUTH_ISSUER` (đúng tên code) từ IdP thật; không bật khi chưa có credentials.
+- Trạng thái cuối V8: SMTP/OAuth vẫn **BLOCKED owner-input**, không có email/SSO giả; mọi đường không cần email (invite copy link, admin reset) hoạt động và đã E2E production.

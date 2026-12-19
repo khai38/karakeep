@@ -53,3 +53,10 @@ Ngày cập nhật: 2026-12-19.
 - Restore `ts` trong một request tRPC đồng bộ; dữ liệu lớn có thể chạm giới hạn payload/thời gian — nên backup/restore theo user vừa phải; nếu cần production lớn, chuyển sang job nền (ghi trong runbook).
 - Ảnh V5 `archive_images` không nằm trong backup V7/V8 (xem `09-v5-parity-gaps.md`).
 - Backup chứa PII; file backup per-user lưu trong asset store private; không commit vào repo.
+
+## 5. Bằng chứng Phase 8 (production)
+
+- Prod E2E 12/12 (`e2e-prod.log`): export JSON v2 kiểm tra có `visibility` từng bookmark + section `ts`; list tạo mới + dialog chia sẻ hiện cảnh báo `kể cả dấu trang riêng tư của chủ danh sách`; member/outsider thấy bookmark community của admin nhưng không thấy bookmark private; invite no-SMTP copy/revoke sạch.
+- Prod backup/rate-limit (`prod-backup-ratelimit.log`): 5 lần `backups.triggerBackup` HTTP 200 → 5 bản ghi `status=success`, size 315 B, assetId; tải `/api/assets/<id>` 200 315 B magic `PK\x03\x04`; lần 6 HTTP 429 `TOO_MANY_REQUESTS`; xoá 5 bản backup 200. (QA admin khi đó chưa có bookmark nên backup rỗng; định dạng v2 có visibility/ts đã được kiểm bằng test + export prod E2E.)
+- Unit/integration: `sharedLists.test.ts`, `community.test.ts`, import/export visibility+ts, backup worker/restore tests pass (chi tiết `10-tests.md`).
+- Per-user restore TopicScanner dữ liệu thật admin: **không chạy** trên prod để tránh ghi đè dữ liệu thật; đã kiểm bằng integration test + dev/QA fixtures, ghi rõ là giới hạn kiểm thử.

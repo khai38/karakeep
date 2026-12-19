@@ -2,7 +2,7 @@
 
 Nguồn upstream: `README.md` Features, `docs/help/*.md`, `docs/docs/03-configuration/01-environment-variables.md`, `docs/docs/06-administration/01-security-considerations.md`, release notes 0.30–0.36, source `2da7353^`.
 Trạng thái: `WORKING` (có bằng chứng production/code+tests), `DISABLED_CONFIG` (code có, prod tắt), `STUCK_JOBS`, `BROKEN`, `REGRESSED`, `PARTIAL`, `NOT_DEPLOYED`, `NOT_FEASIBLE`/`BLOCKED`, `DEAD_FLAG`.
-Cập nhật lần cuối: Phase 0; sẽ đánh dấu RESTORED/FIXED sau khi test + deploy.
+Cập nhật lần cuối: Phase 8 (2026-12-19). Cột “Status Phase 0” giữ lịch sử audit; trạng thái cuối V8 ở mục 2 cuối file.
 
 | ID | Feature (upstream ref) | V7/prod evidence | Status Phase 0 | Severity | V8 action |
 |---|---|---|---|---|---|
@@ -56,3 +56,58 @@ Cập nhật lần cuối: Phase 0; sẽ đánh dấu RESTORED/FIXED sau khi tes
 | F-48 | V5 Android/iOS etc. not relevant | n/a | — | — | — |
 | F-49 | `PUBLIC_HOST=hub.aisaoviet.com` vs `NEXTAUTH_URL=topic.aisaoviet.com` | env mismatch; check usage | **UNKNOWN/check** | P2 | Verify unused/align without DNS change |
 | F-50 | Backup cron/system backup/restore drill | V7 `backup-v6.sh` cron, restore drill OK | WORKING | P0 | Re-run drill after V8 |
+
+## 2. Trạng thái cuối V8 (Phase 8, bằng chứng ở `10-tests.md`, `12-e2e.md`, `13-deploy.md`)
+
+| ID | Cuối V8 | Bằng chứng chính |
+|---|---|---|
+| F-01 | WORKING | prod smoke link crawl `example.com`: screenshot 63,593 B + PDF 90,484 B + archive 38,818 B |
+| F-02 | WORKING (RESTORED AI) | prod smoke text bookmark + 6 bookmark thật tag/summary/embedding success |
+| F-03 | WORKING (OCR vie RESTORED) | prod OCR ảnh tiếng Việt Tesseract `eng,vie` |
+| F-04 | RESTORED | explicit public list/RSS owner; tests + prod E2E bước 7/9/10 |
+| F-05 | WORKING | shared list/collaborator tests; prod list E2E |
+| F-06 | WORKING | Meili 6 docs; FTS prod counts; search regression tests |
+| F-07 | RESTORED (local embeddings) | semantic smoke 1 hit; `clientConfig` bật; 6 embedding success |
+| F-08 | RESTORED | 6 bookmark thật tags success; OCR image vision tagging sau fix B28 |
+| F-09 | RESTORED | 6 bookmark thật summary success (295–660 chars) |
+| F-10 | WORKING | settings/UI giữ; env global bật; user admin default |
+| F-11 | WORKING | tests + code giữ; default prompts tiếng Việt |
+| F-12 | FIXED + RESTORED | prod phát hiện provider từ chối `detail`; fix `f744cf4`, smoke ảnh yêu cầu vision tags |
+| F-13 | RESTORED | vector store bật; embeddings local; relevant tags dùng vector khi có |
+| F-14 | FIXED | budget/usage/rate limit manual + admin; 6 bookmark requeue thành công |
+| F-15 | RESTORED | OCR `eng,vie`, cache `/data/ocr-cache`; prod OCR text |
+| F-16 | RESTORED | PDF + screenshot + full-page archive bật, cap 25 MB; prod smoke |
+| F-17 | RESTORED | on-demand video bật; prod tải YouTube 629,172 B; auto tắt |
+| F-18 | WORKING | rule engine worker start; tests giữ |
+| F-19 | WORKING | feed worker start; visibility policy tests |
+| F-20 | WORKING | webhook worker start; tests giữ |
+| F-21 | WORKING | REST/OpenAPI prod E2E bước 3; API tests |
+| F-22 | FIXED (artifact served) | CLI bundle 482,495 B HTTP 200; `--private`; chưa chạy live API key prod |
+| F-23 | FIXED (artifact served) | MCP `visibility`; 60 tests; bundle trong CLI tar.gz |
+| F-24 | FIXED (build/serve; load browser chưa chạy) | Chrome/Firefox zip 583,581 / 583,568 B HTTP 200; i18n vi/en + autoSavePrivate |
+| F-25 | FIXED (APK BLOCKED) | 497 mobile tests; share-sheet private; APK 404 do thiếu toolchain |
+| F-26 | WORKING | importer tests + visibility staging 0104 |
+| F-27 | FIXED | export JSON v2 visibility + ts; prod E2E bước 5 |
+| F-28 | FIXED | backup worker v2 + restore ts; prod backup tải zip hợp lệ; restore tests |
+| F-29 | FIXED (email BLOCKED) | honest UI no-SMTP; invite copy/rotate/revoke prod E2E bước 1/6 |
+| F-30 | WORKING (signup closed) | prod E2E signup disabled |
+| F-31 | BLOCKED owner-input | OAuth code sẵn; chưa có IdP credentials, không bịa |
+| F-32 | FIXED | `RATE_LIMITING_ENABLED=true`; prod backup probe 6th 429; auth 25 tests |
+| F-33 | WORKING | tests giữ |
+| F-34 | WORKING | mobile tests giữ |
+| F-35 | WORKING | tests giữ |
+| F-36 | WORKING | tests giữ |
+| F-37 | FIXED | `/help`, `/downloads` nội bộ; prod E2E bước 2/4/11/12 |
+| F-38 | BLOCKED config | ẩn khi chưa đặt email |
+| F-39 | BLOCKED owner-input | ẩn khi chưa có URL pháp lý |
+| F-40 | DEAD_FLAG | không có router/UI/worker chat; không tuyên bố |
+| F-41 | DISABLED_CONFIG | self-host ngoài phạm vi |
+| F-42 | WORKING | V7 E2E giữ + prod E2E V8 12/12; vi default, brand, AGPL, community |
+| F-43 | FIXED (tests) | revalidation + snapshot FTS migration 0105 prod |
+| F-44 | FIXED (tests; không scan thật) | YouTube/Reddit/Medium fallback tests; yt-dlp 2026.12.12 prod |
+| F-45 | DECIDED | không migrate `archive_images`; V5 giữ nguyên |
+| F-46 | DECIDED | giữ empty-state 4 bước |
+| F-47 | PARTIAL/FIXED queue | async archive queue + retry ported; archive_images theo D-23-v8 |
+| F-48 | n/a | — |
+| F-49 | DOCUMENTED | `PUBLIC_HOST` chỉ compose label alias; canonical `topic.aisaoviet.com` |
+| F-50 | WORKING | cron giữ; prod pre/post-deploy drill `integrity_check=ok`, migrations 106 |

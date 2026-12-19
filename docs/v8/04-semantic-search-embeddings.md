@@ -23,7 +23,7 @@ Ngày cập nhật: 2026-12-19.
 - `packages/shared/package.json`: thêm `@huggingface/transformers: ^3.8.1` (lockfile cập nhật).
 - `packages/shared/localEmbeddings.test.ts` (mới): 2 test (vector normalized + token count; reject lệch dimension).
 
-## 3. Cấu hình production dự kiến
+## 3. Cấu hình production đã áp dụng
 
 ```
 EMBEDDING_LOCAL_MODEL=Xenova/paraphrase-multilingual-MiniLM-L12-v2
@@ -31,20 +31,24 @@ EMBEDDING_DIMENSIONS=384
 EMBEDDING_ENABLE_AUTO_INDEXING=true
 EMBEDDING_LOCAL_CACHE_DIR=/data/models
 EMBEDDING_LOCAL_DTYPE=q8
-SEMANTIC_SEARCH_ENABLED=true   # tên biến chính xác theo config.ts (experimental)
+SEMANTIC_SEARCH_ENABLED=true
 ```
 
-Trước khi bật: tải model vào volume `/data/models` (hoặc mount cache từ host) để web/worker không cần mạng; kiểm tra `clientConfig.search.semanticSearchEnabled=true`; backfill embedding cho bookmark hiện có qua admin endpoint/worker theo sub-cap, ghi usage kind `llm` với cost 0; không fake UI: nếu model chưa tải/lỗi, semantic search phải trả lỗi rõ ràng và không hiển thị kết quả giả.
+- Model cache `/data/models/Xenova/paraphrase-multilingual-MiniLM-L12-v2` (~130 MB, q8) đã có trong volume `/data`; worker/Next chạy CPU.
+- `clientConfig.search.semanticSearchEnabled=true` sau khi cấu hình đủ điều kiện; UI semantic search hiển thị, không giả.
+- Backfill: 6 bookmark thật được requeue để embed; không backfill hàng loạt ngoài phạm vi.
 
 ## 4. Bằng chứng / kiểm thử
 
-- `pnpm --filter @karakeep/shared exec vitest run localEmbeddings.test.ts`: 2/2 pass (2026-12-19).
-- `inference.test.ts` cập nhật expectation token/model cho Ollama: pass trước compaction.
-- Chưa có bằng chứng embedding thật trên production trong tài liệu này; ghi ở `13-deploy.md` (dimension thực, thời gian, số bookmark được index, query semantic trả kết quả + chi phí 0).
-- Nếu VPS không tải được model từ Hugging Face, blocker trung thực được ghi lại; không thay bằng provider trả phí.
+- Local shared tests: `localEmbeddings.test.ts` (normalize/token/dimension) + `inference.test.ts` pass; tổng shared 15 files / 196 tests (`docs/v8/logs/tests-shared-final.log`).
+- KIỂM CHỨNG TRƯỚC COMPACTION: model tải 130 MB, vector 384 chiều, cosine 0.619 cặp vi/en, warm ~5 ms/embedding.
+- Production: 6/6 bookmark thật `embeddingStatus=success`; Meilisearch `bookmarks` 6 docs và `bookmarks_vectors` 6 docs (sau cleanup QA, `13-deploy.md`).
+- Semantic smoke prod: query diễn đạt lại tiếng Việt `"giá vàng tăng mạnh, nhà đầu tư lo ngại lạm phát"` trả `semanticHits:1`, top là bookmark vừa tạo (không trùng từ khóa chính xác) — `prod-smoke-video.log`.
+- Ledger `ts_usage`: `karakeep_embedding` 27 calls, `karakeep_search_embedding` 5 calls, provider `local`, cost 0 USD (thật, không bịa).
+- Lỗi packaging đã gặp và sửa trong deploy: thiếu `libonnxruntime.so.1` trong image standalone (V8-B25) và tsdown bundle `onnxruntime-node` làm sai relative binding path (V8-B26).
 
 ## 5. Rủi ro
 
-- Kích thước model ~50–120MB tùy dtype; cần đủ disk (còn ~28GB Phase 0).
-- ONNX runtime native trong image aio cần đúng libc/arch; test build image trước khi deploy.
-- Backfill có thể tốn CPU; chạy bounded batch và theo dõi log worker.
+- Nếu cache `/data/models` mất, lần đầu worker sẽ tải lại từ HuggingFace (cần mạng) và chậm ~50s; pre-seed như hiện tại.
+- Model chạy CPU; VPS 23 GiB RAM, CPU đủ cho workload nội bộ; batch lớn nên tránh.
+- Provider OpenAI-compatible không có `/embeddings`; không thêm provider trả phí ngoài phạm vi.

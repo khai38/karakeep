@@ -72,3 +72,11 @@ V5 legacy `/home/khai/dev/topic-scanner` và VPS dir `~/sites/topic.aisaoviet.co
 
 - Chạy `pnpm typecheck`, `pnpm lint`, unit tests baseline sau khi lập matrix (không sửa code trước). Baseline sẽ ghi vào `10-tests.md`.
 - Production read-only: chưa gọi API ghi, chưa thay đổi container/env/DB/V5/Traefik/DNS/firewall. Chưa tạo backup mới trước thay đổi (sẽ làm ở Phase 8 trước deploy; backup hiện có từ V7 còn nguyên).
+
+## 5. Kết quả cuối V8 (Phase 8, 2026-12-19)
+
+- Code/deploy: image `karakeep-v6:local` `sha256:5bc3d4a93fbf86a7bb1afda307d9588d979e1f36997f0963a17536647f5489af`, `SERVER_VERSION=v8.0.0`, code commit `10e27a7`; tag local `v8.0.0` (docs-only commit sau), không push.
+- Production health/version OK; migrations 106; workers đầy đủ; 6 bookmark thật tag/summary/embedding success; 16 topics; 12 assets; 15 tags admin; 0 QA leftovers; queue 0; Meili 6 docs; disk còn 21G/150G.
+- AI/vision: fix V8-B24..B28 (ASCII header, onnxruntime lib/external, yt-dlp 2026.12.12, bỏ `image_url.detail`); chi phí thật cuối `ts_usage` 1338 rows / 0.619756 USD.
+- Tests: shared 196, workers 163, trpc 590, web 111, mcp 60, api 28, mobile 497 pass; typecheck/lint/format pass; prod smoke 4/4, prod E2E 12/12, backup/rate-limit probe pass.
+- Giới hạn trung thực: SMTP/OAuth BLOCKED owner-input; APK BLOCKED toolchain; extension load-unpacked/CLI-MCP live prod/scan thật TopicScanner/per-user restore thật chưa chạy; upstream docker tests không chạy do môi trường. Chi tiết `13-deploy.md` mục 8, `18-MORNING_REPORT.md`.

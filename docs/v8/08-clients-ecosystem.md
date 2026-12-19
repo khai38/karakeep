@@ -15,7 +15,7 @@ Ngày cập nhật: 2026-12-19.
   - `VITE_BUILD_FIREFOX=1 ... pnpm --filter @karakeep/browser-extension build` → dist Firefox; manifest background `service-worker-loader.js`, gecko id `addon@karakeep.app` (internal allowlist D-29, giữ để tương thích cập nhật; UI hiển thị tên Sao Việt Bookmark).
   - Build Chrome → `singlefile-content-script.js` standalone (~800KB) có trong dist; manifest content script + inject theo yêu cầu qua `chrome.scripting` (kiểm tra file build).
   - Artifact: `apps/web/public/downloads/saoviet-bookmark-extension-chrome.zip` (583,581 B), `saoviet-bookmark-extension-firefox.zip` (583,568 B); unzip listing xác nhận manifest + script.
-- Tests/verification: typecheck extension pass; build Chrome + Firefox pass. Cần Phase 7/8 test load unpacked thật (Chrome/Playwright) và ghi chứng minh.
+- Tests/verification: typecheck extension pass; build Chrome + Firefox pass; prod `/downloads` tải HTTP 200 size khớp. **Chưa chạy load-unpacked thật trong Chrome/Firefox** — ghi nhận là kiểm thử bổ sung, không tuyên bố đã chạy.
 
 ## 2. Mobile
 
@@ -41,7 +41,7 @@ Ngày cập nhật: 2026-12-19.
 - SDK (`packages/sdk`):
   - `dist/index.js` (0.28KB, external `openapi-fetch`), `dist/karakeep-api.d.ts`, `dist/karakeep-api.d.ts` (105KB).
   - README bỏ link `docs.karakeep.com`, trỏ OpenAPI `https://topic.aisaoviet.com/api/openapi.json`; đổi tiêu đề Appendix; default server topic.
-- Bundle artifact: `apps/web/public/downloads/saoviet-bookmark-cli.tar.gz` (482,120 B) gồm `cli/index.mjs`, `mcp/index.js` + README, `sdk/dist` + package.json/README, `LICENSE`, README tiếng Việt.
+- Bundle artifact: `apps/web/public/downloads/saoviet-bookmark-cli.tar.gz` (**482,495 B** bản serve prod, HTTP 200) gồm `cli/index.mjs`, `mcp/index.js` + README, `sdk/dist` + package.json/README, `LICENSE`, README tiếng Việt.
 - Smoke: `node /tmp/svb-cli-bundle/saoviet-bookmark-cli/cli/index.mjs --help` in mô tả "Sao Việt Bookmark API"; `bookmark add --help` có `--private` (xác nhận sau rebuild bundle).
 
 ## 4. Help / Downloads thay link Karakeep
@@ -54,7 +54,7 @@ Ngày cập nhật: 2026-12-19.
 
 ## 5. Điểm cần xác nhận Phase 7/8
 
-- Load extension thật trong browser (Chrome/Playwright) + lưu bookmark private/community; test Firefox nếu có.
-- Downloads page render + tải file thật trên production; kiểm tra `content-disposition`/size.
-- CLI/MCP chạy thật với API key QA trên production (tạo bookmark, xem visibility, xoá QA).
-- Mobile: typecheck/tests; APK blocker ghi rõ (không có toolchain).
+- Load extension thật trong browser (Chrome/Playwright) + lưu bookmark private/community: **chưa chạy**; mới build/typecheck/zip listing/serve.
+- Downloads page render + tải file thật trên production: **đã chạy** (prod E2E bước 2: zip Chrome/Firefox, CLI tar.gz HTTP 200, APK 404; size khớp; `13-deploy.md`).
+- CLI/MCP chạy thật với API key QA trên production: **chưa chạy** (mới bundle/serve/typecheck/unit tests 60 MCP); ghi rõ không tuyên bố quá.
+- Mobile: typecheck/tests 497 pass; APK blocker ghi rõ (không có toolchain), `/downloads` ghi "Chưa có bản APK", HTTP 404.

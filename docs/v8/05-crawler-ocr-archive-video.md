@@ -34,7 +34,8 @@ CRAWLER_VIDEO_DOWNLOAD_MAX_SIZE=50
 ```
 
 - Quyết định: **không tự động tải video** (tiết kiệm disk/băng thông); bật nút tải theo yêu cầu cho người dùng.
-- Code đã thêm giới hạn kích thước ở cả yt-dlp (`-f best[filesize<${max}M]`, `--max-filesize`) và kiểm tra stat sau khi tải (`videoWorker.ts`), xóa file và log cảnh báo nếu vượt; `localVideoDownloader.ts`.
+- Code đã thêm giới hạn kích thước ở cả yt-dlp (`-f best[filesize<${max}M]/best[filesize_approx<${max}M]/best`, `--max-filesize`) và kiểm tra stat sau khi tải (`videoWorker.ts`), xóa file và log cảnh báo nếu vượt; `localVideoDownloader.ts`.
+- Production gặp lỗi yt-dlp 2026.10.26 không giải được YouTube n-challenge (`a.addOnDisposeCallback is not a function`) → nâng image lên yt-dlp **2026.12.12** (SHA-256 linux/aarch64 kiểm tra), thêm fallback `filesize_approx` + `best` (V8-B27); test unit `common.test.ts`.
 - Caveat: yt-dlp gọi mạng ngoài theo URL; cần validate scheme/host và không chạy cho URL nội bộ; giới hạn thời gian/kích thước; disk check trước/sau.
 
 ## 4. YouTube metadata/subtitle (Phase 6, D-28)
@@ -48,10 +49,15 @@ CRAWLER_VIDEO_DOWNLOAD_MAX_SIZE=50
 
 ## 5. Kết quả kiểm thử
 
-- Trước compaction: OCR smoke thật pass (conf 95). `shared-server` test pipeline/parity/archive/sources pass; typecheck pass.
-- Còn chờ Phase 8: test monolith/PDF/screenshot/video thật trong image production với QA user và ghi kết quả + disk trước/sau vào `13-deploy.md`.
+- Unit/integration: OCR smoke thật trước compaction conf 95; `shared-server` pipeline/parity/archive/sources pass; workers 163 tests pass (`tests-workers-final.log`).
+- Production smoke 4/4 (`prod-smoke-video.log`, QA cleanup sau đó):
+  - Ảnh PNG tiếng Việt upload `/api/assets` → Tesseract `eng,vie` trả text `Gia vang hom nay tang manh\nKiểm thử OCR Sao Việt Bookmark`; vision tagging + summary success sau fix `image_url.detail` (V8-B28).
+  - Link `https://example.com/?qa_v8_smoke=...` crawl `crawlStatus=success`: screenshot 63,593 B, PDF 90,484 B, full-page archive 38,818 B.
+  - Video YouTube `https://www.youtube.com/watch?v=jNQXAC9IVRw` qua `bookmarks.preserveVideo`: video asset 629,172 B (yt-dlp 2026.12.12, format 18); tại thời điểm smoke `crawlStatus:"pending"` (asset video đã lưu thành công).
+- Disk VPS sau các test: 150G dùng 129G còn 22G (86%); asset QA đã xoá/không tính vào dữ liệu thật.
 
 ## 6. Lưu ý vận hành
 
 - Không bật auto video; nếu disk < 5GB tắt tạm video/archive hoặc giảm max size.
 - OCR cache và model cache phải nằm trong volume `/data` để không mất khi rebuild container.
+- Provider OpenAI-compatible hiện tại từ chối `image_url.detail`; client đã bỏ field này. Nếu đổi provider cần chạy lại smoke ảnh.

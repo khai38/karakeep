@@ -1,0 +1,96 @@
+$ turbo lint --continue
+• turbo 2.10.13
+
+   • Packages in scope: @karakeep/api, @karakeep/benchmarks, @karakeep/browser-extension, @karakeep/cli, @karakeep/compare-models, @karakeep/db, @karakeep/docs, @karakeep/e2e_tests, @karakeep/github, @karakeep/landing, @karakeep/mcp, @karakeep/mobile, @karakeep/open-api, @karakeep/plugins, @karakeep/sdk, @karakeep/seed-snapshot, @karakeep/shared, @karakeep/shared-react, @karakeep/shared-server, @karakeep/tailwind-config, @karakeep/trpc, @karakeep/tsconfig, @karakeep/v5-migration, @karakeep/web, @karakeep/workers, oxlint
+   • Running lint in 26 packages
+   • Remote caching disabled
+
+@karakeep/tailwind-config:lint: cache hit, replaying logs 1b5730976a021ee9
+@karakeep/tailwind-config:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/tailwind-config:lint: Found 0 warnings and 0 errors.
+@karakeep/tailwind-config:lint: Finished in 37ms on 3 files with 128 rules using 4 threads.
+@karakeep/shared:lint: cache hit, replaying logs bc4593f12b22e50b
+@karakeep/shared:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/shared:lint: Found 0 warnings and 0 errors.
+@karakeep/shared:lint: Finished in 581ms on 78 files with 128 rules using 4 threads.
+@karakeep/sdk:lint: cache hit, replaying logs cacc1ee96d23fef5
+@karakeep/sdk:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/sdk:lint: Found 0 warnings and 0 errors.
+@karakeep/sdk:lint: Finished in 115ms on 2 files with 128 rules using 4 threads.
+@karakeep/mcp:lint: cache hit, replaying logs 82428feec98e282d
+@karakeep/mcp:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/mcp:lint: Found 0 warnings and 0 errors.
+@karakeep/mcp:lint: Finished in 346ms on 18 files with 128 rules using 4 threads.
+@karakeep/plugins:lint: cache hit, replaying logs 2dc59c404005545b
+@karakeep/plugins:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/plugins:lint: Found 0 warnings and 0 errors.
+@karakeep/plugins:lint: Finished in 1.0s on 49 files with 128 rules using 4 threads.
+@karakeep/open-api:lint: cache hit, replaying logs eb0e6d876f21a57f
+@karakeep/open-api:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/open-api:lint: Found 0 warnings and 0 errors.
+@karakeep/open-api:lint: Finished in 191ms on 16 files with 128 rules using 4 threads.
+@karakeep/shared-server:lint: cache hit, replaying logs 0cda3e7cf8377904
+@karakeep/shared-server:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/shared-server:lint: Found 0 warnings and 0 errors.
+@karakeep/shared-server:lint: Finished in 369ms on 49 files with 128 rules using 4 threads.
+@karakeep/db:lint: cache hit, replaying logs 32001b6700db55b9
+@karakeep/db:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/landing:lint: cache hit, replaying logs eb8b5c453391f973
+@karakeep/landing:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/landing:lint: Found 0 warnings and 0 errors.
+@karakeep/landing:lint: Finished in 783ms on 54 files with 190 rules using 4 threads.
+@karakeep/db:lint: Found 0 warnings and 0 errors.
+@karakeep/db:lint: Finished in 128ms on 8 files with 128 rules using 4 threads.
+@karakeep/api:lint: cache hit, replaying logs 9fc781f4be7605a2
+@karakeep/api:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/api:lint: Found 0 warnings and 0 errors.
+@karakeep/api:lint: Finished in 338ms on 37 files with 128 rules using 4 threads.
+@karakeep/v5-migration:lint: cache hit, replaying logs b53c3c7c589a8997
+@karakeep/v5-migration:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/v5-migration:lint: Found 0 warnings and 0 errors.
+@karakeep/v5-migration:lint: Finished in 47ms on 1 file with 96 rules using 4 threads.
+@karakeep/e2e_tests:lint: cache hit, replaying logs 3e16a96ad5d52a31
+@karakeep/seed-snapshot:lint: cache hit, replaying logs 89b35f3b11cced8e
+@karakeep/e2e_tests:lint: $ oxlint --ignore-path=../../.gitignore --ignore-pattern='setup/docker-logs/**' .
+@karakeep/e2e_tests:lint: Found 0 warnings and 0 errors.
+@karakeep/seed-snapshot:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/e2e_tests:lint: Finished in 614ms on 50 files with 128 rules using 4 threads.
+@karakeep/trpc:lint: cache hit, replaying logs 12195f366d4f3e4f
+@karakeep/shared-react:lint: cache hit, replaying logs 5e7a944744d3a44a
+@karakeep/trpc:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/trpc:lint: Found 0 warnings and 0 errors.
+@karakeep/trpc:lint: Finished in 586ms on 93 files with 128 rules using 4 threads.
+@karakeep/shared-react:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/shared-react:lint: Found 0 warnings and 0 errors.
+@karakeep/cli:lint: cache hit, replaying logs 44aba83d0dacc734
+@karakeep/shared-react:lint: Finished in 3.7s on 24 files with 190 rules using 4 threads.
+@karakeep/cli:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/cli:lint: Found 0 warnings and 0 errors.
+@karakeep/cli:lint: Finished in 250ms on 20 files with 128 rules using 4 threads.
+@karakeep/workers:lint: cache hit, replaying logs 5a4ba28e3a6f9a12
+@karakeep/workers:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/workers:lint: Found 0 warnings and 0 errors.
+@karakeep/workers:lint: Finished in 4.0s on 105 files with 128 rules using 4 threads.
+@karakeep/seed-snapshot:lint: Found 0 warnings and 0 errors.
+@karakeep/seed-snapshot:lint: Finished in 319ms on 2 files with 96 rules using 4 threads.
+@karakeep/benchmarks:lint: cache hit, replaying logs 9fa2b432844803d5
+@karakeep/web:lint: cache hit, replaying logs 7080755e1620f27f
+@karakeep/benchmarks:lint: $ oxlint --ignore-path=../../.gitignore --ignore-pattern='setup/docker-logs/**' .
+@karakeep/benchmarks:lint: Found 0 warnings and 0 errors.
+@karakeep/benchmarks:lint: Finished in 87ms on 7 files with 96 rules using 4 threads.
+@karakeep/web:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/web:lint: Found 0 warnings and 0 errors.
+@karakeep/web:lint: Finished in 4.9s on 429 files with 211 rules using 4 threads.
+@karakeep/browser-extension:lint: cache hit, replaying logs 24ce60ada8824988
+@karakeep/browser-extension:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/browser-extension:lint: Found 0 warnings and 0 errors.
+@karakeep/browser-extension:lint: Finished in 2.3s on 46 files with 190 rules using 4 threads.
+@karakeep/mobile:lint: cache hit, replaying logs 837cbba302baaf89
+@karakeep/mobile:lint: $ oxlint --ignore-path=../../.gitignore .
+@karakeep/mobile:lint: Found 0 warnings and 0 errors.
+@karakeep/mobile:lint: Finished in 12.8s on 187 files with 190 rules using 4 threads.
+
+ Tasks:    21 successful, 21 total
+Cached:    21 cached, 21 total
+  Time:    70ms >>> FULL TURBO
+

@@ -1,0 +1,66 @@
+$ turbo typecheck
+• turbo 2.10.13
+
+   • Packages in scope: @karakeep/api, @karakeep/benchmarks, @karakeep/browser-extension, @karakeep/cli, @karakeep/compare-models, @karakeep/db, @karakeep/docs, @karakeep/e2e_tests, @karakeep/github, @karakeep/landing, @karakeep/mcp, @karakeep/mobile, @karakeep/open-api, @karakeep/plugins, @karakeep/sdk, @karakeep/seed-snapshot, @karakeep/shared, @karakeep/shared-react, @karakeep/shared-server, @karakeep/tailwind-config, @karakeep/trpc, @karakeep/tsconfig, @karakeep/v5-migration, @karakeep/web, @karakeep/workers, oxlint
+   • Running typecheck in 26 packages
+   • Remote caching disabled
+
+@karakeep/docs:typecheck: cache miss, executing fefc4c7ac7f733dd
+@karakeep/open-api:typecheck: cache hit, replaying logs 1846e6c64548c3ff
+@karakeep/open-api:typecheck: $ tsc --noEmit
+@karakeep/plugins:typecheck: cache hit, replaying logs 83cc167681e7047b
+@karakeep/plugins:typecheck: $ tsc --noEmit
+@karakeep/tailwind-config:typecheck: cache hit, replaying logs 184b0dcd88c77ba5
+@karakeep/tailwind-config:typecheck: $ tsc --noEmit
+@karakeep/sdk:typecheck: cache hit, replaying logs 20e2405dc9bad292
+@karakeep/shared:typecheck: cache hit, replaying logs e12b737485c8a17c
+@karakeep/sdk:typecheck: $ tsc --noEmit
+@karakeep/shared:typecheck: $ tsc --noEmit
+@karakeep/db:typecheck: cache hit, replaying logs 4bfbc35f6d178fd6
+@karakeep/landing:typecheck: cache hit, replaying logs ef512b688bde0576
+@karakeep/db:typecheck: $ tsc --noEmit
+@karakeep/landing:typecheck: $ astro sync && tsc --noEmit
+@karakeep/landing:typecheck: 07:29:57 [vite] Re-optimizing dependencies because lockfile has changed
+@karakeep/shared-server:typecheck: cache hit, replaying logs b25cda7db4aea0a9
+@karakeep/landing:typecheck: 07:29:58 [vite] [optimizer] bundling dependencies...
+@karakeep/landing:typecheck: 07:30:06 [content] Syncing content
+@karakeep/landing:typecheck: 07:30:07 [content] Synced content
+@karakeep/landing:typecheck: 07:30:07 [types] Generated 11.30s
+@karakeep/shared-server:typecheck: $ tsc --noEmit
+@karakeep/compare-models:typecheck: cache hit, replaying logs 472653b8c302b5ce
+@karakeep/compare-models:typecheck: $ tsc --noEmit
+@karakeep/mcp:typecheck: cache hit, replaying logs 612f2974c8a4189a
+@karakeep/mcp:typecheck: $ tsc --noEmit
+@karakeep/trpc:typecheck: cache hit, replaying logs 3ae9bd81972dcc46
+@karakeep/trpc:typecheck: $ tsc --noEmit
+@karakeep/workers:typecheck: cache hit, replaying logs 6d09c20c57d67407
+@karakeep/workers:typecheck: $ tsc --noEmit
+@karakeep/v5-migration:typecheck: cache hit, replaying logs 48ea293f7c89c092
+@karakeep/v5-migration:typecheck: $ tsc --noEmit
+@karakeep/seed-snapshot:typecheck: cache hit, replaying logs e2ed2d04db8f1a92
+@karakeep/shared-react:typecheck: cache hit, replaying logs beb57243851a5a62
+@karakeep/shared-react:typecheck: $ tsc --noEmit
+@karakeep/api:typecheck: cache hit, replaying logs 4d87c9d6334c74e5
+@karakeep/api:typecheck: $ tsc --noEmit
+@karakeep/benchmarks:typecheck: cache hit, replaying logs 70fc1085e72d6835
+@karakeep/benchmarks:typecheck: $ tsc --noEmit
+@karakeep/seed-snapshot:typecheck: $ tsc --noEmit
+@karakeep/cli:typecheck: cache hit, replaying logs c0677117d508d4e2
+@karakeep/e2e_tests:typecheck: cache hit, replaying logs f73a6f6546388c43
+@karakeep/e2e_tests:typecheck: $ tsc --noEmit
+@karakeep/mobile:typecheck: cache hit, replaying logs 44d2b7d910793eb6
+@karakeep/mobile:typecheck: $ tsc --noEmit
+@karakeep/browser-extension:typecheck: cache hit, replaying logs b7116bf07682fc7c
+@karakeep/browser-extension:typecheck: $ tsc --noEmit
+@karakeep/cli:typecheck: $ tsc --noEmit
+@karakeep/web:typecheck: cache hit, replaying logs e6bc891c6869a217
+@karakeep/web:typecheck: $ next typegen && tsc --noEmit
+@karakeep/web:typecheck: Generating route types...
+@karakeep/web:typecheck: ✓ Types generated successfully
+@karakeep/docs:typecheck: $ tsc --noEmit
+
+ Tasks:    23 successful, 23 total
+Cached:    22 cached, 23 total
+  Time:    745ms 
+
+ WARNING  no output files found for task @karakeep/docs#typecheck. Please check your `outputs` key in `turbo.json`

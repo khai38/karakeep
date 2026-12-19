@@ -6,10 +6,10 @@ Ngày: 2026-12-19. Logs lưu trong `docs/v8/logs/` (xem cuối file).
 
 | Package | Lệnh | Kết quả |
 |---|---|---|
-| `@karakeep/shared` | `pnpm --filter @karakeep/shared test` (vitest) | 15 files / 194 tests pass |
+| `@karakeep/shared` | `pnpm --filter @karakeep/shared test` (vitest) | 15 files / **196 tests** pass (`tests-shared-final.log`; thêm test ASCII header + không gửi `image_url.detail`) |
 | `@karakeep/shared-server` | vitest | 10 files / 72 tests pass (có pipeline revalidation, snapshot FTS, sources, archive, backup) |
 | `@karakeep/trpc` | `pnpm --filter @karakeep/trpc exec vitest run` | 29 files / 590 tests pass (sau khi cập nhật test public list) |
-| `@karakeep/workers` | vitest run | 18 files / 162 tests pass |
+| `@karakeep/workers` | vitest run | 19 files / **163 tests** pass (`tests-workers-final.log`; thêm `video/common.test.ts` format selector `filesize_approx`) |
 | `@karakeep/web` | `pnpm --filter @karakeep/web test` | 13 files / 111 tests pass |
 | `@karakeep/mcp` | vitest | 7 files / 60 tests pass |
 | `@karakeep/api` | vitest | 5 files / 28 tests pass |
@@ -25,15 +25,14 @@ Ghi chú: lần chạy `pnpm test` song song toàn repo làm 2 test signup `apps
 
 ## 3. Typecheck / lint / format
 
-- `pnpm typecheck`: **23/23 tasks successful** (exit 0), gồm web, mobile, browser-extension, cli, mcp, sdk, api, trpc, shared, shared-server, workers.
-- `pnpm lint`: **21/21 tasks successful**, 0 warnings / 0 errors (exit 0).
-- `pnpm format`: **21/21 tasks successful** (exit 0) sau `pnpm format:fix`.
-- Logs: `docs/v8/logs/typecheck.log`, `lint.log`, `format.log`, `tests-*.log`.
+- Cuối cùng sau fix `image_url.detail`: pre-commit hook chạy `turbo run typecheck lint format` **65/65 tasks successful** (26 packages, 0 warning/error); `pnpm typecheck` (23 tasks), `pnpm lint` (21/21), `pnpm format` (21/21) exit 0 — log `typecheck-final.log`, `lint-final.log`, `format-final.log` (một số task turbo cache hit do code không đổi ngoài 2 file đã format/test).
+- Logs: `docs/v8/logs/typecheck*.log`, `lint*.log`, `format*.log`, `tests-*.log`.
 
 ## 4. Test mới bổ sung V8
 
 - `packages/shared/localEmbeddings.test.ts` (vitest): token estimation/cache/dimension guard (2 tests).
-- `packages/shared/inference.test.ts`: token usage fields + local embedding provider selection.
+- `packages/shared/inference.test.ts`: token usage fields + local embedding provider selection + ASCII X-Title header + ảnh không gửi `image_url.detail` (196 tests shared cuối).
+- `apps/workers/workers/video/common.test.ts`: `buildVideoFormatSelector` có `filesize_approx` fallback (workers 163 tests cuối).
 - `packages/shared-server/src/topics/__tests__/pipeline.test.ts`: revalidation 304/updated; YouTube yt-dlp transcript.
 - `packages/shared-server/src/topics/__tests__/parity.test.ts`: snapshot FTS rank + pinned saved + title fallback.
 - `packages/shared-server/src/topics/__tests__/sources.test.ts`: VTT parse, yt-dlp fake, Reddit OAuth/SearXNG/Arctic, Medium fallback (5).
@@ -53,7 +52,16 @@ Ghi chú: lần chạy `pnpm test` song song toàn repo làm 2 test signup `apps
 - Extension build Chrome/Firefox + zip listing.
 - CLI bundle `--help`; build SDK/CLI/MCP.
 
-## 6. Chưa chạy / cần chạy
+## 6. Production tests (Phase 8)
 
-- E2E browser thật dev + prod (Phase 7/8).
-- Production smoke AI/OCR/archive/video/semantic/backup/restore/invite/rate-limit.
+- Dev E2E 10/10 (`12-e2e.md`), prod E2E browser **12/12** (`logs/e2e-prod.log`, image cuối).
+- Prod functional smoke **4/4** (`logs/prod-smoke-video.log`): text AI/embedding/semantic, OCR ảnh Việt + vision tags + summary, link crawl screenshot/PDF/archive, video YouTube 629,172 B.
+- Prod backup/rate-limit (`logs/prod-backup-ratelimit.log`): 5 backup zip hợp lệ 315 B, lần 6 HTTP 429, xoá sạch.
+- Prod DB backup restore drill (`13-deploy.md`, `14-backup-restore.md`): integrity ok, migrations 106, counts khớp.
+- QA cleanup: 0 rows `%qa-v8-%`, queue 0, Meili qaHits 0; 70 usage QA preserved `user_id=NULL`.
+
+## 7. Chưa chạy / giới hạn ghi thật
+
+- Upstream `@karakeep/e2e_tests#test` / `@karakeep/plugins#test` (docker build lớn) vẫn không chạy do môi trường.
+- Extension load-unpacked thật; CLI/MCP live API key prod; TopicScanner scan thật (revalidation/YouTube/Reddit/Medium) trên prod; per-user restore trên dữ liệu thật admin: **chưa chạy** (ghi rõ `13-deploy.md` mục 8).
+- SMTP/OAuth thật: BLOCKED owner-input; APK: BLOCKED toolchain.

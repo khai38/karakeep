@@ -1,0 +1,39 @@
+
+▶ guest sees vi default, no-SMTP honest message, en switcher and signups disabled
+✓ guest sees vi default, no-SMTP honest message, en switcher and signups disabled
+
+▶ guest Help and Downloads render Vietnamese, no karakeep.com, artifacts downloadable; APK 404
+✓ guest Help and Downloads render Vietnamese, no karakeep.com, artifacts downloadable; APK 404
+
+▶ production API metadata, /source and V8 archive are served
+✓ production API metadata, /source and V8 archive are served
+
+▶ QA admin signs in, dashboard and admin background jobs render
+✓ QA admin signs in, dashboard and admin background jobs render
+
+▶ export JSON v2 includes visibility and ts backup sections
+✓ export JSON v2 includes visibility and ts backup sections
+
+▶ invite without SMTP shows honest text, creates copyable link and revokes cleanly
+✓ invite without SMTP shows honest text, creates copyable link and revokes cleanly
+
+▶ list creation and share dialog warn that public list/RSS share private bookmarks
+✓ list creation and share dialog warn that public list/RSS share private bookmarks
+
+▶ admin saves community (default) and private bookmarks via UI
+✓ admin saves community (default) and private bookmarks via UI
+
+▶ member sees admin community bookmark in community feed but never the private one
+✓ member sees admin community bookmark in community feed but never the private one
+
+▶ outsider sees community bookmark but not the private one
+✓ outsider sees community bookmark but not the private one
+
+▶ mobile viewport renders Help and Downloads
+✓ mobile viewport renders Help and Downloads
+
+▶ dark mode sign-in and Help render
+✓ dark mode sign-in and Help render
+
+ALL 12 V8 production E2E steps passed
+{"results":[{"step":"guest sees vi default, no-SMTP honest message, en switcher and signups disabled","status":"passed"},{"step":"guest Help and Downloads render Vietnamese, no karakeep.com, artifacts downloadable; APK 404","status":"passed"},{"step":"production API metadata, /source and V8 archive are served","status":"passed"},{"step":"QA admin signs in, dashboard and admin background jobs render","status":"passed"},{"step":"export JSON v2 includes visibility and ts backup sections","status":"passed"},{"step":"invite without SMTP shows honest text, creates copyable link and revokes cleanly","status":"passed"},{"step":"list creation and share dialog warn that public list/RSS share private bookmarks","status":"passed"},{"step":"admin saves community (default) and private bookmarks via UI","status":"passed"},{"step":"member sees admin community bookmark in community feed but never the private one","status":"passed"},{"step":"outsider sees community bookmark but not the private one","status":"passed"},{"step":"mobile viewport renders Help and Downloads","status":"passed"},{"step":"dark mode sign-in and Help render","status":"passed"}],"runId":"90212445","created":{"bookmarkIds":["q1cjsfi59l9r0kvh1qu6dhyj","q75g10snn6810et29xjyhgta"],"listId":"geciuh9gfchuig9o9tn2eibr"},"cleanupErrors":[]}

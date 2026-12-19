@@ -42,31 +42,38 @@ Ngày cập nhật: 2026-12-19 (Phase 1 code + tests; trạng thái production g
 - `apps/workers/workers/inference/tagging.ts`, `summarize.ts`, `embeddingsWorker.ts`, `assetPreprocessingWorker.ts`: guard trước call, ghi usage sau call.
 - Thư viện test liên quan: `packages/trpc/routers/bookmarks.test.ts`, `packages/trpc/routers/admin.test.ts`, `packages/shared-server/src/topics/__tests__/core.test.ts`.
 
-## 4. Cấu hình production dự kiến (deploy Phase 8)
+## 4. Cấu hình production đã áp dụng (Phase 8)
 
-Các biến sẽ đặt trong `/home/khai/dev/karakeep/.env` (mode 600, không in giá trị trong log/docs):
+Các biến đã đặt trong `.env` production (mode 600; không in giá trị secret):
 
 ```
 INFERENCE_LANG=vietnamese
 INFERENCE_ENABLE_AUTO_TAGGING=true
 INFERENCE_ENABLE_AUTO_SUMMARIZATION=true
 INFERENCE_TEXT_MODEL=deepseek-ai/deepseek-v4.1-flash-1214
-INFERENCE_OUTPUT_SCHEMA=true (theo tên biến code; xem config.ts)
-INFERENCE_MAX_OUTPUT_TOKENS=<đủ lớn cho reasoning model, xem probe>
-INFERENCE_IMAGE_MODEL=<model vision hoạt động trên cùng provider, đã probe>
-# bỏ "inference" khỏi WORKERS_DISABLED_WORKERS (hoặc xóa biến nếu không còn worker nào bị tắt)
+INFERENCE_IMAGE_MODEL=deepseek-ai/deepseek-v4.1-flash-1214
+INFERENCE_OUTPUT_SCHEMA=structured
+INFERENCE_MAX_OUTPUT_TOKENS=6000
+INFERENCE_CONTEXT_LENGTH=16000
+OPENAI_REASONING_EFFORT=none
+OPENAI_IMAGE_REASONING_EFFORT=none
+# WORKERS_DISABLED_WORKERS đã xoá khỏi .env (inference worker chạy)
 ```
 
-Ghi chú: tên biến chính xác lấy từ `packages/shared/config.ts` tại thời điểm deploy; không đặt biến sai tên.
+Lưu ý provider: `OPENAI_BASE_URL` hiện có không chấp nhận field optional `detail` trong `image_url` (trả `400 Received malformed JSON body`). V8 phát hiện khi test ảnh production, bỏ `detail` trong `packages/shared/inference.ts` (commit `f744cf4`) và thêm test `inference.test.ts`; vision tagging/summary ảnh hoạt động trở lại (xem `13-deploy.md`).
 
 ## 5. Bằng chứng / kiểm thử
 
-- Typecheck `@karakeep/shared`, `@karakeep/shared-server`, `@karakeep/trpc`, `@karakeep/workers`: pass (Phase 1).
-- Test budget/usage/rate limit thêm trong `bookmarks.test.ts`, `admin.test.ts`, `core.test.ts`: pass trước compaction; chạy lại toàn bộ ở Phase 7 (`docs/v8/10-tests.md`).
-- Chưa có bằng chứng production mới trong tài liệu này; kết quả drain queue 4 task pending + xử lý bookmark pending/failure được ghi ở `docs/v8/13-deploy.md` sau deploy.
+- Typecheck/lint/format pass toàn repo (65/65 tasks ở pre-commit hook; logs `typecheck-final.log`, `lint-final.log`, `format-final.log`).
+- `@karakeep/shared`: 15 files / **196 tests** pass, gồm budget/usage/token/ASCII header/không gửi `image_url.detail` (`tests-shared-final.log`).
+- `@karakeep/trpc`: 590 tests; `@karakeep/workers`: 19 files / **163 tests** pass (gồm video format selector `filesize_approx`).
+- Production: env trên đã bật; 4 task pending ban đầu drain xong; 6 bookmark thật requeue đều `taggingStatus=success`, `summarizationStatus=success`, `embeddingStatus=success`; summary 295–660 ký tự; 4/6 bookmark link có AI tags tiếng Việt (2 link là trang lỗi Facebook nên không có tag phù hợp). Chi tiết ở `13-deploy.md`.
+- Prod smoke text bookmark: tags `Giá Vàng`, `Lạm Phát`; summary tiếng Việt; embedding success; semantic search hit. Ảnh OCR: vision tags + summary success sau fix `f744cf4` (`prod-smoke-video.log`).
+- Chi phí thật cuối: `ts_usage` 1338 rows, tổng `0.619756` USD (gồm lịch sử TopicScanner + QA test cost ~0.005 USD); route `karakeep_*`: summary 31 calls/0.002482 USD, tag 24 calls/0.002266 USD, image_tag 1 call/0.000096 USD, embedding 27 + search embedding 5 local cost 0. Không vượt cap 100 USD/tháng.
 
 ## 6. Rủi ro / lưu ý
 
-- Model reasoning cần `max_output_tokens` lớn hơn model thường; nếu quá nhỏ, JSON bị cắt → worker đánh dấu failure. Probe provider trước khi bật auto.
+- Model reasoning cần `max_output_tokens` lớn hơn model thường; nếu quá nhỏ, JSON bị cắt → worker đánh dấu failure. Provider hiện có trả 400 nếu gửi `detail` trong `image_url`; đã bỏ field này trong client.
 - Bật `RATE_LIMITING_ENABLED=true` ở production làm limiter chung hoạt động (memory plugin, single web instance) song song với limiter DB của TopicScanner.
 - Không có provider trả phí mới; mọi call dùng `OPENAI_BASE_URL`/`OPENAI_API_KEY` hiện hữu hoặc model local.
+- QA cleanup: 70 rows `ts_usage` của QA được giữ lại với `user_id=NULL` để không mất số liệu chi phí thật (xem `17-DECISIONS.md`).

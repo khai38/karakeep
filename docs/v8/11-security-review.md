@@ -67,3 +67,19 @@ Một subagent review độc lập (fresh context) đọc diff V8 và báo cáo 
 | LIKE fallback thiếu ESCAPE cho `%`/`_` | Low | `search.ts`: thay `like()` bằng SQL `LIKE ... ESCAPE '\'` cho topic/summary/annotation (snapshot title đã có ESCAPE). |
 
 Ghi chú: MCP default `KARAKEEP_API_ADDR=https://topic.aisaoviet.com` giữ theo yêu cầu sản phẩm (official instance) và được tài liệu hóa; người dùng trỏ server khác phải đặt env, không dùng default cho server lạ. Không còn finding High/Medium chưa xử lý.
+
+## 8. Phát hiện thêm khi deploy production & kiểm chứng
+
+| Vấn đề | Mức | Xử lý | Bằng chứng |
+|---|---|---|---|
+| `X-Title` chứa ký tự tiếng Việt (`ệ`) làm OpenAI SDK lỗi ByteString, inference fail toàn bộ | High (chức năng) | `BRAND_NAME_ASCII="Sao Viet Bookmark"` cho header; test ASCII | commit `d57b1bb`; shared tests; 6 bookmark thật success |
+| Image aio thiếu `libonnxruntime.so.1` → embedding worker fail | High (chức năng) | Dockerfile copy shared lib từ web_builder | commit `0b87472`; 6 embedding success |
+| tsdown bundle `onnxruntime-node` làm relative binding path sai | High (chức năng) | externalize `onnxruntime-node` | commit `9c02f4a`; worker log `Generated embedding ... 384 dimensions` |
+| yt-dlp 2026.10.26 lỗi n-challenge YouTube; format chỉ có `filesize_approx` | High (chức năng) | nâng yt-dlp 2026.12.12 SHA256 pin; selector `filesize_approx` + `best`; test | commit `a38737b`; prod video 629,172 B |
+| Provider từ chối `image_url.detail` (`400 Received malformed JSON body`) → vision tagging fail | High (chức năng) | bỏ field optional `detail` trong OpenAI client; test request shape | commit `f744cf4`; prod smoke ảnh nhận 10 tags + summary, `karakeep_image_tag` 1 call/0.000096 USD |
+| Rate limiting thực tế chưa chứng minh | — | Prod probe `backups.triggerBackup` lần 6 → 429, 5 backup zip tải hợp lệ | `prod-backup-ratelimit.log` |
+| QA cleanup để lại log crawler FK khi xoá bookmark QA đang crawl | Low (QA artifact) | Ghi nhận; queue rỗng sau đó; không ảnh hưởng dữ liệu thật | `13-deploy.md` mục 6; final leftovers `{}` |
+
+- ACL/visibility prod đã E2E: member/outsider không thấy bookmark private của admin; public list dialogs cảnh báo rõ; export v2 có `visibility`; invite copy/revoke; signup đóng.
+- QA cleanup: quét toàn bảng text `%qa-v8-%` rỗng; `foreign_key_check []`; Meili `bookmarks`/`bookmarks_vectors` 6 docs, `qa-v8-` 0 hits; 70 rows usage QA giữ `user_id=NULL` cho ledger chi phí (không chứa secret/PII ngoài ID QA đã xoá).
+- Archive V8 cuối: sha256 `04095df734e3476f66c510541525d7fdffbc8851010587961a5754320cb8b418`, 96,609,536 B, tương ứng code commit `10e27a7` đang chạy.
