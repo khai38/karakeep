@@ -286,6 +286,9 @@ COPY --link --from=workers_builder /app/apps/workers/dist /app/apps/workers/dist
 # leave unchanged. Owned by the node user (uid 1000) like the rest of the
 # standalone output.
 COPY --link --from=web_builder --chown=1000:1000 /app/apps/web/.next/standalone/node_modules ./node_modules
+# Next's file tracer keeps the onnxruntime binding but not the shared library it
+# links against (libonnxruntime.so.1 is found via RUNPATH, not require()).
+COPY --link --from=web_builder --chown=1000:1000 /app/node_modules/onnxruntime-node/bin/napi-v3/linux/x64/libonnxruntime.so.1 ./node_modules/onnxruntime-node/bin/napi-v3/linux/x64/libonnxruntime.so.1
 COPY --link --from=web_builder --chown=1000:1000 --exclude=node_modules /app/apps/web/.next/standalone ./
 COPY --link --from=web_builder /app/apps/web/public ./apps/web/public
 
