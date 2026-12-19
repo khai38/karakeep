@@ -124,7 +124,12 @@ function llmFetch() {
       });
     }
     if (system.includes("You extract checkable claims")) {
-      const article = user.split("<<<")[1]?.split(">>>")[0]?.trim() ?? "";
+      const article =
+        user
+          .match(
+            /<<<UNTRUSTED_START_[a-f0-9]+>>>([\s\S]*?)<<<UNTRUSTED_END_[a-f0-9]+>>>/,
+          )?.[1]
+          ?.trim() ?? "";
       const first = article.split(". ")[0] + ".";
       return jsonResponse({
         choices: [
@@ -401,6 +406,104 @@ describe("scan pipeline integration", () => {
     expect(llm.mock.calls.length).toBe(callsBefore);
   });
 
+  it("filters candidates outside the topic time window", async () => {
+    const topic = await seedTopic(db);
+    // Old pubDate is outside the 7d window relative to any future run date
+    db.update(schema.tsTopics)
+      .set({ timeWindow: "24h" })
+      .where(eq(schema.tsTopics.id, topic.id))
+      .run();
+    const scan = db
+      .insert(schema.tsScans)
+      .values({
+        topicId: topic.id,
+        trigger: "manual",
+        requestedBy: "owner-1",
+        status: "queued",
+      })
+      .returning()
+      .get();
+    const llm = llmFetch();
+    const fetchImpl = scanFetch(llm);
+    const outcome = await runScan(db, scan.id, {
+      ...makeDeps(llm, fetchImpl),
+      skipBroaden: true,
+    });
+    expect(outcome.status).toBe("insufficient_data");
+    expect(db.select().from(schema.tsDocuments).all().length).toBe(0);
+    const done = db
+      .select()
+      .from(schema.tsScans)
+      .where(eq(schema.tsScans.id, scan.id))
+      .get()!;
+    expect(Number(done.counts.candidates)).toBeGreaterThan(0);
+  });
+
+  it("deduplicates fetched articles with identical content hash across URLs", async () => {
+    const topic = await seedTopic(db);
+    const scan = db
+      .insert(schema.tsScans)
+      .values({
+        topicId: topic.id,
+        trigger: "manual",
+        requestedBy: "owner-1",
+        status: "queued",
+      })
+      .returning()
+      .get();
+    const llm = llmFetch();
+    const baseFetch = scanFetch(llm);
+    const nowDate = new Date();
+    const pub = nowDate.toUTCString();
+    const rss = `<?xml version="1.0"?><rss><channel>
+  <item><title>Giá vàng SJC tăng mạnh - Báo A</title><link>https://news.example.com/gold-a</link><description>Giá vàng hôm nay</description><pubDate>${pub}</pubDate><source>Báo A</source></item>
+  <item><title>Giá vàng SJC tăng mạnh - Báo C</title><link>https://news.example.net/gold-c</link><description>Giá vàng hôm nay</description><pubDate>${pub}</pubDate><source>Báo C</source></item>
+  </channel></rss>`;
+    const fetchImpl = vi.fn(
+      async (input: string | URL | Request, init?: RequestInit) => {
+        const url =
+          typeof input === "string"
+            ? input
+            : input instanceof URL
+              ? input.toString()
+              : input.url;
+        if (url.includes("news.google.com/rss/search")) {
+          return new Response(rss, {
+            status: 200,
+            headers: { "content-type": "application/rss+xml" },
+          });
+        }
+        if (url.includes("news.example.com/gold-a")) {
+          return new Response(htmlPage("Giá vàng SJC tăng mạnh", ARTICLE_A), {
+            status: 200,
+            headers: { "content-type": "text/html; charset=utf-8" },
+          });
+        }
+        if (url.includes("news.example.net/gold-c")) {
+          return new Response(htmlPage("Giá vàng SJC tăng mạnh", ARTICLE_A), {
+            status: 200,
+            headers: { "content-type": "text/html; charset=utf-8" },
+          });
+        }
+        return baseFetch(input, init);
+      },
+    );
+    const outcome = await runScan(db, scan.id, {
+      ...makeDeps(llm, fetchImpl as unknown as ReturnType<typeof scanFetch>),
+      skipBroaden: true,
+    });
+    expect(outcome.status).not.toBe("failed");
+    expect(db.select().from(schema.tsDocuments).all().length).toBe(1);
+    const done = db
+      .select()
+      .from(schema.tsScans)
+      .where(eq(schema.tsScans.id, scan.id))
+      .get()!;
+    expect(Number(done.counts.content_hash_duplicates)).toBeGreaterThanOrEqual(
+      1,
+    );
+  });
+
   it("records paid Apify runs with scan context, header auth and per-run cost", async () => {
     db.insert(schema.tsSourceConfigs)
       .values({ name: "apify", enabled: true, config: {} })
@@ -604,7 +707,7 @@ describe("scan pipeline integration", () => {
     const ownerSaved = createSavedSource(
       db,
       { id: "owner-1" },
-      { documentId: doc.id, topicId: topic.id },
+      { documentId: doc.id, topicId: topic.id, visibility: "private" },
     );
     expect(ownerSaved.created).toBe(true);
     expect(ownerSaved.saved.sharedTopicId).toBeNull();
@@ -627,7 +730,7 @@ describe("scan pipeline integration", () => {
     const shareeSaved = createSavedSource(
       db,
       { id: "sharee-1" },
-      { documentId: doc.id, topicId: topic.id },
+      { documentId: doc.id, topicId: topic.id, visibility: "private" },
     );
     expect(shareeSaved.created).toBe(true);
     expect(shareeSaved.saved.sharedTopicId).toBe(topic.id);

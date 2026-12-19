@@ -23,6 +23,8 @@ import {
   extractReadableHtml,
   isUrlLike,
   searchNorm,
+  makeUntrustedDelimiters,
+  sanitizeUntrustedText,
   stripDelimiters,
 } from "./text";
 
@@ -34,7 +36,8 @@ export class TopicError extends Error {
       | "NOT_FOUND"
       | "FORBIDDEN"
       | "CONFLICT"
-      | "BUDGET" = "BAD_REQUEST",
+      | "BUDGET"
+      | "RATE_LIMIT" = "BAD_REQUEST",
   ) {
     super(message);
     this.name = "TopicError";
@@ -42,6 +45,19 @@ export class TopicError extends Error {
 }
 
 export const MAX_RAW_INPUT = 200_000;
+
+export function splitUrlAndNote(
+  raw: string,
+): { url: string; note: string | null } | null {
+  const trimmed = raw.trim();
+  if (isUrlLike(trimmed)) return { url: trimmed, note: null };
+  const match = trimmed.match(/^(https?:\/\/\S+)\s+([\s\S]+)$/);
+  if (!match) return null;
+  const url = match[1];
+  const note = match[2].trim();
+  if (!isUrlLike(url) || !note || note.length > 500) return null;
+  return { url, note };
+}
 
 export function cleanQueries(queries: string[]): string[] {
   const out: string[] = [];
@@ -111,10 +127,14 @@ export async function previewTopic(
   let userMessage: string;
   let inputFetchFailed = false;
   let inputKind: "url" | "text" = "text";
-  if (isUrlLike(raw)) {
+  const urlInfo = splitUrlAndNote(raw);
+  if (urlInfo) {
     inputKind = "url";
+    const noteLine = urlInfo.note
+      ? `User note: ${stripDelimiters(urlInfo.note)}`
+      : null;
     try {
-      const fetched = await safeFetchText(raw, {
+      const fetched = await safeFetchText(urlInfo.url, {
         fetchImpl: deps.fetchImpl,
         maxBytes: 2_000_000,
         isBlockedHost: (host) => isDomainBlocked(db, host),
@@ -122,31 +142,36 @@ export async function previewTopic(
       if (fetched.status >= 400) throw new Error(`HTTP ${fetched.status}`);
       const page = extractReadableHtml(fetched.body);
       const title = page.title || fetched.finalUrl;
+      const delims = makeUntrustedDelimiters();
       userMessage = [
         `Input: a URL the user pasted (${fetched.finalUrl}).`,
+        ...(noteLine ? [noteLine] : []),
         `Page title: ${stripDelimiters(title)}`,
         "Article:",
-        "<<<",
-        snippetText(page.text || title),
-        ">>>",
+        delims.open,
+        sanitizeUntrustedText(snippetText(page.text || title)),
+        delims.close,
       ].join("\n");
     } catch {
       inputFetchFailed = true;
       const title = decodeURIComponent(
-        new URL(raw).pathname.split("/").filter(Boolean).pop() ?? raw,
+        new URL(urlInfo.url).pathname.split("/").filter(Boolean).pop() ??
+          urlInfo.url,
       ).replace(/[-_]+/g, " ");
       userMessage = [
         "Input: a URL the user pasted; the page could not be read.",
+        ...(noteLine ? [noteLine] : []),
         `Guessed title from URL: ${stripDelimiters(title)}`,
         "Keep the brief cautious; do not invent details about the article.",
       ].join("\n");
     }
   } else {
+    const delims = makeUntrustedDelimiters();
     userMessage = [
       "Input: typed text from the user (topic phrase or pasted passage):",
-      "<<<",
-      snippetText(raw),
-      ">>>",
+      delims.open,
+      sanitizeUntrustedText(snippetText(raw)),
+      delims.close,
     ].join("\n");
   }
   const result = await callLlmJson<Record<string, unknown>>(
@@ -161,7 +186,7 @@ export async function previewTopic(
     },
   );
   const rawBrief: Record<string, unknown> = {
-    ...(result.data ?? {}),
+    ...result.data,
     input_fetch_failed: inputFetchFailed,
   };
   const brief = normalizeBrief({
@@ -188,6 +213,7 @@ export interface CreateTopicInput {
   mode?: string;
   frequency_hours?: number | null;
   watch_days?: number | null;
+  visibility?: "private" | "community";
 }
 
 export async function createTopic(
@@ -213,10 +239,12 @@ export async function createTopic(
       ? new Date(now.getTime() + watchDays * 86_400_000)
       : null;
   const nextScanAt = now;
+  const visibility = input.visibility ?? "community";
   const topic = db
     .insert(schema.tsTopics)
     .values({
       ownerId: user.id,
+      visibility,
       title: brief.title,
       rawInput: raw,
       brief: brief as unknown as Record<string, unknown>,
@@ -233,9 +261,10 @@ export async function createTopic(
     })
     .returning()
     .get();
-  if (isUrlLike(raw)) {
+  const archiveUrl = splitUrlAndNote(raw);
+  if (archiveUrl) {
     try {
-      const fetched = await safeFetchText(raw, {
+      const fetched = await safeFetchText(archiveUrl.url, {
         fetchImpl: deps.fetchImpl,
         maxBytes: 2_000_000,
         isBlockedHost: (host) => isDomainBlocked(db, host),
@@ -267,7 +296,7 @@ export async function createTopic(
           topicId: topic.id,
           position: 0,
           inputUrl: raw,
-          url: raw,
+          url: archiveUrl.url,
           kind: "url",
           status: "failed",
           error: err instanceof Error ? err.message : String(err),
@@ -473,17 +502,30 @@ export function updateTopic(
     frequency_hours?: 1 | 6 | 24 | null;
     watch_days?: 3 | 7 | 30 | null;
     queries?: string[];
+    visibility?: "private" | "community";
   },
 ): typeof schema.tsTopics.$inferSelect {
   const access = requireTopicAccess(db, topicId, user.id);
   if (!access.isOwner)
     throw new TopicError("Bạn chỉ có quyền đọc chủ đề này", "FORBIDDEN");
   const topic = access.topic;
+  if (
+    topic.mode !== "watch" &&
+    (input.frequency_hours !== undefined ||
+      input.watch_days !== undefined ||
+      input.status === "active")
+  ) {
+    throw new TopicError(
+      "Chủ đề chỉ quét một lần không hỗ trợ cài đặt theo dõi",
+      "BAD_REQUEST",
+    );
+  }
   const now = new Date();
   const updates: Partial<typeof schema.tsTopics.$inferInsert> = {
     updatedAt: now,
   };
   if (input.status) updates.status = input.status;
+  if (input.visibility !== undefined) updates.visibility = input.visibility;
   if (input.frequency_hours !== undefined) {
     updates.frequencyHours =
       input.frequency_hours === null
@@ -497,7 +539,7 @@ export function updateTopic(
         "Cần ít nhất một truy vấn bắt đầu bằng 'vi:' hoặc 'en:'",
       );
     updates.queries = cleaned;
-    updates.brief = { ...(topic.brief ?? {}), queries: cleaned };
+    updates.brief = { ...topic.brief, queries: cleaned };
   }
   if (input.watch_days !== undefined && input.watch_days !== null) {
     const days = watchDaysSchema.parse(input.watch_days);
@@ -533,7 +575,13 @@ export function updateTopic(
     action: "topic.update",
     resourceType: "topic",
     resourceId: topicId,
-    metadata: { status: updated.status, mode: updated.mode },
+    metadata: {
+      status: updated.status,
+      mode: updated.mode,
+      ...(input.visibility !== undefined
+        ? { visibility_from: topic.visibility, visibility_to: input.visibility }
+        : {}),
+    },
   });
   return updated;
 }
@@ -685,6 +733,7 @@ export function copyTopic(
     .insert(schema.tsTopics)
     .values({
       ownerId: user.id,
+      visibility: "community",
       title: source.title,
       rawInput: source.rawInput,
       brief: source.brief,
@@ -701,6 +750,34 @@ export function copyTopic(
     })
     .returning()
     .get();
+  const archives = db
+    .select()
+    .from(schema.tsInputArchives)
+    .where(eq(schema.tsInputArchives.topicId, sourceTopicId))
+    .orderBy(schema.tsInputArchives.position)
+    .all();
+  for (const archive of archives) {
+    db.insert(schema.tsInputArchives)
+      .values({
+        topicId: topic.id,
+        position: archive.position,
+        inputUrl: archive.inputUrl,
+        url: archive.url,
+        platform: archive.platform,
+        kind: archive.kind,
+        status: archive.status,
+        error: archive.error,
+        title: archive.title,
+        author: archive.author,
+        publishedAt: archive.publishedAt,
+        text: archive.text,
+        attempts: archive.attempts,
+        archivedAt: archive.archivedAt,
+        createdAt: new Date(),
+      })
+      .onConflictDoNothing()
+      .run();
+  }
   auditLog(db, {
     actorUserId: user.id,
     action: "topic.copy",

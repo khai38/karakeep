@@ -36,6 +36,7 @@ export function TagAutocomplete({
   onChange,
   className,
 }: TagAutocompleteProps) {
+  const { t } = useTranslation();
   const api = useTRPC();
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -95,7 +96,7 @@ export function TagAutocomplete({
               />
             </div>
           ) : (
-            "Select a tag..."
+            t("tags.select_placeholder")
           )}
           <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
         </Button>
@@ -103,13 +104,13 @@ export function TagAutocomplete({
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder="Search tags..."
+            placeholder={t("tags.search_placeholder")}
             value={searchQuery}
             onValueChange={setSearchQuery}
             className={cn("h-9", className)}
           />
           <CommandList>
-            <CommandEmpty>No tags found.</CommandEmpty>
+            <CommandEmpty>{t("tags.no_tags_found")}</CommandEmpty>
             <CommandGroup className="max-h-60 overflow-y-auto">
               {tags.map((tag) => (
                 <CommandItem

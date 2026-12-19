@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/form";
 import { PasswordInput } from "@/components/ui/password-input";
 import { resetPassword } from "@/lib/auth/client";
+import { useTranslation } from "@/lib/i18n/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, CheckCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -34,27 +35,32 @@ import {
 
 import { humanAuthErrors } from "./authFormErrors";
 
-const resetPasswordSchema = z
-  .object({
-    confirmPassword: z.string(),
-  })
-  .extend(zResetPasswordSchema.pick({ newPassword: true }).shape)
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords don't match",
-    path: ["confirmPassword"],
-  });
-
 interface ResetPasswordFormProps {
   token: string;
 }
 
 export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
+  const { t } = useTranslation();
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const router = useRouter();
 
+  const resetPasswordSchema = useMemo(
+    () =>
+      z
+        .object({
+          confirmPassword: z.string(),
+        })
+        .extend(zResetPasswordSchema.pick({ newPassword: true }).shape)
+        .refine((data) => data.newPassword === data.confirmPassword, {
+          message: t("auth.reset.passwords_mismatch"),
+          path: ["confirmPassword"],
+        }),
+    [t],
+  );
+
   const form = useForm<z.infer<typeof resetPasswordSchema>>({
-    resolver: zodResolver(resetPasswordSchema, humanAuthErrors),
+    resolver: zodResolver(resetPasswordSchema, humanAuthErrors(t)),
     defaultValues: {
       newPassword: "",
       confirmPassword: "",
@@ -70,8 +76,8 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     if (!result.ok) {
       setErrorMessage(
         result.code === "INVALID_TOKEN"
-          ? "Invalid or expired reset token"
-          : (result.error ?? "An unexpected error occurred. Please try again."),
+          ? t("auth.reset.invalid_token")
+          : (result.error ?? t("auth.reset.unexpected_error")),
       );
       return;
     }
@@ -82,12 +88,10 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     <Card className="w-full">
       <CardHeader className="text-center">
         <CardTitle className="text-xl font-semibold">
-          {isSuccess ? "Password reset successful" : "Reset your password"}
+          {isSuccess ? t("auth.reset.title_success") : t("auth.reset.title")}
         </CardTitle>
         <CardDescription>
-          {isSuccess
-            ? "You can now sign in with your new password."
-            : "Enter your new password below."}
+          {isSuccess ? t("auth.reset.desc_success") : t("auth.reset.desc")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -101,7 +105,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
               onClick={() => router.push("/signin")}
               className="w-full"
             >
-              Go to sign in
+              {t("auth.reset.go_signin")}
             </ActionButton>
           </>
         ) : (
@@ -126,18 +130,20 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
                   name="newPassword"
                   render={({ field, fieldState }) => (
                     <FormItem>
-                      <FormLabel>New password</FormLabel>
+                      <FormLabel>{t("auth.reset.new_password")}</FormLabel>
                       <FormControl>
                         <PasswordInput
                           autoComplete="new-password"
                           autoFocus
-                          placeholder="Enter your new password"
+                          placeholder={t("auth.reset.new_password_placeholder")}
                           {...field}
                         />
                       </FormControl>
                       {!fieldState.error && (
                         <FormDescription>
-                          Use at least {PASSWORD_MIN_LENGTH} characters
+                          {t("auth.reset.password_hint", {
+                            count: PASSWORD_MIN_LENGTH,
+                          })}
                         </FormDescription>
                       )}
                       <FormMessage />
@@ -150,11 +156,11 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Confirm new password</FormLabel>
+                      <FormLabel>{t("auth.reset.confirm_new")}</FormLabel>
                       <FormControl>
                         <PasswordInput
                           autoComplete="new-password"
-                          placeholder="Confirm your new password"
+                          placeholder={t("auth.reset.confirm_new_placeholder")}
                           {...field}
                         />
                       </FormControl>
@@ -168,7 +174,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
                   loading={form.formState.isSubmitting}
                   className="w-full"
                 >
-                  Reset password
+                  {t("auth.reset.submit")}
                 </ActionButton>
               </form>
             </Form>
@@ -180,7 +186,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
                 onClick={() => router.push("/signin")}
                 className="w-full"
               >
-                Back to sign in
+                {t("auth.reset.back")}
               </ActionButton>
             </div>
           </>

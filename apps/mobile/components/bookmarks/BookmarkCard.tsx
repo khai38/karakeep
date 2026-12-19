@@ -53,6 +53,7 @@ import { useBookmarkActions } from "./card/use-bookmark-actions";
 function BookmarkFooterMetadata({ ctx }: { ctx: BookmarkCardContext }) {
   const { colors } = useColorScheme();
   const { t } = useTranslation();
+  // oxlint-disable-next-line react/purity -- one-time render-time reference timestamp
   const oneYearAgo = subYears(new Date(), 1);
   // Intl puts the day and month in each language's own order ("Nov 8", "8 lis").
   const dateLabel = ctx.bookmark.createdAt.toLocaleDateString(getIntlLocale(), {

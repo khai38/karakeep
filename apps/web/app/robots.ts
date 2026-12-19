@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 // Public lists are the only pages meant to be found through search engines.
 // Everything else is either behind a login or an auth page that would only
-// expose the instance and compete with karakeep.com for the brand name.
+// expose the instance and compete with topic.aisaoviet.com for the brand name.
 // Instances that are meant to be found (e.g. the demo or the cloud) opt into
 // letting crawlers read the auth pages: if they're linked from elsewhere but
 // can't be crawled, Google lists them with "No information is available for

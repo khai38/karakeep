@@ -40,13 +40,13 @@ function getOpenApiDocumentation() {
     openapi: "3.0.0",
     info: {
       version: "1.0.0",
-      title: "Karakeep API",
+      title: "Sao Việt Bookmark API",
       description:
-        "Karakeep is a self-hostable bookmarking and read-it-later service. " +
-        "This API allows you to manage bookmarks, lists, tags, highlights, feeds, assets, and backups programmatically.\n\n" +
+        "Sao Việt Bookmark là dịch vụ lưu bookmark và thư viện nghiên cứu trực tuyến. " +
+        "API này cho phép quản lý bookmark, danh sách, thẻ, highlight, nguồn cấp, tệp và bản sao lưu bằng chương trình.\n\n" +
         "## Authentication\n\n" +
         "All endpoints require a Bearer token passed in the `Authorization` header. " +
-        "You can generate an API key from the Karakeep web UI under **Settings > API Keys**.\n\n" +
+        "You can generate an API key from the Sao Việt Bookmark web UI under **Settings > API Keys**.\n\n" +
         "## Pagination\n\n" +
         "List endpoints support cursor-based pagination via `cursor` and `limit` query parameters. " +
         "The response includes a `nextCursor` field — pass it as the `cursor` parameter to fetch the next page. " +
@@ -107,7 +107,7 @@ function getOpenApiDocumentation() {
       {
         name: "Problem Reports",
         description:
-          "Report problems and send feedback to the administrator of the Karakeep server.",
+          "Report problems and send feedback to the administrator of the Sao Việt Bookmark server.",
       },
     ],
     servers: [
@@ -115,8 +115,8 @@ function getOpenApiDocumentation() {
         url: "{address}/api/v1",
         variables: {
           address: {
-            default: "https://try.karakeep.com",
-            description: "The address of the Karakeep server",
+            default: "https://topic.aisaoviet.com",
+            description: "Địa chỉ máy chủ Sao Việt Bookmark",
           },
         },
       },

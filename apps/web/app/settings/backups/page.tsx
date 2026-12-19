@@ -7,7 +7,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // oxlint-disable-next-line rules-of-hooks
   const { t } = await useTranslation();
   return {
-    title: `${t("settings.backups.page_title")} | Karakeep`,
+    title: `${t("settings.backups.page_title")} | Sao Việt Bookmark`,
   };
 }
 

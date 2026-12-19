@@ -2,7 +2,12 @@ import type { DB } from "@karakeep/db";
 import serverConfig from "@karakeep/shared/config";
 import logger from "@karakeep/shared/logger";
 
-import { modelCostSync, recordUsageSync, requireBudgetSync } from "./budget";
+import {
+  assertKnownModelPriceSync,
+  modelCostSync,
+  recordUsageSync,
+  requireBudgetSync,
+} from "./budget";
 import { LLM_MODEL_KEY, getSettingSync } from "./settings";
 
 export class TopicLlmError extends Error {
@@ -16,6 +21,7 @@ export interface LlmUsageContext {
   userId?: string | null;
   topicId?: number | null;
   scanId?: number | null;
+  relatedWatchId?: number | null;
 }
 
 export interface LlmJsonResult<T = unknown> {
@@ -215,6 +221,7 @@ export async function callLlmJson<T = unknown>(
   const route = opts.route ?? step;
   requireBudgetSync(db, route);
   const client = resolveLlmClient(db, deps);
+  assertKnownModelPriceSync(db, client.model);
   const fetchImpl = deps.fetchImpl ?? fetch;
   let maxTokens = opts.maxTokens ?? serverConfig.topics.llmMaxOutputTokens;
   const payloadBase: Record<string, unknown> = {
@@ -319,6 +326,7 @@ export async function callLlmJson<T = unknown>(
       userId: opts.ctx?.userId ?? null,
       topicId: opts.ctx?.topicId ?? null,
       scanId: opts.ctx?.scanId ?? null,
+      relatedWatchId: opts.ctx?.relatedWatchId ?? null,
     });
     const truncated = choice?.finish_reason === "length";
     if (!content.trim()) {

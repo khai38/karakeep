@@ -17,8 +17,10 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { signIn } from "@/lib/auth/client";
 import { useClientConfig } from "@/lib/clientConfig";
+import { useTranslation } from "@/lib/i18n/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Lock } from "lucide-react";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -26,19 +28,12 @@ import { isMobileAppRedirect } from "@karakeep/shared/utils/redirectUrl";
 
 import { humanAuthErrors } from "./authFormErrors";
 
-const signInSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1, "Enter your password"),
-});
-
-const SIGNIN_FAILED = "Incorrect email or password";
-const OAUTH_FAILED = "OAuth login failed: ";
-
 export default function CredentialsForm({
   redirectUrl,
 }: {
   redirectUrl: string;
 }) {
+  const { t } = useTranslation();
   const [signinError, setSigninError] = useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -46,11 +41,20 @@ export default function CredentialsForm({
 
   const oAuthError = searchParams.get("error");
   if (oAuthError && !signinError) {
-    setSigninError(`${OAUTH_FAILED} ${oAuthError}`);
+    setSigninError(t("auth.signin.oauth_failed", { error: oAuthError }));
   }
 
-  const form = useForm<z.infer<typeof signInSchema>>({
-    resolver: zodResolver(signInSchema, humanAuthErrors),
+  const schema = useMemo(
+    () =>
+      z.object({
+        email: z.string().email(),
+        password: z.string().min(1, t("auth.errors.password_required")),
+      }),
+    [t],
+  );
+
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema, humanAuthErrors(t)),
     defaultValues: {
       email: "",
       password: "",
@@ -68,9 +72,7 @@ export default function CredentialsForm({
         )}
         <Alert>
           <Lock className="size-4" />
-          <AlertTitle>
-            Password authentication is currently disabled.
-          </AlertTitle>
+          <AlertTitle>{t("auth.signin.password_disabled")}</AlertTitle>
         </Alert>
       </div>
     );
@@ -90,13 +92,15 @@ export default function CredentialsForm({
             });
             if (!resp.ok) {
               if (resp.code === "INVALID_EMAIL_OR_PASSWORD") {
-                setSigninError(SIGNIN_FAILED);
+                setSigninError(t("auth.signin.invalid_credentials"));
               } else if (resp.code === "EMAIL_NOT_VERIFIED") {
                 router.replace(
                   `/check-email?email=${encodeURIComponent(value.email.trim())}&redirectUrl=${encodeURIComponent(redirectUrl)}`,
                 );
               } else {
-                setSigninError(resp.error ?? SIGNIN_FAILED);
+                setSigninError(
+                  resp.error ?? t("auth.signin.invalid_credentials"),
+                );
               }
               return;
             }
@@ -113,14 +117,14 @@ export default function CredentialsForm({
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email</FormLabel>
+                <FormLabel>{t("auth.signin.email_label")}</FormLabel>
                 <FormControl>
                   <Input
                     type="email"
                     autoComplete="email"
                     autoFocus
                     spellCheck={false}
-                    placeholder="Enter your email"
+                    placeholder={t("auth.signin.email_placeholder")}
                     {...field}
                   />
                 </FormControl>
@@ -134,11 +138,11 @@ export default function CredentialsForm({
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Password</FormLabel>
+                <FormLabel>{t("auth.signin.password_label")}</FormLabel>
                 <FormControl>
                   <PasswordInput
                     autoComplete="current-password"
-                    placeholder="Enter your password"
+                    placeholder={t("auth.signin.password_placeholder")}
                     {...field}
                   />
                 </FormControl>
@@ -163,7 +167,7 @@ export default function CredentialsForm({
             loading={form.formState.isSubmitting}
             className="w-full"
           >
-            Sign in
+            {t("auth.signin.submit")}
           </ActionButton>
 
           <div className="text-center">
@@ -171,7 +175,7 @@ export default function CredentialsForm({
               href="/forgot-password"
               className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
             >
-              Forgot your password?
+              {t("auth.signin.forgot")}
             </Link>
           </div>
         </form>
@@ -179,12 +183,12 @@ export default function CredentialsForm({
 
       <div className="text-center">
         <p className="text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
+          {t("auth.signin.no_account")}{" "}
           <Link
             href="/signup"
             className="font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground"
           >
-            Sign up
+            {t("auth.signin.signup_link")}
           </Link>
         </p>
       </div>

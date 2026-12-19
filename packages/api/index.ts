@@ -14,6 +14,7 @@ import admin from "./routes/admin";
 import assets from "./routes/assets";
 import backups from "./routes/backups";
 import bookmarks from "./routes/bookmarks";
+import community from "./routes/community";
 import feeds from "./routes/feeds";
 import health from "./routes/health";
 import highlights from "./routes/highlights";
@@ -23,6 +24,7 @@ import problemReports from "./routes/problemReports";
 import publicRoute from "./routes/public";
 import rss from "./routes/rss";
 import tags from "./routes/tags";
+import topics from "./routes/topics";
 import trpc from "./routes/trpc";
 import users from "./routes/users";
 import version from "./routes/version";
@@ -35,8 +37,10 @@ const v1 = new Hono<{
 }>()
   .route("/highlights", highlights)
   .route("/bookmarks", bookmarks)
+  .route("/community", community)
   .route("/lists", lists)
   .route("/tags", tags)
+  .route("/topics", topics)
   .route("/users", users)
   .route("/assets", assets)
   .route("/admin", admin)

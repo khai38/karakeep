@@ -163,7 +163,7 @@ export default function UsersSection() {
     api.users.delete.mutationOptions({
       onSuccess: () => {
         toast({
-          description: "User deleted",
+          description: t("admin.toasts.user_deleted"),
         });
         queryClient.invalidateQueries(api.users.list.pathFilter());
       },

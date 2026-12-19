@@ -48,6 +48,7 @@ const HighlightForm: React.FC<HighlightFormProps> = ({
 
   // Update state when selectedHighlight changes
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setSelectedColor(selectedHighlight?.color || "yellow");
     setNoteText(selectedHighlight?.note || "");
   }, [selectedHighlight]);
@@ -226,6 +227,7 @@ const HighlightDock: React.FC<
   };
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setNoteText(selectedHighlight?.note || "");
   }, [selectedHighlight]);
 
@@ -235,6 +237,9 @@ const HighlightDock: React.FC<
 
   return (
     <div
+      role="toolbar"
+      aria-label="Highlight actions"
+      tabIndex={-1}
       className="fixed left-3 right-3 z-50 mx-auto max-w-md space-y-2 rounded-3xl bg-card p-3 text-card-foreground shadow-xl"
       style={{ bottom: bottomOffset }}
       // Keep taps here from clearing the selection they act on.
@@ -393,7 +398,9 @@ const BookmarkHTMLHighlighter = forwardRef<
         h.endOffset === justCreated.endOffset,
     );
     if (created) {
+      // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
       setSelectedHighlight(created);
+      // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
       setJustCreated(null);
     }
   }, [highlights, justCreated]);

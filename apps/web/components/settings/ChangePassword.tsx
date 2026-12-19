@@ -42,7 +42,7 @@ export function ChangePassword() {
         message: t("form_errors.required"),
         path: ["currentPassword"],
       }),
-      humanAuthErrors,
+      humanAuthErrors(t),
     ),
     defaultValues: {
       currentPassword: "",

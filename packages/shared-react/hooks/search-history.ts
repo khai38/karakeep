@@ -77,6 +77,7 @@ export function useSearchHistory(adapter: {
   }, [searchHistoryUtil]);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     loadHistory();
   }, [loadHistory]);
 

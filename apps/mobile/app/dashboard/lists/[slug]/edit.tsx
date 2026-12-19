@@ -75,6 +75,7 @@ const EditListPage = () => {
 
   useEffect(() => {
     if (!list) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setText(list.name ?? "");
     setIcon(list.icon || "📁");
     setQuery(list.query ?? "");
@@ -83,6 +84,7 @@ const EditListPage = () => {
 
   useEffect(() => {
     if (typeof selectedParentId !== "string") return;
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setParentId(selectedParentId === NO_PARENT_VALUE ? null : selectedParentId);
     router.setParams({ selectedParentId: undefined });
   }, [selectedParentId]);

@@ -25,6 +25,7 @@ import { useTranslation } from "@/lib/i18n/client";
 
 import { useTRPC } from "@karakeep/shared-react/trpc";
 
+import { CommunityModerationView } from "@/components/community/CommunityModerationView";
 import { formatUsd, formatViDateTime } from "./utils";
 
 function TableWrap({ children }: { children: React.ReactNode }) {
@@ -59,11 +60,20 @@ export function TopicAdminView() {
   const [priceModel, setPriceModel] = useState("");
   const [priceIn, setPriceIn] = useState("");
   const [priceOut, setPriceOut] = useState("");
+  const [priceCached, setPriceCached] = useState("");
   const [srcName, setSrcName] = useState("");
   const [srcCost, setSrcCost] = useState("");
   const [blockDomain, setBlockDomain] = useState("");
   const [channelId, setChannelId] = useState("");
   const [channelTitle, setChannelTitle] = useState("");
+  const [llmModelInput, setLlmModelInput] = useState("");
+  const [auditBefore, setAuditBefore] = useState<number | undefined>(undefined);
+  const [quotaEdits, setQuotaEdits] = useState<
+    Record<
+      string,
+      { maxWatched: string; manualPerDay: string; minFrequencyHours: string }
+    >
+  >({});
   const [month, setMonth] = useState(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -74,6 +84,9 @@ export function TopicAdminView() {
   const budget = useQuery(trpc.topicAdmin.budget.queryOptions());
   const users = useQuery(trpc.topicAdmin.users.queryOptions());
   const sourceConfigs = useQuery(trpc.topicAdmin.sourceConfigs.queryOptions());
+  const sourceHealth = useQuery(trpc.topicAdmin.sourceHealth.queryOptions());
+  const quotas = useQuery(trpc.topicAdmin.quotas.queryOptions());
+  const llmSettings = useQuery(trpc.topicAdmin.llmSettings.queryOptions());
   const modelPrices = useQuery(trpc.topicAdmin.modelPrices.queryOptions());
   const sourcePrices = useQuery(trpc.topicAdmin.sourcePrices.queryOptions());
   const blocklist = useQuery(trpc.topicAdmin.blocklist.queryOptions());
@@ -82,7 +95,10 @@ export function TopicAdminView() {
     trpc.topicAdmin.usage.queryOptions({ month, limit: 200 }),
   );
   const auditLogs = useQuery(
-    trpc.topicAdmin.auditLogs.queryOptions({ limit: 100 }),
+    trpc.topicAdmin.auditLogs.queryOptions({
+      limit: 100,
+      before_id: auditBefore,
+    }),
   );
   const analytics = useQuery(trpc.topicAdmin.analyticsSummary.queryOptions());
 
@@ -92,6 +108,9 @@ export function TopicAdminView() {
       trpc.topicAdmin.budget.pathFilter(),
       trpc.topicAdmin.users.pathFilter(),
       trpc.topicAdmin.sourceConfigs.pathFilter(),
+      trpc.topicAdmin.sourceHealth.pathFilter(),
+      trpc.topicAdmin.quotas.pathFilter(),
+      trpc.topicAdmin.llmSettings.pathFilter(),
       trpc.topicAdmin.modelPrices.pathFilter(),
       trpc.topicAdmin.sourcePrices.pathFilter(),
       trpc.topicAdmin.blocklist.pathFilter(),
@@ -124,6 +143,40 @@ export function TopicAdminView() {
       onError: onErr,
     }),
   );
+  const setQuota = useMutation(
+    trpc.topicAdmin.setQuota.mutationOptions({
+      onSuccess: () => {
+        toast({ description: t("topicAdmin.quota_saved") });
+        invalidateAll();
+      },
+      onError: onErr,
+    }),
+  );
+  const deleteQuota = useMutation(
+    trpc.topicAdmin.deleteQuota.mutationOptions({
+      onSuccess: () => {
+        toast({ description: t("topicAdmin.quota_reset") });
+        invalidateAll();
+      },
+      onError: onErr,
+    }),
+  );
+  const setLlmModel = useMutation(
+    trpc.topicAdmin.setLlmModel.mutationOptions({
+      onSuccess: () => {
+        toast({ description: t("topicAdmin.model_saved") });
+        setLlmModelInput("");
+        invalidateAll();
+      },
+      onError: onErr,
+    }),
+  );
+  const deleteSourcePrice = useMutation(
+    trpc.topicAdmin.deleteSourcePrice.mutationOptions({
+      onSuccess: invalidateAll,
+      onError: onErr,
+    }),
+  );
   const setSourceConfig = useMutation(
     trpc.topicAdmin.setSourceConfig.mutationOptions({
       onSuccess: () => {
@@ -140,6 +193,7 @@ export function TopicAdminView() {
         setPriceModel("");
         setPriceIn("");
         setPriceOut("");
+        setPriceCached("");
         invalidateAll();
       },
       onError: onErr,
@@ -239,6 +293,9 @@ export function TopicAdminView() {
           <TabsTrigger value="analytics">
             {t("topicAdmin.tabs_analytics")}
           </TabsTrigger>
+          <TabsTrigger value="moderation">
+            {t("community.moderation_title")}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
@@ -315,8 +372,9 @@ export function TopicAdminView() {
                     <ul className="space-y-2 text-sm">
                       {overview.data.recentFailed.map((s) => (
                         <li key={s.id} className="rounded border p-2">
-                          <span className="font-medium">#{s.id}</span> · topic #
-                          {s.topicId} · {formatViDateTime(s.finishedAt)} ·{" "}
+                          <span className="font-medium">#{s.id}</span> ·{" "}
+                          {t("topicAdmin.topic_number")} #{s.topicId} ·{" "}
+                          {formatViDateTime(s.finishedAt)} ·{" "}
                           <span className="text-destructive">{s.error}</span>
                         </li>
                       ))}
@@ -429,7 +487,7 @@ export function TopicAdminView() {
                     <thead>
                       <tr>
                         <Head>{t("topicAdmin.user")}</Head>
-                        <Head>Email</Head>
+                        <Head>{t("topicAdmin.email")}</Head>
                         <Head>{t("topicAdmin.set_role")}</Head>
                       </tr>
                     </thead>
@@ -466,9 +524,167 @@ export function TopicAdminView() {
               ) : null}
             </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader>
+              <CardHeading className="text-base">
+                {t("topicAdmin.quotas")}
+              </CardHeading>
+              <CardDescription>{t("topicAdmin.quotas_desc")}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {quotas.isLoading ? <Skeleton className="h-32 w-full" /> : null}
+              {quotas.data ? (
+                <TableWrap>
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr>
+                        <Head>{t("topicAdmin.user")}</Head>
+                        <Head>{t("topicAdmin.quota_max_watched")}</Head>
+                        <Head>{t("topicAdmin.quota_manual_per_day")}</Head>
+                        <Head>{t("topicAdmin.quota_min_frequency")}</Head>
+                        <Head />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {quotas.data.map((q) => {
+                        const edit = quotaEdits[q.userId] ?? {
+                          maxWatched: String(q.maxWatched),
+                          manualPerDay: String(q.manualPerDay),
+                          minFrequencyHours: String(q.minFrequencyHours),
+                        };
+                        const update = (patch: Partial<typeof edit>) =>
+                          setQuotaEdits((prev) => ({
+                            ...prev,
+                            [q.userId]: { ...edit, ...patch },
+                          }));
+                        const parsed = {
+                          max_watched: Number(edit.maxWatched),
+                          manual_per_day: Number(edit.manualPerDay),
+                          min_frequency_hours: Number(edit.minFrequencyHours),
+                        };
+                        const valid =
+                          Number.isInteger(parsed.max_watched) &&
+                          parsed.max_watched >= 1 &&
+                          parsed.max_watched <= 1000 &&
+                          Number.isInteger(parsed.manual_per_day) &&
+                          parsed.manual_per_day >= 0 &&
+                          parsed.manual_per_day <= 1000 &&
+                          Number.isInteger(parsed.min_frequency_hours) &&
+                          parsed.min_frequency_hours >= 1 &&
+                          parsed.min_frequency_hours <= 168;
+                        return (
+                          <Row key={q.userId}>
+                            <Cell>
+                              {q.name}
+                              <span className="block text-xs text-muted-foreground">
+                                {q.email}
+                              </span>
+                            </Cell>
+                            <Cell>
+                              <Input
+                                aria-label={`${q.name} ${t("topicAdmin.quota_max_watched")}`}
+                                type="number"
+                                min="1"
+                                max="1000"
+                                className="w-24"
+                                value={edit.maxWatched}
+                                onChange={(e) =>
+                                  update({ maxWatched: e.target.value })
+                                }
+                              />
+                            </Cell>
+                            <Cell>
+                              <Input
+                                aria-label={`${q.name} ${t("topicAdmin.quota_manual_per_day")}`}
+                                type="number"
+                                min="0"
+                                max="1000"
+                                className="w-24"
+                                value={edit.manualPerDay}
+                                onChange={(e) =>
+                                  update({ manualPerDay: e.target.value })
+                                }
+                              />
+                            </Cell>
+                            <Cell>
+                              <Input
+                                aria-label={`${q.name} ${t("topicAdmin.quota_min_frequency")}`}
+                                type="number"
+                                min="1"
+                                max="168"
+                                className="w-24"
+                                value={edit.minFrequencyHours}
+                                onChange={(e) =>
+                                  update({ minFrequencyHours: e.target.value })
+                                }
+                              />
+                            </Cell>
+                            <Cell>
+                              <div className="flex gap-1">
+                                <ActionButton
+                                  loading={setQuota.isPending}
+                                  disabled={!valid}
+                                  onClick={() =>
+                                    setQuota.mutate({
+                                      user_id: q.userId,
+                                      ...parsed,
+                                    })
+                                  }
+                                >
+                                  {t("topicAdmin.save")}
+                                </ActionButton>
+                                {q.custom ? (
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() =>
+                                      deleteQuota.mutate({ user_id: q.userId })
+                                    }
+                                  >
+                                    {t("topicAdmin.reset_default")}
+                                  </Button>
+                                ) : null}
+                              </div>
+                            </Cell>
+                          </Row>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </TableWrap>
+              ) : null}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="sources" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardHeading className="text-base">
+                {t("topicAdmin.source_health")}
+              </CardHeading>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {(sourceHealth.data ?? []).map((s) => (
+                <div
+                  key={s.name}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
+                >
+                  <span className="font-medium">{s.name}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {s.detail}
+                  </span>
+                  <Badge variant={s.ready ? "default" : "destructive"}>
+                    {s.ready
+                      ? t("topicAdmin.source_ready")
+                      : t("topicAdmin.source_not_ready")}
+                  </Badge>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardHeading className="text-base">
@@ -641,8 +857,58 @@ export function TopicAdminView() {
           <Card>
             <CardHeader>
               <CardHeading className="text-base">
+                {t("topicAdmin.llm_model")}
+              </CardHeading>
+              <CardDescription>
+                {t("topicAdmin.llm_model_desc")}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {llmSettings.data ? (
+                <p className="text-sm">
+                  {t("topicAdmin.current_model")}:{" "}
+                  <span className="font-medium">
+                    {llmSettings.data.model ?? "—"}
+                  </span>
+                  {llmSettings.data.model && !llmSettings.data.priced ? (
+                    <span className="ml-2 text-destructive">
+                      {t("topicAdmin.model_unpriced")}
+                    </span>
+                  ) : null}
+                </p>
+              ) : null}
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="space-y-1">
+                  <Label htmlFor="llm-model">{t("topicAdmin.model")}</Label>
+                  <Input
+                    id="llm-model"
+                    value={llmModelInput}
+                    onChange={(e) => setLlmModelInput(e.target.value)}
+                    placeholder={llmSettings.data?.model ?? ""}
+                    className="w-72"
+                  />
+                </div>
+                <ActionButton
+                  loading={setLlmModel.isPending}
+                  disabled={!llmModelInput.trim()}
+                  onClick={() =>
+                    setLlmModel.mutate({ model: llmModelInput.trim() })
+                  }
+                >
+                  {t("topicAdmin.save")}
+                </ActionButton>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardHeading className="text-base">
                 {t("topicAdmin.model_prices")}
               </CardHeading>
+              <CardDescription>
+                {t("topicAdmin.price_blocked_note")}
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex flex-wrap items-end gap-2">
@@ -679,6 +945,21 @@ export function TopicAdminView() {
                     className="w-32"
                   />
                 </div>
+                <div className="space-y-1">
+                  <Label htmlFor="mp-cached">
+                    {t("topicAdmin.cached_input_price")}
+                  </Label>
+                  <Input
+                    id="mp-cached"
+                    type="number"
+                    min="0"
+                    step="0.0001"
+                    placeholder={t("topicAdmin.cached_price_placeholder")}
+                    value={priceCached}
+                    onChange={(e) => setPriceCached(e.target.value)}
+                    className="w-36"
+                  />
+                </div>
                 <ActionButton
                   loading={setModelPrice.isPending}
                   disabled={
@@ -693,6 +974,8 @@ export function TopicAdminView() {
                       model: priceModel.trim(),
                       input_usd_per_1m: Number(priceIn),
                       output_usd_per_1m: Number(priceOut),
+                      cached_input_usd_per_1m:
+                        priceCached.trim() === "" ? null : Number(priceCached),
                     })
                   }
                 >
@@ -707,6 +990,7 @@ export function TopicAdminView() {
                         <Head>{t("topicAdmin.model")}</Head>
                         <Head>{t("topicAdmin.input_price")}</Head>
                         <Head>{t("topicAdmin.output_price")}</Head>
+                        <Head>{t("topicAdmin.cached_input_price")}</Head>
                         <Head />
                       </tr>
                     </thead>
@@ -716,6 +1000,7 @@ export function TopicAdminView() {
                           <Cell>{p.model}</Cell>
                           <Cell>{p.inputUsdPer1m}</Cell>
                           <Cell>{p.outputUsdPer1m}</Cell>
+                          <Cell>{p.cachedInputUsdPer1m ?? "—"}</Cell>
                           <Cell>
                             <Button
                               size="sm"
@@ -787,6 +1072,7 @@ export function TopicAdminView() {
                       <tr>
                         <Head>{t("topicAdmin.source")}</Head>
                         <Head>{t("topicAdmin.unit_price")}</Head>
+                        <Head />
                       </tr>
                     </thead>
                     <tbody>
@@ -794,6 +1080,17 @@ export function TopicAdminView() {
                         <Row key={p.source}>
                           <Cell>{p.source}</Cell>
                           <Cell>{p.unitCostUsd}</Cell>
+                          <Cell>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() =>
+                                deleteSourcePrice.mutate({ source: p.source })
+                              }
+                            >
+                              {t("topicAdmin.delete")}
+                            </Button>
+                          </Cell>
                         </Row>
                       ))}
                     </tbody>
@@ -921,41 +1218,69 @@ export function TopicAdminView() {
                   {t("topicAdmin.audit_empty")}
                 </p>
               ) : (
-                <TableWrap>
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr>
-                        <Head>{t("topicAdmin.time")}</Head>
-                        <Head>{t("topicAdmin.audit_action")}</Head>
-                        <Head>{t("topicAdmin.audit_resource")}</Head>
-                        <Head>{t("topicAdmin.audit_actor")}</Head>
-                        <Head>{t("topicAdmin.audit_meta")}</Head>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(auditLogs.data ?? []).map((a) => (
-                        <Row key={a.id}>
-                          <Cell className="whitespace-nowrap">
-                            {formatViDateTime(a.createdAt)}
-                          </Cell>
-                          <Cell>{a.action}</Cell>
-                          <Cell>
-                            {a.resourceType} {a.resourceId ?? ""}
-                          </Cell>
-                          <Cell className="max-w-32 truncate">
-                            {a.actorUserId ?? ""}
-                          </Cell>
-                          <Cell className="max-w-64 break-all text-xs">
-                            {JSON.stringify(a.metadata ?? {})}
-                          </Cell>
-                        </Row>
-                      ))}
-                    </tbody>
-                  </table>
-                </TableWrap>
+                <>
+                  <div className="mb-2 flex gap-2">
+                    {auditBefore !== undefined ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setAuditBefore(undefined)}
+                      >
+                        {t("topicAdmin.audit_first_page")}
+                      </Button>
+                    ) : null}
+                    {(auditLogs.data ?? []).length >= 100 ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          setAuditBefore(auditLogs.data!.at(-1)!.id)
+                        }
+                      >
+                        {t("topicAdmin.audit_next_page")}
+                      </Button>
+                    ) : null}
+                  </div>
+                  <TableWrap>
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr>
+                          <Head>{t("topicAdmin.time")}</Head>
+                          <Head>{t("topicAdmin.audit_action")}</Head>
+                          <Head>{t("topicAdmin.audit_resource")}</Head>
+                          <Head>{t("topicAdmin.audit_actor")}</Head>
+                          <Head>{t("topicAdmin.audit_meta")}</Head>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(auditLogs.data ?? []).map((a) => (
+                          <Row key={a.id}>
+                            <Cell className="whitespace-nowrap">
+                              {formatViDateTime(a.createdAt)}
+                            </Cell>
+                            <Cell>{a.action}</Cell>
+                            <Cell>
+                              {a.resourceType} {a.resourceId ?? ""}
+                            </Cell>
+                            <Cell className="max-w-32 truncate">
+                              {a.actorUserId ?? ""}
+                            </Cell>
+                            <Cell className="max-w-64 break-all text-xs">
+                              {JSON.stringify(a.metadata ?? {})}
+                            </Cell>
+                          </Row>
+                        ))}
+                      </tbody>
+                    </table>
+                  </TableWrap>
+                </>
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="moderation" className="space-y-4">
+          <CommunityModerationView />
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-4">

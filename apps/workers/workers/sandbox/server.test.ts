@@ -10,6 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@karakeep/shared/config", () => ({
   default: {
     maxAssetSizeMb: 10,
+    degradedMode: false,
+    database: { walMode: false, cacheSizeMb: 0 },
+    tracing: { enabled: false },
     sandbox: { url: "http://sandbox:4000", token: "token" },
     crawler: { numWorkers: 1, jobTimeoutSec: 60, downloadVideoTimeout: 60 },
     assetPreprocessing: { jobTimeoutSec: 60 },

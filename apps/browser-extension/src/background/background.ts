@@ -57,20 +57,20 @@ function registerContextMenus(settings: Settings) {
   removeContextMenus();
   chrome.contextMenus.create({
     id: OPEN_KARAKEEP_ID,
-    title: "Open Karakeep",
+    title: "Mở Sao Việt Bookmark",
     contexts: ["action"],
   });
 
   chrome.contextMenus.create({
     id: ADD_LINK_TO_KARAKEEP_ID,
-    title: "Add to Karakeep",
+    title: "Thêm vào Sao Việt Bookmark",
     contexts: ["link", "page", "selection", "image"],
   });
 
   if (settings?.showCountBadge) {
     chrome.contextMenus.create({
       id: VIEW_PAGE_IN_KARAKEEP,
-      title: "View this page in Karakeep",
+      title: "Xem trang này trong Sao Việt Bookmark",
       contexts: ["action", "page"],
     });
     if (settings?.useBadgeCache) {
@@ -83,13 +83,13 @@ function registerContextMenus(settings: Settings) {
 
       chrome.contextMenus.create({
         id: CLEAR_CURRENT_CACHE_ID,
-        title: "Clear Current Page Cache",
+        title: "Xoá bộ nhớ đệm trang hiện tại",
         contexts: ["action"],
       });
 
       chrome.contextMenus.create({
         id: CLEAR_ALL_CACHE_ID,
-        title: "Clear All Cache",
+        title: "Xoá toàn bộ bộ nhớ đệm",
         contexts: ["action"],
       });
     }

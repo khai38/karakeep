@@ -45,6 +45,7 @@ import BookmarkFavicon from "./BookmarkFavicon";
 import BookmarkFormattedCreatedAt from "./BookmarkFormattedCreatedAt";
 import { getDisplayDomain } from "./FooterLinkURL";
 import BookmarkOwnerIcon from "./BookmarkOwnerIcon";
+import BookmarkVisibilityBadge from "./BookmarkVisibilityBadge";
 import {
   ArchivedActionIcon,
   CARD_ICON_BUTTON_CLASS,
@@ -151,6 +152,9 @@ function BottomRow({
           {footer && (
             <div className="flex min-w-0 max-w-full pl-4">{footer}</div>
           )}
+          <span className="pl-4">
+            <BookmarkVisibilityBadge bookmark={bookmark} />
+          </span>
           <span
             suppressHydrationWarning
             className="relative block h-5 shrink-0 pl-4"
@@ -309,9 +313,9 @@ function DragHandle({
   return (
     <Tooltip delayDuration={300}>
       <TooltipTrigger asChild>
-        <div
+        <button
+          type="button"
           draggable
-          role="img"
           aria-label={t("actions.drag_to_list")}
           onDragStart={handleDragStart}
           className={cn(
@@ -321,7 +325,7 @@ function DragHandle({
           )}
         >
           <GripVertical className="size-4" />
-        </div>
+        </button>
       </TooltipTrigger>
       <TooltipPortal>
         <TooltipContent>{t("actions.drag_to_list")}</TooltipContent>
@@ -805,6 +809,7 @@ function CompactView({
           CARD_META_CLASS,
         )}
       >
+        <BookmarkVisibilityBadge bookmark={bookmark} />
         {footer}
       </div>
       {/* The widest it gets is "Sep 28, 2025". Fixed, so the rows' columns line up. */}

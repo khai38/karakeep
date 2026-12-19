@@ -20,6 +20,7 @@ export function NoteEditor({ bookmarkId }: { bookmarkId: string }) {
   // This prevents overwriting user's edits while they're typing
   useEffect(() => {
     if (bookmark && !hasUnsavedChanges) {
+      // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
       setNoteValue(bookmark.note ?? "");
     }
   }, [bookmark?.note, bookmark, hasUnsavedChanges]);

@@ -29,10 +29,10 @@ function PDFContentSection({
   bookmark: ZBookmark;
   toolbarSlot?: HTMLElement | null;
 }) {
+  const { t } = useTranslation();
   if (bookmark.content.type != BookmarkTypes.ASSET) {
     throw new Error("Invalid content type");
   }
-  const { t } = useTranslation();
 
   const initialSection = useMemo(() => {
     if (bookmark.content.type != BookmarkTypes.ASSET) {
@@ -148,6 +148,7 @@ export function AssetContentSection({
   /** Where the view controls go. Without one, they take a row of their own. */
   toolbarSlot?: HTMLElement | null;
 }) {
+  const { t } = useTranslation();
   if (bookmark.content.type != BookmarkTypes.ASSET) {
     throw new Error("Invalid content type");
   }
@@ -159,6 +160,6 @@ export function AssetContentSection({
         <PDFContentSection bookmark={bookmark} toolbarSlot={toolbarSlot} />
       );
     default:
-      return <div>Unsupported asset type</div>;
+      return <div>{t("preview.unsupported_asset_type")}</div>;
   }
 }

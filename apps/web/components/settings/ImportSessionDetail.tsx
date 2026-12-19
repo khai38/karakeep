@@ -29,7 +29,7 @@ import {
   useResumeImportSession,
 } from "@/lib/hooks/useImportSessions";
 import { useTranslation } from "@/lib/i18n/client";
-import { formatDistanceToNow } from "date-fns";
+import { formatRelativeTime } from "@/lib/date-format";
 import {
   AlertCircle,
   Archive,
@@ -243,7 +243,7 @@ export default function ImportSessionDetail({
 }: {
   sessionId: string;
 }) {
-  const { t: tRaw } = useTranslation();
+  const { t: tRaw, i18n } = useTranslation();
   const t = tRaw as SimpleTFunction;
   const router = useRouter();
   const [filter, setFilter] = useState<FilterType>("all");
@@ -334,9 +334,7 @@ export default function ImportSessionDetail({
       <PageHeader
         title={stats.name}
         description={t("settings.import_sessions.created_at", {
-          time: formatDistanceToNow(stats.createdAt, {
-            addSuffix: true,
-          }),
+          time: formatRelativeTime(stats.createdAt, i18n.language),
         })}
         actions={
           <Badge className={`${getStatusColor(stats.status)} hover:bg-inherit`}>

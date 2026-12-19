@@ -32,8 +32,6 @@ import {
   SettingsSection,
 } from "./SettingsPage";
 
-const IMPORT_HELP_URL = "https://docs.karakeep.com/help/import";
-
 const IMPORT_PROVIDERS: {
   source: ImportSource;
   /** Names of other products, these aren't translated. */
@@ -41,7 +39,7 @@ const IMPORT_PROVIDERS: {
   accept: string;
 }[] = [
   { source: "html", name: "HTML", accept: ".html" },
-  { source: "karakeep", name: "Karakeep", accept: ".json" },
+  { source: "karakeep", name: "Sao Việt Bookmark", accept: ".json" },
   { source: "instapaper", name: "Instapaper", accept: ".csv" },
   { source: "linkwarden", name: "Linkwarden", accept: ".json" },
   { source: "matter", name: "Matter", accept: ".csv" },
@@ -74,7 +72,7 @@ function ExportSection() {
         ?.match(/filename\*?=(?:UTF-8''|")?([^"]+)/i);
       const filename = match
         ? match[1]
-        : `karakeep-export-${new Date().toISOString()}.${format}`;
+        : `saoviet-bookmark-export-${new Date().toISOString()}.${format}`;
       return { blob: res.blob(), filename };
     },
     enabled: false,
@@ -182,15 +180,7 @@ function ImportProviderRow({
             {t("settings.import.invalid_file", { name })}
           </p>
           <p className="pl-6 text-muted-foreground">
-            {t("settings.import.invalid_file_expected", { format: accept })}{" "}
-            <a
-              href={IMPORT_HELP_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-foreground underline underline-offset-4"
-            >
-              {t("settings.import.invalid_file_help")}
-            </a>
+            {t("settings.import.invalid_file_expected", { format: accept })}
           </p>
         </div>
       )}

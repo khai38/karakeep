@@ -22,11 +22,10 @@ export default function ErrorFallback() {
 
         <div className="space-y-4">
           <h1 className="text-balance text-2xl font-semibold text-foreground">
-            Oops! Something went wrong
+            {t("errors.unexpected_title")}
           </h1>
           <p className="text-pretty leading-relaxed text-muted-foreground">
-            We&apos;re sorry, but an unexpected error occurred. Please try again
-            or contact support if the issue persists.
+            {t("errors.unexpected_desc")}
           </p>
         </div>
 

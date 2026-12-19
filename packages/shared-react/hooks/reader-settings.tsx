@@ -59,6 +59,7 @@ export function useReaderSettings(options: UseReaderSettingsOptions) {
 
   // Load local overrides on mount
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setLocalOverrides(getLocalOverrides());
   }, [getLocalOverrides]);
 
@@ -77,6 +78,7 @@ export function useReaderSettings(options: UseReaderSettingsOptions) {
         (pendingServerSave.fontFamily === undefined ||
           serverSettings.readerFontFamily === pendingServerSave.fontFamily);
       if (serverMatches) {
+        // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
         setPendingServerSave(null);
       }
     }

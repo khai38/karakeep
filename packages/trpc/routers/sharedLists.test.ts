@@ -939,6 +939,7 @@ describe("Shared Lists", () => {
       const bookmark = await ownerApi.bookmarks.createBookmark({
         type: BookmarkTypes.TEXT,
         text: "Shared bookmark",
+        visibility: "private",
       });
 
       await ownerApi.lists.addToList({
@@ -1452,6 +1453,7 @@ describe("Shared Lists", () => {
       const bookmark = await ownerApi.bookmarks.createBookmark({
         type: BookmarkTypes.TEXT,
         text: "Shared bookmark",
+        visibility: "private",
       });
 
       await ownerApi.lists.addToList({
@@ -1937,6 +1939,7 @@ describe("Shared Lists", () => {
       const bookmark = await thirdUserApi.bookmarks.createBookmark({
         type: BookmarkTypes.TEXT,
         text: "Someone else's bookmark",
+        visibility: "private",
       });
 
       // Editor should not be able to add someone else's bookmark
@@ -2309,6 +2312,7 @@ describe("Shared Lists", () => {
       const bookmark = await ownerApi.bookmarks.createBookmark({
         type: BookmarkTypes.TEXT,
         text: "Test bookmark",
+        visibility: "private",
       });
 
       await ownerApi.lists.addToList({

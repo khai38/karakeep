@@ -1,4 +1,5 @@
 "use client";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { sendVerificationEmail, verifyEmail } from "@/lib/auth/client";
+import { useTranslation } from "@/lib/i18n/client";
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle, Loader2, XCircle } from "lucide-react";
 
@@ -21,6 +23,7 @@ import {
 } from "@karakeep/shared/utils/redirectUrl";
 
 export default function VerifyEmailPage() {
+  const { t } = useTranslation();
   const searchParams = useSearchParams();
   const router = useRouter();
   const [status, setStatus] = useState<"loading" | "success" | "error">(
@@ -43,25 +46,18 @@ export default function VerifyEmailPage() {
     onSuccess: () => {
       setStatus("success");
       if (isMobileAppRedirect(redirectUrl)) {
-        setMessage(
-          "Your email has been successfully verified! Redirecting to the app...",
-        );
+        setMessage(t("auth.verify.success_mobile"));
         // Redirect to mobile app after a brief delay
         setTimeout(() => {
           window.location.href = redirectUrl;
         }, 1500);
       } else {
-        setMessage(
-          "Your email has been successfully verified! You can now sign in.",
-        );
+        setMessage(t("auth.verify.success"));
       }
     },
     onError: (error) => {
       setStatus("error");
-      setMessage(
-        error.message ||
-          "Failed to verify email. The link may be invalid or expired.",
-      );
+      setMessage(error.message || t("auth.verify.failed"));
     },
   });
 
@@ -73,12 +69,10 @@ export default function VerifyEmailPage() {
       }
     },
     onSuccess: () => {
-      setMessage(
-        "A new verification email has been sent to your email address.",
-      );
+      setMessage(t("auth.verify.resend_sent"));
     },
     onError: (error) => {
-      setMessage(error.message || "Failed to resend verification email.");
+      setMessage(error.message || t("auth.verify.resend_failed"));
     },
   });
 
@@ -89,8 +83,9 @@ export default function VerifyEmailPage() {
       verifyEmailMutation.mutate(token);
     } else {
       setStatus("error");
-      setMessage("Invalid verification link. Missing token.");
+      setMessage(t("auth.verify.invalid_link"));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   const handleResendEmail = () => {
@@ -110,16 +105,19 @@ export default function VerifyEmailPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+    <div className="relative flex min-h-screen items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+      <div className="absolute right-4 top-4">
+        <LanguageSwitcher />
+      </div>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-xl font-semibold">
-            Email verification
+            {t("auth.verify.title")}
           </CardTitle>
           <CardDescription>
-            {status === "loading" && "Verifying your email address..."}
-            {status === "success" && "Email verified successfully!"}
-            {status === "error" && "Verification failed"}
+            {status === "loading" && t("auth.verify.loading")}
+            {status === "success" && t("auth.verify.success_title")}
+            {status === "error" && t("auth.verify.error_title")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -140,7 +138,9 @@ export default function VerifyEmailPage() {
                 </AlertDescription>
               </Alert>
               <Button onClick={handleSignIn} className="w-full">
-                {isMobileRedirect ? "Open app" : "Sign in"}
+                {isMobileRedirect
+                  ? t("auth.verify.open_app")
+                  : t("auth.verify.signin")}
               </Button>
             </>
           )}
@@ -166,10 +166,10 @@ export default function VerifyEmailPage() {
                     {resendEmailMutation.isPending ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Sending...
+                        {t("auth.verify.sending")}
                       </>
                     ) : (
-                      "Resend verification email"
+                      t("auth.verify.resend")
                     )}
                   </Button>
                 )}
@@ -178,7 +178,7 @@ export default function VerifyEmailPage() {
                   variant="ghost"
                   className="w-full"
                 >
-                  Back to sign in
+                  {t("auth.verify.back")}
                 </Button>
               </div>
             </>

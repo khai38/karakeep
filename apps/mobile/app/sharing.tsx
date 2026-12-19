@@ -153,6 +153,7 @@ export default function Sharing() {
 
   useEffect(() => {
     if (mode.type !== "idle") {
+      // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
       setShowIdleEscapeHatch(false);
       return;
     }

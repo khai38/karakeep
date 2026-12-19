@@ -99,7 +99,7 @@ const allEnv = z.object({
   SEMANTIC_SEARCH_ENABLED: stringBool("true"),
   INFERENCE_JOB_TIMEOUT_SEC: z.coerce.number().default(30),
   INFERENCE_FETCH_TIMEOUT_SEC: z.coerce.number().default(300),
-  INFERENCE_TEXT_MODEL: z.string().default("gpt-6-luna"),
+  INFERENCE_TEXT_MODEL: z.string().optional(),
   INFERENCE_IMAGE_MODEL: z.string().default("gpt-4o-mini"),
   EMBEDDING_ENABLE_AUTO_INDEXING: optionalStringBool(),
   EMBEDDING_OPENAI_API_KEY: z.string().optional(),
@@ -224,7 +224,7 @@ const allEnv = z.object({
   // Build only flag
   SERVER_VERSION: z.string().optional(),
   CHANGELOG_VERSION: z.string().optional(),
-  DISABLE_NEW_RELEASE_CHECK: stringBool("false"),
+  DISABLE_NEW_RELEASE_CHECK: stringBool("true"),
 
   // A flag to detect if the user is running in the old separete containers setup
   USING_LEGACY_SEPARATE_CONTAINERS: stringBool("false"),
@@ -381,6 +381,10 @@ const allEnv = z.object({
 });
 
 const serverConfigSchema = allEnv.transform((val, ctx) => {
+  const inferenceTextModel =
+    val.INFERENCE_TEXT_MODEL ??
+    (val.OPENAI_BASE_URL ? val.TOPICSCANNER_LLM_MODEL : undefined) ??
+    "gpt-6-luna";
   const obj = {
     port: val.PORT,
     workers: {
@@ -439,7 +443,7 @@ const serverConfigSchema = allEnv.transform((val, ctx) => {
     topics: {
       defaultMonthlyBudgetUsd: val.TOPICSCANNER_MONTHLY_BUDGET_USD,
       timezone: val.TOPICSCANNER_TIMEZONE,
-      llmModel: val.TOPICSCANNER_LLM_MODEL ?? val.INFERENCE_TEXT_MODEL,
+      llmModel: val.TOPICSCANNER_LLM_MODEL ?? inferenceTextModel,
       llmMaxOutputTokens: val.TOPICSCANNER_LLM_MAX_OUTPUT_TOKENS,
       llmReasoningEffort: val.TOPICSCANNER_LLM_REASONING_EFFORT,
       searxngUrl: val.SEARXNG_URL,
@@ -459,8 +463,8 @@ const serverConfigSchema = allEnv.transform((val, ctx) => {
       openAIImageReasoningEffort: val.OPENAI_IMAGE_REASONING_EFFORT,
       ollamaBaseUrl: val.OLLAMA_BASE_URL,
       ollamaKeepAlive: val.OLLAMA_KEEP_ALIVE,
-      chatModel: val.CHAT_MODEL ?? val.INFERENCE_TEXT_MODEL,
-      textModel: val.INFERENCE_TEXT_MODEL,
+      chatModel: val.CHAT_MODEL ?? inferenceTextModel,
+      textModel: inferenceTextModel,
       imageModel: val.INFERENCE_IMAGE_MODEL,
       inferredTagLang: val.INFERENCE_LANG,
       contextLength: val.INFERENCE_CONTEXT_LENGTH,

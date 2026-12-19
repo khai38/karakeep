@@ -18,11 +18,11 @@ export default function ServerAddress() {
   const { colors } = useColorScheme();
   const { settings, setSettings } = useAppSettings();
   const [address, setAddress] = useState(
-    settings.address ?? "https://cloud.karakeep.com",
+    settings.address ?? "https://topic.aisaoviet.com",
   );
   const [error, setError] = useState<string | undefined>();
   const allowLeave = useDiscardGuard(
-    address !== (settings.address ?? "https://cloud.karakeep.com"),
+    address !== (settings.address ?? "https://topic.aisaoviet.com"),
   );
 
   // Custom headers state
@@ -119,7 +119,7 @@ export default function ServerAddress() {
         <GroupedSection header={t("headers.server_address")}>
           <Input
             accessibilityLabel={t("server_address.address_label")}
-            placeholder="https://cloud.karakeep.com"
+            placeholder="https://topic.aisaoviet.com"
             value={address}
             onChangeText={(text) => {
               setAddress(text);

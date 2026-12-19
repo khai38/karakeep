@@ -761,10 +761,12 @@ describe("Bookmark Routes", () => {
     const user1Bookmark = await apiCallers[0].bookmarks.createBookmark({
       type: BookmarkTypes.LINK,
       url: "https://google.com",
+      visibility: "private",
     });
     const user2Bookmark = await apiCallers[1].bookmarks.createBookmark({
       type: BookmarkTypes.LINK,
       url: "https://google.com",
+      visibility: "private",
     });
 
     // All interactions with the wrong user should fail
@@ -1199,6 +1201,7 @@ describe("Bookmark Routes", () => {
       const bookmark = await api.createBookmark({
         url: "https://example.com/article",
         type: BookmarkTypes.LINK,
+        visibility: "private",
       });
       await db
         .update(bookmarkLinks)
@@ -1921,6 +1924,7 @@ describe("Bookmark Routes", () => {
       const bookmark = await ownerApi.bookmarks.createBookmark({
         url: "https://example.com/private-article",
         type: BookmarkTypes.LINK,
+        visibility: "private",
       });
 
       // Unauthorized user tries to save reading progress

@@ -1244,16 +1244,18 @@ async function enqueuePostCrawlJobs(
 
   // Enqueue openai job (if not set, assume it's true for backward compatibility)
   if (job.data.runInference !== false) {
+    const shouldTag = serverConfig.inference.enableAutoTagging;
+    const shouldSummarize = serverConfig.inference.enableAutoSummarization;
     if (serverConfig.embedding.enableAutoIndexing) {
       await EmbeddingsQueue.enqueue(
         {
           bookmarkId,
           type: "embed",
-          runTaggingOnComplete: true,
+          runTaggingOnComplete: shouldTag,
         },
         enqueueOpts,
       );
-    } else {
+    } else if (shouldTag) {
       await OpenAIQueue.enqueue(
         {
           bookmarkId,
@@ -1262,13 +1264,15 @@ async function enqueuePostCrawlJobs(
         enqueueOpts,
       );
     }
-    await OpenAIQueue.enqueue(
-      {
-        bookmarkId,
-        type: "summarize",
-      },
-      enqueueOpts,
-    );
+    if (shouldSummarize) {
+      await OpenAIQueue.enqueue(
+        {
+          bookmarkId,
+          type: "summarize",
+        },
+        enqueueOpts,
+      );
+    }
   }
 
   // Update the search index

@@ -701,6 +701,34 @@
       "when": 1797635689113,
       "tag": "0099_v6_topic_scanner_domain",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "6",
+      "when": 1797672744497,
+      "tag": "0100_model_price_cached_input",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "6",
+      "when": 1797672798696,
+      "tag": "0101_topic_rate_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "6",
+      "when": 1797673625858,
+      "tag": "0102_community_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "6",
+      "when": 1797674200000,
+      "tag": "0103_related_news",
+      "breakpoints": true
     }
   ]
 }

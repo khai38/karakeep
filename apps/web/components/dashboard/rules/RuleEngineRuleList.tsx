@@ -6,6 +6,7 @@ import { toast } from "@/components/ui/sonner";
 import { Switch } from "@/components/ui/switch";
 import { useClientConfig } from "@/lib/clientConfig";
 import { Edit, Trash2 } from "lucide-react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { RuleEngineRule } from "@karakeep/shared/types/rules";
@@ -82,7 +83,7 @@ export default function RuleList({
                   <span className="flex items-center">
                     <span className="mr-1">Trigger:</span>
                     <span className="font-medium">
-                      {formatEventType(rule.event.type)}
+                      {formatEventType(rule.event.type, t)}
                     </span>
                   </span>
                   <span className="mx-2">•</span>
@@ -148,22 +149,22 @@ export default function RuleList({
   );
 }
 
-function formatEventType(type: string): string {
+function formatEventType(type: string, t: TFunction): string {
   switch (type) {
     case "bookmarkAdded":
-      return "Bookmark Added";
+      return t("rules.event_bookmark_added");
     case "tagAdded":
-      return "Tag Added";
+      return t("rules.event_tag_added");
     case "tagRemoved":
-      return "Tag Removed";
+      return t("rules.event_tag_removed");
     case "addedToList":
-      return "Added to List";
+      return t("rules.event_added_to_list");
     case "removedFromList":
-      return "Removed from List";
+      return t("rules.event_removed_from_list");
     case "favourited":
-      return "Favourited";
+      return t("rules.event_favourited");
     case "archived":
-      return "Archived";
+      return t("rules.event_archived");
     default:
       return type;
   }

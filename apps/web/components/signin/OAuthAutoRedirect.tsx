@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "@/lib/auth/client";
 import { useClientConfig } from "@/lib/clientConfig";
@@ -22,23 +22,19 @@ export default function OAuthAutoRedirect({
     !!oauthProviderId &&
     !hasError;
 
-  const [isRedirecting, setIsRedirecting] = useState(shouldRedirect);
-
   useEffect(() => {
     if (shouldRedirect) {
       signIn(oauthProviderId, {
         callbackUrl: redirectUrl,
       });
-    } else {
-      setIsRedirecting(false);
     }
   }, [shouldRedirect, oauthProviderId, redirectUrl]);
 
-  if (isRedirecting) {
+  if (shouldRedirect) {
     return (
       <div className="flex justify-center p-8">
         <span className="text-muted-foreground">
-          Redirecting to login provider...
+          Đang chuyển hướng đến nhà cung cấp đăng nhập...
         </span>
       </div>
     );

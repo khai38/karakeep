@@ -185,6 +185,16 @@ export const zBookmarkSourceSchema = z.enum([
 ]);
 export type ZBookmarkSource = z.infer<typeof zBookmarkSourceSchema>;
 
+export const zVisibilitySchema = z.enum(["private", "community"]);
+export type ZVisibility = z.infer<typeof zVisibilitySchema>;
+
+export const zBookmarkAuthorSchema = z.object({
+  id: z.string(),
+  name: z.string().nullable(),
+  image: z.string().nullable(),
+});
+export type ZBookmarkAuthor = z.infer<typeof zBookmarkAuthorSchema>;
+
 export const zBareBookmarkSchema = z.object({
   id: z.string(),
   // This is optional for backwards compatibility
@@ -201,6 +211,8 @@ export const zBareBookmarkSchema = z.object({
   summary: z.string().nullish(),
   source: zBookmarkSourceSchema.nullish(),
   userId: z.string(),
+  visibility: zVisibilitySchema.optional(),
+  communityHiddenAt: z.date().nullish(),
 });
 
 export type ZBareBookmark = z.infer<typeof zBareBookmarkSchema>;
@@ -210,6 +222,7 @@ export const zBookmarkSchema = zBareBookmarkSchema.extend(
     tags: z.array(zBookmarkTagSchema),
     content: zBookmarkContentSchema,
     assets: z.array(zAssetSchema),
+    author: zBookmarkAuthorSchema.nullish(),
   }).shape,
 );
 export type ZBookmark = z.infer<typeof zBookmarkSchema>;
@@ -259,6 +272,9 @@ export const zNewBookmarkRequestSchema = z.intersection(
     // Deprecated
     importSessionId: z.string().optional(),
     source: zBookmarkSourceSchema.optional(),
+    // Defaults to "community" for new saves so saved bookmarks are shared
+    // read-only with other signed-in users; pass "private" to opt out.
+    visibility: zVisibilitySchema.optional(),
   }),
   z.discriminatedUnion("type", [
     z.object({
@@ -335,6 +351,7 @@ export const zUpdateBookmarksRequestSchema = z.object({
 
   // Asset specific fields (optional)
   assetContent: z.string().nullish(),
+  visibility: zVisibilitySchema.optional(),
 });
 export type ZUpdateBookmarksRequest = z.infer<
   typeof zUpdateBookmarksRequestSchema

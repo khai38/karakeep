@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { formatLocalDate } from "@/lib/date-format";
+import { useClientValue } from "@/lib/hooks/use-client-value";
 import { useTranslation } from "@/lib/i18n/client";
 
 /**
@@ -19,11 +19,10 @@ export default function FormattedDate({
   formatStr?: string;
 }) {
   const { i18n } = useTranslation();
-  const [formatted, setFormatted] = useState("");
-
-  useEffect(() => {
-    setFormatted(date ? formatLocalDate(date, formatStr, i18n.language) : "");
-  }, [date, formatStr, i18n.language]);
+  const formatted = useClientValue(
+    () => (date ? formatLocalDate(date, formatStr, i18n.language) : ""),
+    "",
+  );
 
   return <>{formatted}</>;
 }

@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { useState, useSyncExternalStore } from "react";
 import { toast } from "@/components/ui/sonner";
+import { useTranslation } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "./button";
+
+const subscribeNoop = () => () => undefined;
 
 export default function CopyBtn({
   className,
@@ -12,13 +16,14 @@ export default function CopyBtn({
   className?: string;
   getStringToCopy: () => string;
 }) {
+  const { t } = useTranslation();
   const [copyOk, setCopyOk] = React.useState(false);
-  const [disabled, setDisabled] = React.useState(false);
-  useEffect(() => {
-    if (!navigator || !navigator.clipboard) {
-      setDisabled(true);
-    }
-  });
+  const clipboardAvailable = useSyncExternalStore(
+    subscribeNoop,
+    () => typeof navigator !== "undefined" && !!navigator.clipboard,
+    () => false,
+  );
+  const disabled = !clipboardAvailable;
 
   const handleClick = async () => {
     await navigator.clipboard.writeText(getStringToCopy());
@@ -33,7 +38,7 @@ export default function CopyBtn({
       className={className}
       onClick={handleClick}
       disabled={disabled}
-      title={disabled ? "Copying is only available over https" : undefined}
+      title={disabled ? t("errors.copy_requires_https") : undefined}
     >
       {copyOk ? <Check /> : <Copy />}
     </button>

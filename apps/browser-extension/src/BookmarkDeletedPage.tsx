@@ -9,7 +9,7 @@ export default function BookmarkDeletedPage() {
       <div className="flex flex-col gap-1">
         <p className="text-base font-semibold">Bookmark deleted</p>
         <p className="text-sm text-muted-foreground">
-          This page was removed from your Karakeep.
+          Trang này đã bị xóa khỏi Sao Việt Bookmark.
         </p>
       </div>
     </div>

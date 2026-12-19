@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { ActionButton } from "@/components/ui/action-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,10 +28,6 @@ import { z } from "zod";
 
 import { useUpdateTag } from "@karakeep/shared-react/hooks/tags";
 
-const formSchema = z.object({
-  name: z.string().trim().min(1, "Tag name is required"),
-});
-
 export function RenameTagModal({
   tag,
   open,
@@ -42,6 +38,10 @@ export function RenameTagModal({
   setOpen: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const formSchema = useMemo(
+    () => z.object({ name: z.string().trim().min(1, t("tags.name_required")) }),
+    [t],
+  );
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),

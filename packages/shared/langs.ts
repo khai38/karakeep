@@ -30,7 +30,7 @@ export const langNameMappings: Record<string, string> = {
   sv: "Swedish",
   tr: "Turkish",
   uk: "Ukrainian",
-  vi: "Vietnamese",
+  vi: "Tiếng Việt",
 };
 
 export const supportedLangs = Object.keys(langNameMappings);

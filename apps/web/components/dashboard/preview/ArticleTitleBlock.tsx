@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { formatLocalDate } from "@/lib/date-format";
+import { useClientValue } from "@/lib/hooks/use-client-value";
 import { useTranslation } from "@/lib/i18n/client";
 import { useReaderSettings } from "@/lib/readerSettings";
 import { cn } from "@/lib/utils";
@@ -49,15 +50,14 @@ export function useReadingMinutes(bookmarkId: string, enabled = true) {
 /** Set after mount, as the server doesn't know the reader's timezone. */
 function useLocalDay(date: Date | null | undefined) {
   const { i18n } = useTranslation();
-  const [day, setDay] = useState("");
   const time = date?.getTime();
-  useEffect(() => {
-    setDay(
+  const day = useClientValue(
+    () =>
       time === undefined
         ? ""
         : formatLocalDate(new Date(time), "PP", i18n.language),
-    );
-  }, [time, i18n.language]);
+    "",
+  );
   return day;
 }
 

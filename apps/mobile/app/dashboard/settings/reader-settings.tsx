@@ -83,10 +83,12 @@ export default function ReaderSettingsPage() {
 
   // Sync display values with effective settings
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setDisplayFontSize(effectiveFontSize);
   }, [effectiveFontSize]);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setDisplayLineHeight(effectiveLineHeight);
   }, [effectiveLineHeight]);
 

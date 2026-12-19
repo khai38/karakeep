@@ -17,7 +17,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { formatDistanceToNow } from "date-fns";
+import { formatRelativeTime } from "@/lib/date-format";
 import { Mail, MailX, UserPlus } from "lucide-react";
 
 import { useTRPC } from "@karakeep/shared-react/trpc";
@@ -27,7 +27,7 @@ import { AdminCard } from "./AdminCard";
 import CreateInviteDialog from "./CreateInviteDialog";
 
 export default function InvitesList() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const api = useTRPC();
   const queryClient = useQueryClient();
   const { data: invites } = useSuspenseQuery(api.invites.list.queryOptions());
@@ -36,14 +36,16 @@ export default function InvitesList() {
     api.invites.revoke.mutationOptions({
       onSuccess: () => {
         toast({
-          description: "Invite revoked successfully",
+          description: t("admin.toasts.invite_revoked"),
         });
         queryClient.invalidateQueries(api.invites.list.pathFilter());
       },
       onError: (e) => {
         toast({
           variant: "destructive",
-          description: `Failed to revoke invite: ${e.message}`,
+          description: t("admin.toasts.invite_revoke_failed", {
+            error: e.message,
+          }),
         });
       },
     }),
@@ -53,14 +55,16 @@ export default function InvitesList() {
     api.invites.resend.mutationOptions({
       onSuccess: () => {
         toast({
-          description: "Invite resent successfully",
+          description: t("admin.toasts.invite_resent"),
         });
         queryClient.invalidateQueries(api.invites.list.pathFilter());
       },
       onError: (e) => {
         toast({
           variant: "destructive",
-          description: `Failed to resend invite: ${e.message}`,
+          description: t("admin.toasts.invite_resend_failed", {
+            error: e.message,
+          }),
         });
       },
     }),
@@ -77,10 +81,10 @@ export default function InvitesList() {
       ) : (
         <Table>
           <TableHeader className="bg-gray-200 dark:bg-muted">
-            <TableHead>Email</TableHead>
+            <TableHead>{t("admin.invites.email")}</TableHead>
             <TableHead>{t("admin.invites.invited_by")}</TableHead>
-            <TableHead>Created</TableHead>
-            <TableHead>Actions</TableHead>
+            <TableHead>{t("admin.invites.created")}</TableHead>
+            <TableHead>{t("admin.invites.actions")}</TableHead>
           </TableHeader>
           <TableBody>
             {inviteList.map((invite) => (
@@ -88,9 +92,10 @@ export default function InvitesList() {
                 <TableCell className="py-2">{invite.email}</TableCell>
                 <TableCell className="py-2">{invite.invitedBy.name}</TableCell>
                 <TableCell className="py-2">
-                  {formatDistanceToNow(new Date(invite.createdAt), {
-                    addSuffix: true,
-                  })}
+                  {formatRelativeTime(
+                    new Date(invite.createdAt),
+                    i18n.language,
+                  )}
                 </TableCell>
                 <TableCell className="flex gap-1 py-2">
                   {

@@ -468,11 +468,16 @@ export function getSystemLanguage(): SupportedLanguage {
  * Resolve the effective app language: an explicit user override ("system"
  * means follow the OS), otherwise the OS language.
  */
+export const DEFAULT_LANGUAGE = "vi" satisfies SupportedLanguage;
+
 export function resolveAppLanguage(
   override: string | undefined,
   systemLanguage: SupportedLanguage = getSystemLanguage(),
 ): SupportedLanguage {
-  if (!override || override === "system") {
+  if (!override) {
+    return DEFAULT_LANGUAGE;
+  }
+  if (override === "system") {
     return systemLanguage;
   }
   return isSupportedLanguage(override) ? override : FALLBACK_LANGUAGE;
@@ -480,7 +485,7 @@ export function resolveAppLanguage(
 
 export const i18n = i18next.createInstance();
 
-const initialLanguage = getSystemLanguage();
+const initialLanguage = DEFAULT_LANGUAGE;
 
 // i18next runs on the BCP-47 tags, so its plural rules and `i18n.language`
 // work. It starts with only English and the system language; the others

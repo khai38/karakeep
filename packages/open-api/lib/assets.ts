@@ -93,7 +93,7 @@ registry.registerPath({
     },
     307: {
       description:
-        "Temporary redirect to a presigned S3 URL when direct downloads are enabled. Follow it without forwarding Karakeep credentials.",
+        "Temporary redirect to a presigned S3 URL when direct downloads are enabled. Follow it without forwarding Sao Việt Bookmark credentials.",
     },
     401: UnauthorizedResponse,
   },

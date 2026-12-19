@@ -67,16 +67,11 @@ function useDropTarget(listId: string, listName: string) {
       try {
         await addToList({ bookmarkId, listId });
         toast({
-          description: t("lists.add_to_list_success", {
-            list: listName,
-            defaultValue: `Added to "${listName}"`,
-          }),
+          description: t("lists.add_to_list_success", { list: listName }),
         });
       } catch {
         toast({
-          description: t("common.something_went_wrong", {
-            defaultValue: "Something went wrong",
-          }),
+          description: t("common.something_went_wrong"),
           variant: "destructive",
         });
       }
@@ -222,6 +217,7 @@ export default function AllLists({
   // Auto-open shared lists if viewing one
   useEffect(() => {
     if (isViewingSharedList && !sharedListsOpen) {
+      // oxlint-disable-next-line react/set-state-in-effect -- opens the section when landing on a shared list
       setSharedListsOpen(true);
     }
   }, [isViewingSharedList, sharedListsOpen]);

@@ -17,6 +17,7 @@ export default function ServerAddressPage() {
   const [serverAddress, setServerAddress] = useState(settings.address);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setServerAddress(settings.address);
   }, [settings.address]);
 
@@ -27,6 +28,7 @@ export default function ServerAddressPage() {
 
   // Update headers when settings change (e.g., when loaded from storage)
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setHeaders(
       Object.entries(settings.customHeaders || {}).map(([key, value]) => ({
         key,
@@ -109,7 +111,7 @@ export default function ServerAddressPage() {
           id="address"
           name="address"
           value={serverAddress}
-          placeholder="https://cloud.karakeep.com"
+          placeholder="https://topic.aisaoviet.com"
           autoComplete="url"
           autoFocus
           onChange={(e) => {
@@ -118,8 +120,8 @@ export default function ServerAddressPage() {
           }}
         />
         <p className="text-xs text-muted-foreground">
-          Use https://cloud.karakeep.com for Karakeep Cloud, or the address of
-          your self-hosted instance.
+          Use https://topic.aisaoviet.com for Sao Việt Bookmark, or the address
+          of your self-hosted instance.
         </p>
       </section>
 

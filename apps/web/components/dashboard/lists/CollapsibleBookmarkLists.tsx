@@ -111,6 +111,7 @@ function ListItem({
     const ids = persistOpenState
       ? readOpenListIdsFromStorage()
       : new Set<string>();
+    // oxlint-disable-next-line react/set-state-in-effect -- restores localStorage state after hydration
     setOpen(
       (curr) =>
         curr ||

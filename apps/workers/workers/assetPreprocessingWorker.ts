@@ -482,16 +482,18 @@ async function run(req: DequeuedJob<AssetPreprocessingRequest>) {
     groupId: bookmark.userId,
   };
   if (!isFixMode || anythingChanged) {
+    const shouldTag = serverConfig.inference.enableAutoTagging;
+    const shouldSummarize = serverConfig.inference.enableAutoSummarization;
     if (serverConfig.embedding.enableAutoIndexing) {
       await EmbeddingsQueue.enqueue(
         {
           bookmarkId,
           type: "embed",
-          runTaggingOnComplete: true,
+          runTaggingOnComplete: shouldTag,
         },
         enqueueOpts,
       );
-    } else {
+    } else if (shouldTag) {
       await OpenAIQueue.enqueue(
         {
           bookmarkId,
@@ -500,13 +502,15 @@ async function run(req: DequeuedJob<AssetPreprocessingRequest>) {
         enqueueOpts,
       );
     }
-    await OpenAIQueue.enqueue(
-      {
-        bookmarkId,
-        type: "summarize",
-      },
-      enqueueOpts,
-    );
+    if (shouldSummarize) {
+      await OpenAIQueue.enqueue(
+        {
+          bookmarkId,
+          type: "summarize",
+        },
+        enqueueOpts,
+      );
+    }
 
     // Update the search index
     await triggerSearchReindex(bookmarkId, enqueueOpts);

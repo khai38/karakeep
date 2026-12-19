@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
+  Globe,
+  Lock,
   BookOpen,
   ChevronDown,
   Download,
@@ -28,6 +30,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { CardHeading } from "@/components/topics/CardHeading";
+import { RelatedNewsSection } from "@/components/topics/RelatedNewsSection";
 import {
   Dialog,
   DialogContent,
@@ -131,6 +134,7 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
   const [shareIds, setShareIds] = useState<string[]>([]);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [queriesOpen, setQueriesOpen] = useState(false);
+  const [selectedScanId, setSelectedScanId] = useState<number | null>(null);
   const [queriesText, setQueriesText] = useState("");
   const markedSeenRef = useRef<string | null>(null);
 
@@ -155,6 +159,22 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
     trpc.topics.scanSummary.queryOptions(
       { scan_id: summaryScanId ?? 0 },
       { enabled: Boolean(summaryScanId) },
+    ),
+  );
+
+  const scanHistory = useQuery(
+    trpc.topics.scanHistory.queryOptions(
+      { id: topicId },
+      {
+        refetchInterval:
+          detail.data?.latestScan?.status === "running" ? 5000 : false,
+      },
+    ),
+  );
+  const scanResult = useQuery(
+    trpc.topics.scanResult.queryOptions(
+      { scan_id: selectedScanId ?? 0 },
+      { enabled: selectedScanId !== null },
     ),
   );
 
@@ -286,9 +306,10 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
       number,
       NonNullable<typeof detail.data>["documents"][number]
     >();
-    for (const d of detail.data?.documents ?? []) map.set(d.refNo, d);
+    const source = scanResult.data?.documents ?? detail.data?.documents ?? [];
+    for (const d of source) map.set(d.refNo, d);
     return map;
-  }, [detail.data?.documents]);
+  }, [detail.data?.documents, scanResult.data?.documents]);
 
   const readerDoc = readerRef != null ? docsByRef.get(readerRef) : undefined;
   const readerSnapshot = useQuery(
@@ -331,8 +352,13 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
   const isOwner = topic.isOwner;
   const latest = d.latestScan;
   const active = latest?.status === "queued" || latest?.status === "running";
-  const summaryScan = d.summaryScan;
-  const keyPoints = d.keyPoints;
+  const viewingResult =
+    selectedScanId !== null && scanResult.data?.scan.id === selectedScanId
+      ? scanResult.data
+      : null;
+  const summaryScan = viewingResult?.scan ?? d.summaryScan;
+  const keyPoints = viewingResult ? viewingResult.keyPoints : d.keyPoints;
+  const displayDocs = viewingResult?.documents ?? d.documents;
   const kpContent = (keyPoints?.content ?? {}) as KeyPointsContent;
   const bullets = kpContent.bullets ?? [];
   const grouped = new Map<string, Bullet[]>();
@@ -369,7 +395,9 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
     latest.status === "failed" &&
     summaryScan &&
     summaryScan.id !== latest.id;
-  const formatsList = scanSummary.data?.summaries ?? [];
+  const formatsList = viewingResult
+    ? viewingResult.summaries
+    : (scanSummary.data?.summaries ?? []);
   const formatSummary = (f: FormatKey) =>
     formatsList.find((s) => s.format === f);
 
@@ -467,6 +495,20 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
                   {formatViDateTime(latest.finishedAt ?? latest.createdAt)}
                 </span>
               ) : null}
+              <Badge variant="outline" className="gap-1">
+                {topic.visibility === "community" &&
+                !topic.communityHiddenAt ? (
+                  <>
+                    <Globe className="h-3 w-3" />
+                    {t("community.badge_community")}
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-3 w-3" />
+                    {t("community.badge_private")}
+                  </>
+                )}
+              </Badge>
               {!isOwner ? (
                 <span>
                   {t("topics.owner")}: {topic.ownerName ?? ""}
@@ -508,6 +550,29 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
                       : t("topics.start")}
                   </Button>
                 ) : null}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={update.isPending}
+                  onClick={() =>
+                    update.mutate({
+                      id: topicId,
+                      visibility:
+                        topic.visibility === "community"
+                          ? "private"
+                          : "community",
+                    })
+                  }
+                >
+                  {topic.visibility === "community" ? (
+                    <Lock className="mr-2 h-4 w-4" />
+                  ) : (
+                    <Globe className="mr-2 h-4 w-4" />
+                  )}
+                  {topic.visibility === "community"
+                    ? t("community.toggle_to_private")
+                    : t("community.toggle_to_community")}
+                </Button>
                 <Button
                   size="sm"
                   variant="outline"
@@ -593,11 +658,132 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
         </Alert>
       ) : null}
 
-      {topic.mode === "watch" && topic.watchUntil ? (
-        <p className="text-xs text-muted-foreground">
-          {t("topics.watch_days")}: {formatViDate(topic.watchUntil)}
-        </p>
+      {topic.mode === "watch" ? (
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+          {topic.watchUntil ? (
+            <span>
+              {t("topics.watch_days")}: {formatViDate(topic.watchUntil)}
+            </span>
+          ) : null}
+          {isOwner ? (
+            <>
+              <label className="flex items-center gap-1">
+                {t("topics.frequency")}:
+                <select
+                  className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                  value={String(topic.frequencyHours ?? 6)}
+                  onChange={(e) =>
+                    update.mutate(
+                      {
+                        id: topicId,
+                        frequency_hours: Number(e.target.value) as 1 | 6 | 24,
+                      },
+                      {
+                        onSuccess: () =>
+                          toast({ description: t("topics.watch_saved") }),
+                      },
+                    )
+                  }
+                >
+                  {[1, 6, 24].map((h) => (
+                    <option key={h} value={h}>
+                      {h} {t("topics.hours")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-1">
+                {t("topics.watch_days")}:
+                <select
+                  className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                  value=""
+                  onChange={(e) => {
+                    if (!e.target.value) return;
+                    update.mutate(
+                      {
+                        id: topicId,
+                        watch_days: Number(e.target.value) as 3 | 7 | 30,
+                      },
+                      {
+                        onSuccess: () =>
+                          toast({ description: t("topics.watch_saved") }),
+                      },
+                    );
+                  }}
+                >
+                  <option value="">—</option>
+                  {[3, 7, 30].map((d) => (
+                    <option key={d} value={d}>
+                      {d} {t("topics.days")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          ) : null}
+        </div>
       ) : null}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-1 text-xs text-muted-foreground">
+          {t("topics.scan_history")}:
+          <select
+            className="h-8 max-w-72 rounded-md border border-input bg-background px-2 text-xs"
+            aria-label={t("topics.scan_history")}
+            value={selectedScanId ?? ""}
+            onChange={(e) =>
+              setSelectedScanId(e.target.value ? Number(e.target.value) : null)
+            }
+          >
+            <option value="">
+              {t("topics.summary_title")} #{d.summaryScan?.id ?? "—"}
+            </option>
+            {(scanHistory.data?.scans ?? []).map((s) => (
+              <option key={s.id} value={s.id}>
+                #{s.id} · {tt(`topics.status_${s.status}`)} ·{" "}
+                {formatViDateTime(s.finishedAt ?? s.createdAt)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {(() => {
+          const scans = scanHistory.data?.scans ?? [];
+          const currentId = selectedScanId ?? d.summaryScan?.id ?? null;
+          const idx = scans.findIndex((s) => s.id === currentId);
+          const older = idx >= 0 ? scans[idx + 1] : undefined;
+          const newer = idx > 0 ? scans[idx - 1] : undefined;
+          return (
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!older}
+                onClick={() => older && setSelectedScanId(older.id)}
+              >
+                {t("topics.older_scan")}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!newer}
+                onClick={() => newer && setSelectedScanId(newer.id)}
+              >
+                {t("topics.newer_scan")}
+              </Button>
+              {selectedScanId !== null &&
+              selectedScanId !== d.summaryScan?.id ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setSelectedScanId(null)}
+                >
+                  {t("topics.viewing_scan")} #{selectedScanId} ✕
+                </Button>
+              ) : null}
+            </>
+          );
+        })()}
+      </div>
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
@@ -652,27 +838,29 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
             </CardHeading>
           </CardHeader>
           <CardContent>
-            <div className="mb-4 flex flex-wrap gap-2">
-              {FORMATS.map((f) => {
-                const existing = formatSummary(f);
-                return (
-                  <Button
-                    key={f}
-                    size="sm"
-                    variant={existing ? "secondary" : "outline"}
-                    disabled={pendingFormat === f && !existing}
-                    onClick={() => {
-                      if (!existing && pendingFormat !== f) triggerFormat(f);
-                    }}
-                  >
-                    {tt(`topics.format_${f}`)}
-                    {!existing && pendingFormat === f
-                      ? ` · ${t("topics.generating")}`
-                      : ""}
-                  </Button>
-                );
-              })}
-            </div>
+            {isOwner ? (
+              <div className="mb-4 flex flex-wrap gap-2">
+                {FORMATS.map((f) => {
+                  const existing = formatSummary(f);
+                  return (
+                    <Button
+                      key={f}
+                      size="sm"
+                      variant={existing ? "secondary" : "outline"}
+                      disabled={pendingFormat === f && !existing}
+                      onClick={() => {
+                        if (!existing && pendingFormat !== f) triggerFormat(f);
+                      }}
+                    >
+                      {tt(`topics.format_${f}`)}
+                      {!existing && pendingFormat === f
+                        ? ` · ${t("topics.generating")}`
+                        : ""}
+                    </Button>
+                  );
+                })}
+              </div>
+            ) : null}
             {FORMATS.map((f) => {
               const s = formatSummary(f);
               if (!s) return null;
@@ -730,17 +918,17 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
           </CardHeading>
           <CardDescription>
             {summaryScan
-              ? `${d.documents.length} · ${t("topics.summary_title")} #${summaryScan.id}`
+              ? `${displayDocs.length} · ${t("topics.summary_title")} #${summaryScan.id}`
               : ""}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          {d.documents.length === 0 ? (
+          {displayDocs.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t("topics.docs_empty")}
             </p>
           ) : (
-            [...d.documents]
+            [...displayDocs]
               .sort((a, b) => a.refNo - b.refNo)
               .map((doc) => (
                 <div
@@ -796,6 +984,8 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
                         saveSource.mutate({
                           document_id: doc.documentId,
                           topic_id: topicId,
+                          scan_id: summaryScan?.id ?? null,
+                          snapshot_id: doc.snapshotId ?? null,
                         })
                       }
                     >
@@ -815,7 +1005,7 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
           </CardHeading>
           <CardDescription>
             {t("topics.owner")}: {topic.ownerName ?? ""} ·{" "}
-            {t("topics.relevance")}: {topic.queries?.length ?? 0}
+            {t("topics.queries_count")}: {topic.queries?.length ?? 0}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -843,6 +1033,11 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
               <summary className="cursor-pointer text-muted-foreground">
                 {t("topics.raw_label")}
               </summary>
+              {topic.visibility === "community" ? (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {t("community.topic_raw_input_note")}
+                </p>
+              ) : null}
               <p className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-2">
                 {topic.rawInput}
               </p>
@@ -881,6 +1076,8 @@ export function TopicDetailView({ topicId }: { topicId: number }) {
           </CardContent>
         </Card>
       ) : null}
+
+      <RelatedNewsSection subjectKind="topic" subjectId={topicId} />
 
       {isOwner && d.shares.length > 0 ? (
         <p className="flex items-center gap-1 text-xs text-muted-foreground">

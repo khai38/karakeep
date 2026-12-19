@@ -6,6 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useTranslation } from "@/lib/i18n/server";
 import { oauthProviders } from "@/server/auth";
 import { Info } from "lucide-react";
 
@@ -21,6 +22,8 @@ export default async function SignInForm({
   redirectUrl: string;
 }) {
   const providerValues = oauthProviders;
+  // oxlint-disable-next-line rules-of-hooks
+  const { t } = await useTranslation();
 
   return (
     <div className="w-full">
@@ -33,8 +36,10 @@ export default async function SignInForm({
       )}
       <Card className="w-full">
         <CardHeader className="text-center">
-          <CardTitle className="text-xl font-semibold">Welcome back</CardTitle>
-          <CardDescription>Sign in to your Karakeep account</CardDescription>
+          <CardTitle className="text-xl font-semibold">
+            {t("auth.signin.title")}
+          </CardTitle>
+          <CardDescription>{t("auth.signin.subtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {serverConfig.demoMode && (
@@ -42,9 +47,15 @@ export default async function SignInForm({
               <Info className="size-4" />
               <AlertDescription>
                 <div className="space-y-1">
-                  <p className="font-semibold">Demo mode</p>
-                  <p>Email: {serverConfig.demoMode.email}</p>
-                  <p>Password: {serverConfig.demoMode.password}</p>
+                  <p className="font-semibold">{t("auth.signin.demo_mode")}</p>
+                  <p>
+                    {t("auth.signin.email_prefix")}{" "}
+                    {serverConfig.demoMode.email}
+                  </p>
+                  <p>
+                    {t("auth.signin.password_prefix")}{" "}
+                    {serverConfig.demoMode.password}
+                  </p>
                 </div>
               </AlertDescription>
             </Alert>
@@ -56,7 +67,9 @@ export default async function SignInForm({
             <>
               <div className="flex w-full items-center">
                 <div className="flex-1 grow border-t"></div>
-                <span className="px-3 text-sm text-muted-foreground">Or</span>
+                <span className="px-3 text-sm text-muted-foreground">
+                  {t("auth.signin.or")}
+                </span>
                 <div className="flex-1 grow border-t"></div>
               </div>
               <div className="space-y-2">

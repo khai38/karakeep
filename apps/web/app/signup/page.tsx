@@ -1,5 +1,6 @@
-import { redirect } from "next/dist/client/components/navigation";
-import KarakeepLogo from "@/components/KarakeepIcon";
+import { redirect } from "next/navigation";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SaovietLogo from "@/components/SaovietLogo";
 import SignUpForm from "@/components/signup/SignUpForm";
 import { getServerAuthSession } from "@/server/auth";
 
@@ -27,8 +28,11 @@ export default async function SignUpPage({
   return (
     <div className="flex min-h-screen justify-center bg-background px-4 py-12 sm:px-6 sm:pt-[12vh] lg:px-8">
       <div className="w-full max-w-md space-y-8">
+        <div className="flex justify-end">
+          <LanguageSwitcher />
+        </div>
         <div className="flex items-center justify-center">
-          <KarakeepLogo height={80} />
+          <SaovietLogo height={80} />
         </div>
         <SignUpForm redirectUrl={redirectUrl} />
       </div>

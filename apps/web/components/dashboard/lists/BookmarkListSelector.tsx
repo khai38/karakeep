@@ -14,6 +14,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import LoadingSpinner from "@/components/ui/spinner";
+import { useTranslation } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 
@@ -73,6 +74,7 @@ function ListSelectorComponent({
   allPaths,
   disabled,
 }: ListSelectorComponentProps) {
+  const { t } = useTranslation();
   if (isPending) {
     return <LoadingSpinner />;
   }
@@ -92,12 +94,12 @@ function ListSelectorComponent({
         onWheel={(e) => e.stopPropagation()}
       >
         <Command>
-          <CommandInput placeholder="Search lists..." />
+          <CommandInput placeholder={t("lists.search_placeholder")} />
           <CommandList>
             <CommandEmpty>
               {allPaths && allPaths.length === 0
-                ? "You don't currently have any lists."
-                : "No lists found."}
+                ? t("lists.no_lists_yet_short")
+                : t("lists.no_lists_found")}
             </CommandEmpty>
             <CommandGroup className="max-h-60 overflow-y-auto">
               {allPaths?.map((path) => {
@@ -130,7 +132,7 @@ function ListSelectorComponent({
 }
 
 function BookmarkListSingleSelector({
-  placeholder = "Select a list",
+  placeholder,
   className,
   onChange,
   value,
@@ -138,6 +140,8 @@ function BookmarkListSingleSelector({
   allPaths,
   disabled,
 }: SingleSelectionProps & DataProps) {
+  const { t } = useTranslation();
+  const effectivePlaceholder = placeholder ?? t("lists.select_list");
   const [open, setOpen] = useState(false);
   const onSelect = (currentValue: string) => {
     onChange(currentValue);
@@ -170,7 +174,9 @@ function BookmarkListSingleSelector({
         className={cn("w-full min-w-0 justify-between", className)}
         disabled={disabled}
       >
-        <span className="truncate">{selectedListName || placeholder}</span>
+        <span className="truncate">
+          {selectedListName || effectivePlaceholder}
+        </span>
         <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
       </Button>
     </ListSelectorComponent>
@@ -178,7 +184,7 @@ function BookmarkListSingleSelector({
 }
 
 function BookmarkListMultiSelector({
-  placeholder = "Select lists",
+  placeholder,
   onChange,
   value,
   isPending,
@@ -186,6 +192,8 @@ function BookmarkListMultiSelector({
   className,
   disabled,
 }: MultiSelectionProps & DataProps & { disabled?: boolean }) {
+  const { t } = useTranslation();
+  const effectivePlaceholder = placeholder ?? t("lists.select_lists");
   const [open, setOpen] = useState(false);
   const onSelect = (currentValue: string) => {
     if (disabled) {
@@ -259,7 +267,9 @@ function BookmarkListMultiSelector({
                       }}
                     >
                       <X className="h-3 w-3" />
-                      <span className="sr-only">Remove {listName}</span>
+                      <span className="sr-only">
+                        {t("actions.remove")} {listName}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -267,7 +277,7 @@ function BookmarkListMultiSelector({
             })}
           </>
         ) : (
-          placeholder
+          effectivePlaceholder
         )}
       </div>
     </ListSelectorComponent>

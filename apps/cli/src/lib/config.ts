@@ -8,7 +8,7 @@ export interface CliConfig {
   serverAddr?: string;
 }
 
-export const DEFAULT_SERVER_ADDR = "https://cloud.karakeep.com";
+export const DEFAULT_SERVER_ADDR = "https://topic.aisaoviet.com";
 
 export const zCliConfigFileSchema = z
   .object({

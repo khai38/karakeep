@@ -4,7 +4,7 @@ import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Download, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, Globe, Lock, Save, Trash2 } from "lucide-react";
 
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -17,6 +17,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { CardHeading } from "@/components/topics/CardHeading";
+import { RelatedNewsSection } from "@/components/topics/RelatedNewsSection";
 import {
   Dialog,
   DialogContent,
@@ -34,7 +35,7 @@ import { useTRPC } from "@karakeep/shared-react/trpc";
 
 import { safeHttpUrl } from "@/lib/safeUrl";
 
-import { downloadText, formatViDate, formatViDateTime } from "./utils";
+import { downloadText, formatViDateTime } from "./utils";
 
 interface Annotation {
   id: number;
@@ -102,7 +103,7 @@ function HighlightedText({
 }
 
 export function LibraryDetailView({ savedId }: { savedId: number }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const trpc = useTRPC();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -160,6 +161,30 @@ export function LibraryDetailView({ savedId }: { savedId: number }) {
       onSuccess: () => {
         toast({ description: t("library.annotation_deleted") });
         queryClient.invalidateQueries(trpc.library.getSaved.pathFilter());
+      },
+      onError: (err) =>
+        toast({ description: err.message, variant: "destructive" }),
+    }),
+  );
+  const setVisibility = useMutation(
+    trpc.library.setSavedVisibility.mutationOptions({
+      onSuccess: () => {
+        toast({ description: t("community.updated") });
+        queryClient.invalidateQueries(trpc.library.getSaved.pathFilter());
+        queryClient.invalidateQueries(trpc.library.listSaved.pathFilter());
+        void queryClient.invalidateQueries();
+      },
+      onError: (err) =>
+        toast({ description: err.message, variant: "destructive" }),
+    }),
+  );
+  const saveCopy = useMutation(
+    trpc.library.saveCopy.mutationOptions({
+      onSuccess: (res) => {
+        toast({ description: t("community.source_saved") });
+        queryClient.invalidateQueries(trpc.library.listSaved.pathFilter());
+        void queryClient.invalidateQueries();
+        router.push(`/dashboard/library/${res.saved.id}`);
       },
       onError: (err) =>
         toast({ description: err.message, variant: "destructive" }),
@@ -244,32 +269,18 @@ export function LibraryDetailView({ savedId }: { savedId: number }) {
   const snap = d.snapshot;
   const isOwner = d.isOwner;
 
-  const exportMd = () => {
-    const lines = [
-      `# ${snap.title}`,
-      "",
-      `- URL: ${snap.url}`,
-      `- ${t("topics.fetched_at")}: ${formatViDateTime(snap.fetchedAt)}`,
-      ...(snap.publishedAt
-        ? [`- ${t("topics.published_at")}: ${formatViDate(snap.publishedAt)}`]
-        : []),
-      ...(snap.author ? [`- ${t("topics.by_author")}: ${snap.author}`] : []),
-      "",
-      ...(d.note ? [d.note, ""] : []),
-      ...annotations.flatMap((a) =>
-        a.kind === "highlight"
-          ? [`> ${a.quote ?? ""}`, "", a.body ? a.body : "", ""]
-          : [a.body, ""],
-      ),
-      "---",
-      "",
-      snap.text,
-    ];
-    downloadText(
-      `saved-source-${d.id}.md`,
-      "text/markdown; charset=utf-8",
-      lines.join("\n"),
-    );
+  const exportSaved = async (format: "md" | "json") => {
+    try {
+      const result = await queryClient.fetchQuery(
+        trpc.library.exportSaved.queryOptions({ id: d.id, format }),
+      );
+      downloadText(result.filename, result.contentType, result.body);
+    } catch (err) {
+      toast({
+        description: err instanceof Error ? err.message : String(err),
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -291,9 +302,18 @@ export function LibraryDetailView({ savedId }: { savedId: number }) {
                 variant={d.visibility === "private" ? "outline" : "secondary"}
               >
                 {d.visibility === "private"
-                  ? t("library.private")
-                  : t("library.shared_via_topic")}
+                  ? t("community.badge_private")
+                  : d.visibility === "community"
+                    ? t("community.badge_community")
+                    : t("community.badge_shared")}
               </Badge>
+              {!isOwner ? (
+                <span>
+                  {t("community.saved_by_author", {
+                    name: d.owner?.name ?? "",
+                  })}
+                </span>
+              ) : null}
               <span>{snap.domain}</span>
               <span>
                 {t("topics.snapshot_version", { version: snap.version })}
@@ -304,28 +324,76 @@ export function LibraryDetailView({ savedId }: { savedId: number }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={exportMd}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void exportSaved("md")}
+            >
               <Download className="mr-2 h-4 w-4" />
               {t("library.export_md")}
             </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void exportSaved("json")}
+            >
+              <Download className="mr-2 h-4 w-4" />
+              {t("library.export_json", { defaultValue: "JSON" })}
+            </Button>
             {isOwner ? (
-              <Button
+              <>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={setVisibility.isPending}
+                  onClick={() =>
+                    setVisibility.mutate({
+                      id: d.id,
+                      visibility:
+                        d.visibility === "community" ? "private" : "community",
+                    })
+                  }
+                >
+                  {d.visibility === "community" ? (
+                    <Lock className="mr-2 h-4 w-4" />
+                  ) : (
+                    <Globe className="mr-2 h-4 w-4" />
+                  )}
+                  {d.visibility === "community"
+                    ? t("community.toggle_to_private")
+                    : t("community.toggle_to_community")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setDeleteOpen(true)}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  {t("library.delete_source")}
+                </Button>
+              </>
+            ) : (
+              <ActionButton
                 size="sm"
-                variant="outline"
-                onClick={() => setDeleteOpen(true)}
+                loading={saveCopy.isPending}
+                onClick={() => saveCopy.mutate({ id: d.id })}
               >
-                <Trash2 className="mr-2 h-4 w-4" />
-                {t("library.delete_source")}
-              </Button>
-            ) : null}
+                <Save className="mr-2 h-4 w-4" />
+                {t("community.save_source")}
+              </ActionButton>
+            )}
           </div>
         </div>
         {!isOwner ? (
           <Alert>
-            <AlertDescription>{t("library.read_only")}</AlertDescription>
+            <AlertDescription>
+              {t("community.read_only_community")}
+            </AlertDescription>
           </Alert>
         ) : null}
       </div>
+
+      <RelatedNewsSection subjectKind="saved_source" subjectId={savedId} />
 
       <Card>
         <CardHeader>
@@ -378,7 +446,10 @@ export function LibraryDetailView({ savedId }: { savedId: number }) {
                 {t("library.snapshot")}
               </CardHeading>
               <CardDescription>
-                {snap.text.length.toLocaleString("vi-VN")} · {snap.url}
+                {new Intl.NumberFormat(i18n.language || "vi").format(
+                  snap.text.length,
+                )}{" "}
+                · {snap.url}
               </CardDescription>
             </div>
             <Button size="sm" variant="outline" asChild>
@@ -400,6 +471,11 @@ export function LibraryDetailView({ savedId }: { savedId: number }) {
           ) : null}
           <div
             ref={textRef}
+            role="textbox"
+            aria-readonly="true"
+            aria-multiline="true"
+            aria-label={t("library.article_original")}
+            tabIndex={isOwner ? 0 : undefined}
             onMouseUp={isOwner ? handleSelection : undefined}
             onKeyUp={isOwner ? handleSelection : undefined}
             className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-words rounded-md border bg-muted/30 p-3 text-sm leading-relaxed"

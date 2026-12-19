@@ -1,5 +1,5 @@
 import Link from "next/link";
-import KarakeepLogo from "@/components/KarakeepIcon";
+import SaovietLogo from "@/components/SaovietLogo";
 import {
   Empty,
   EmptyDescription,
@@ -20,7 +20,7 @@ export default async function PublicListPageNotFound() {
         aria-label={t("actions.go_home")}
         className="flex min-h-11 items-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
-        <KarakeepLogo height={38} />
+        <SaovietLogo height={38} />
       </Link>
       <Empty className="w-full border">
         <EmptyHeader>

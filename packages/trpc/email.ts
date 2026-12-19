@@ -1,6 +1,7 @@
 import { createTransport } from "nodemailer";
 
 import { getTracer, withSpan } from "@karakeep/shared-server";
+import { BRAND_NAME } from "@karakeep/shared/brand";
 import serverConfig from "@karakeep/shared/config";
 import type {
   ZProblemReportClientDiagnostics,
@@ -55,40 +56,40 @@ function withTracing<Args extends unknown[]>(
 
 export const sendVerificationEmail = withTracing(
   "sendVerificationEmail",
-  async (
+  async function sendVerificationEmail(
     transporter: Transporter,
     email: string,
     name: string,
     verificationUrl: string,
-  ) => {
+  ) {
     const mailOptions = {
       from: serverConfig.email.smtp!.from,
       to: email,
-      subject: "Verify your email address",
+      subject: `Xác minh địa chỉ email của bạn — ${BRAND_NAME}`,
       html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Welcome to Karakeep, ${escapeHtml(name)}!</h2>
-        <p>Please verify your email address by clicking the link below:</p>
+        <h2>Chào mừng bạn đến với ${BRAND_NAME}, ${escapeHtml(name)}!</h2>
+        <p>Vui lòng xác minh địa chỉ email của bạn bằng cách nhấn vào liên kết bên dưới:</p>
         <p>
           <a href="${verificationUrl}" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
-            Verify Email Address
+            Xác minh email
           </a>
         </p>
-        <p>If the button doesn't work, you can copy and paste this link into your browser:</p>
+        <p>Nếu nút không hoạt động, bạn có thể sao chép và dán liên kết sau vào trình duyệt:</p>
         <p><a href="${verificationUrl}">${verificationUrl}</a></p>
-        <p>This link will expire in 24 hours.</p>
-        <p>If you didn't create an account with us, please ignore this email.</p>
+        <p>Liên kết này sẽ hết hạn sau 24 giờ.</p>
+        <p>Nếu bạn không tạo tài khoản, vui lòng bỏ qua email này.</p>
       </div>
     `,
       text: `
-Welcome to Karakeep, ${name}!
+Chào mừng bạn đến với ${BRAND_NAME}, ${name}!
 
-Please verify your email address by visiting this link:
+Vui lòng xác minh địa chỉ email của bạn bằng cách truy cập liên kết:
 ${verificationUrl}
 
-This link will expire in 24 hours.
+Liên kết này sẽ hết hạn sau 24 giờ.
 
-If you didn't create an account with us, please ignore this email.
+Nếu bạn không tạo tài khoản, vui lòng bỏ qua email này.
     `,
     };
 
@@ -98,45 +99,43 @@ If you didn't create an account with us, please ignore this email.
 
 export const sendInviteEmail = withTracing(
   "sendInviteEmail",
-  async (
+  async function sendInviteEmail(
     transporter: Transporter,
     email: string,
     token: string,
     inviterName: string,
-  ) => {
+  ) {
     const inviteUrl = `${serverConfig.publicUrl}/invite/${encodeURIComponent(token)}`;
 
     const mailOptions = {
       from: serverConfig.email.smtp!.from,
       to: email,
-      subject: "You've been invited to join Karakeep",
+      subject: `Bạn được mời tham gia ${BRAND_NAME}`,
       html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>You've been invited to join Karakeep!</h2>
-        <p>${escapeHtml(inviterName)} has invited you to join Karakeep, the bookmark everything app.</p>
-        <p>Click the link below to accept your invitation and create your account:</p>
+        <h2>Bạn được mời tham gia ${BRAND_NAME}!</h2>
+        <p>${escapeHtml(inviterName)} đã mời bạn tham gia ${BRAND_NAME} — thư viện bookmark và nghiên cứu trực tuyến.</p>
+        <p>Nhấn vào liên kết bên dưới để chấp nhận lời mời và tạo tài khoản:</p>
         <p>
           <a href="${inviteUrl}" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
-            Accept Invitation
+            Chấp nhận lời mời
           </a>
         </p>
-        <p>If the button doesn't work, you can copy and paste this link into your browser:</p>
+        <p>Nếu nút không hoạt động, bạn có thể sao chép và dán liên kết sau vào trình duyệt:</p>
         <p><a href="${inviteUrl}">${inviteUrl}</a></p>
 
-        <p>If you weren't expecting this invitation, you can safely ignore this email.</p>
+        <p>Nếu bạn không mong đợi lời mời này, vui lòng bỏ qua email này.</p>
       </div>
     `,
       text: `
-You've been invited to join Karakeep!
+Bạn được mời tham gia ${BRAND_NAME}!
 
-${inviterName} has invited you to join Karakeep, a powerful bookmarking and content organization platform.
+${inviterName} đã mời bạn tham gia ${BRAND_NAME} — thư viện bookmark và nghiên cứu trực tuyến.
 
-Accept your invitation by visiting this link:
+Chấp nhận lời mời bằng cách truy cập liên kết:
 ${inviteUrl}
 
-
-
-If you weren't expecting this invitation, you can safely ignore this email.
+Nếu bạn không mong đợi lời mời này, vui lòng bỏ qua email này.
     `,
     };
 
@@ -146,41 +145,41 @@ If you weren't expecting this invitation, you can safely ignore this email.
 
 export const sendPasswordResetEmail = withTracing(
   "sendPasswordResetEmail",
-  async (
+  async function sendPasswordResetEmail(
     transporter: Transporter,
     email: string,
     name: string,
     resetUrl: string,
-  ) => {
+  ) {
     const mailOptions = {
       from: serverConfig.email.smtp!.from,
       to: email,
-      subject: "Reset your password",
+      subject: `Đặt lại mật khẩu — ${BRAND_NAME}`,
       html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Password Reset Request</h2>
-        <p>Hi ${escapeHtml(name)},</p>
-        <p>You requested to reset your password for your Karakeep account. Click the link below to reset your password:</p>
+        <h2>Yêu cầu đặt lại mật khẩu</h2>
+        <p>Xin chào ${escapeHtml(name)},</p>
+        <p>Bạn đã yêu cầu đặt lại mật khẩu cho tài khoản ${BRAND_NAME}. Nhấn vào liên kết bên dưới để đặt lại mật khẩu:</p>
         <p>
           <a href="${resetUrl}" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
-            Reset Password
+            Đặt lại mật khẩu
           </a>
         </p>
-        <p>If the button doesn't work, you can copy and paste this link into your browser:</p>
+        <p>Nếu nút không hoạt động, bạn có thể sao chép và dán liên kết sau vào trình duyệt:</p>
         <p><a href="${resetUrl}">${resetUrl}</a></p>
-        <p>This link will expire in 1 hour.</p>
-        <p>If you didn't request a password reset, please ignore this email. Your password will remain unchanged.</p>
+        <p>Liên kết này sẽ hết hạn sau 1 giờ.</p>
+        <p>Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này. Mật khẩu của bạn sẽ không thay đổi.</p>
       </div>
     `,
       text: `
-Hi ${name},
+Xin chào ${name},
 
-You requested to reset your password for your Karakeep account. Visit this link to reset your password:
+Bạn đã yêu cầu đặt lại mật khẩu cho tài khoản ${BRAND_NAME}. Truy cập liên kết để đặt lại mật khẩu:
 ${resetUrl}
 
-This link will expire in 1 hour.
+Liên kết này sẽ hết hạn sau 1 giờ.
 
-If you didn't request a password reset, please ignore this email. Your password will remain unchanged.
+Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này. Mật khẩu của bạn sẽ không thay đổi.
     `,
     };
 
@@ -190,46 +189,46 @@ If you didn't request a password reset, please ignore this email. Your password 
 
 export const sendListInvitationEmail = withTracing(
   "sendListInvitationEmail",
-  async (
+  async function sendListInvitationEmail(
     transporter: Transporter,
     email: string,
     inviterName: string,
     listName: string,
     listId: string,
-  ) => {
+  ) {
     const inviteUrl = `${serverConfig.publicUrl}/dashboard/lists?pendingInvitation=${encodeURIComponent(listId)}`;
 
     const mailOptions = {
       from: serverConfig.email.smtp!.from,
       to: email,
-      subject: `${inviterName} invited you to collaborate on "${listName}"`,
+      subject: `${inviterName} đã mời bạn cộng tác trong danh sách "${listName}"`,
       html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>You've been invited to collaborate on a list!</h2>
-        <p>${escapeHtml(inviterName)} has invited you to collaborate on the list <strong>"${escapeHtml(listName)}"</strong> in Karakeep.</p>
-        <p>Click the link below to view and accept or decline the invitation:</p>
+        <h2>Bạn được mời cộng tác trong một danh sách!</h2>
+        <p>${escapeHtml(inviterName)} đã mời bạn cộng tác trong danh sách <strong>"${escapeHtml(listName)}"</strong> trên ${BRAND_NAME}.</p>
+        <p>Nhấn vào liên kết bên dưới để xem và chấp nhận hoặc từ chối lời mời:</p>
         <p>
           <a href="${inviteUrl}" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
-            View Invitation
+            Xem lời mời
           </a>
         </p>
-        <p>If the button doesn't work, you can copy and paste this link into your browser:</p>
+        <p>Nếu nút không hoạt động, bạn có thể sao chép và dán liên kết sau vào trình duyệt:</p>
         <p><a href="${inviteUrl}">${inviteUrl}</a></p>
-        <p>You can accept or decline this invitation from your Karakeep dashboard.</p>
-        <p>If you weren't expecting this invitation, you can safely ignore this email or decline it in your dashboard.</p>
+        <p>Bạn có thể chấp nhận hoặc từ chối lời mời trong bảng điều khiển ${BRAND_NAME}.</p>
+        <p>Nếu bạn không mong đợi lời mời này, vui lòng bỏ qua email này hoặc từ chối trong bảng điều khiển.</p>
       </div>
     `,
       text: `
-You've been invited to collaborate on a list!
+Bạn được mời cộng tác trong một danh sách!
 
-${inviterName} has invited you to collaborate on the list "${listName}" in Karakeep.
+${inviterName} đã mời bạn cộng tác trong danh sách "${listName}" trên ${BRAND_NAME}.
 
-View your invitation by visiting this link:
+Xem lời mời bằng cách truy cập liên kết:
 ${inviteUrl}
 
-You can accept or decline this invitation from your Karakeep dashboard.
+Bạn có thể chấp nhận hoặc từ chối lời mời trong bảng điều khiển ${BRAND_NAME}.
 
-If you weren't expecting this invitation, you can safely ignore this email or decline it in your dashboard.
+Nếu bạn không mong đợi lời mời này, vui lòng bỏ qua email này hoặc từ chối trong bảng điều khiển.
     `,
     };
 
@@ -257,11 +256,11 @@ export interface ProblemReportEmail {
 }
 
 const PROBLEM_REPORT_CATEGORY_LABELS: Record<ZProblemReportCategory, string> = {
-  bug: "Something isn't working",
-  content: "Bookmark content / crawling issue",
-  performance: "Slowness or performance",
-  account: "Account or login",
-  other: "Other",
+  bug: "Có lỗi không hoạt động",
+  content: "Nội dung bookmark / lỗi thu thập",
+  performance: "Chậm hoặc hiệu năng kém",
+  account: "Tài khoản hoặc đăng nhập",
+  other: "Khác",
 };
 
 function problemReportSections(report: ProblemReportEmail) {
@@ -316,7 +315,7 @@ export function buildProblemReportEmail(report: ProblemReportEmail) {
   const sections = problemReportSections(report);
   const categoryLabel = PROBLEM_REPORT_CATEGORY_LABELS[report.category];
   const firstLine = report.description.split(/\r?\n/)[0].trim().slice(0, 80);
-  const subject = `[Karakeep problem report] ${categoryLabel}: ${firstLine}`;
+  const subject = `[${BRAND_NAME} - báo cáo sự cố] ${categoryLabel}: ${firstLine}`;
 
   const errorsHtml =
     sections.recentErrors.length > 0
@@ -326,22 +325,22 @@ export function buildProblemReportEmail(report: ProblemReportEmail) {
               `<div style="margin-bottom: 8px;"><div style="color: #666; font-size: 12px;">${escapeHtml(e.timestamp)}${e.source ? ` · ${escapeHtml(e.source)}` : ""}</div><pre style="margin: 2px 0 0; white-space: pre-wrap; word-break: break-all; background: #f6f6f6; padding: 6px; border-radius: 4px; font-size: 12px;">${escapeHtml(e.message)}</pre></div>`,
           )
           .join("")
-      : `<p style="color: #666; font-size: 13px;">None captured.</p>`;
+      : `<p style="color: #666; font-size: 13px;">Không ghi nhận lỗi nào.</p>`;
 
   const html = `
       <div style="font-family: Arial, sans-serif; max-width: 700px; margin: 0 auto;">
-        <h2 style="margin-bottom: 4px;">New problem report</h2>
+        <h2 style="margin-bottom: 4px;">Báo cáo sự cố mới</h2>
         <p style="margin-top: 0; color: #666;">${escapeHtml(categoryLabel)}</p>
-        <h3>Description</h3>
+        <h3>Mô tả</h3>
         <div style="white-space: pre-wrap; background: #f6f6f6; padding: 12px; border-radius: 6px;">${escapeHtml(report.description)}</div>
-        <h3>Reporter</h3>
+        <h3>Người gửi</h3>
         ${htmlTable(sections.reporter)}
-        <h3>Server</h3>
+        <h3>Máy chủ</h3>
         ${htmlTable(sections.server)}
-        <h3>Browser</h3>
-        ${sections.client ? htmlTable(sections.client) : `<p style="color: #666; font-size: 13px;">The user chose not to share browser diagnostics.</p>`}
-        ${sections.client ? `<h3>Recent client errors</h3>${errorsHtml}` : ""}
-        <p style="color: #999; font-size: 12px; margin-top: 24px;">Reply to this email to respond directly to the reporter.</p>
+        <h3>Trình duyệt</h3>
+        ${sections.client ? htmlTable(sections.client) : `<p style="color: #666; font-size: 13px;">Người dùng không chia sẻ chẩn đoán trình duyệt.</p>`}
+        ${sections.client ? `<h3>Lỗi gần đây trên trình duyệt</h3>${errorsHtml}` : ""}
+        <p style="color: #999; font-size: 12px; margin-top: 24px;">Trả lời email này để phản hồi trực tiếp cho người gửi.</p>
       </div>
     `;
 
@@ -353,30 +352,33 @@ export function buildProblemReportEmail(report: ProblemReportEmail) {
               `  [${e.timestamp}]${e.source ? ` (${e.source})` : ""} ${e.message}`,
           )
           .join("\n")
-      : "  None captured.";
+      : "  Không ghi nhận lỗi nào.";
 
   const text = `
-New problem report: ${categoryLabel}
+Báo cáo sự cố mới: ${categoryLabel}
 
-Description:
+Mô tả:
 ${report.description}
 
-Reporter:
+Người gửi:
 ${textTable(sections.reporter)}
 
-Server:
+Máy chủ:
 ${textTable(sections.server)}
 
-Browser:
-${sections.client ? textTable(sections.client) : "  The user chose not to share browser diagnostics."}
-${sections.client ? `\nRecent client errors:\n${errorsText}\n` : ""}`;
+Trình duyệt:
+${sections.client ? textTable(sections.client) : "  Người dùng không chia sẻ chẩn đoán trình duyệt."}
+${sections.client ? `\nLỗi gần đây trên trình duyệt:\n${errorsText}\n` : ""}`;
 
   return { subject, html, text };
 }
 
 export const sendProblemReportEmail = withTracing(
   "sendProblemReportEmail",
-  async (transporter: Transporter, report: ProblemReportEmail) => {
+  async function sendProblemReportEmail(
+    transporter: Transporter,
+    report: ProblemReportEmail,
+  ) {
     const to = serverConfig.problemReports.email;
     if (!to) {
       throw new Error("PROBLEM_REPORTS_EMAIL is not configured");

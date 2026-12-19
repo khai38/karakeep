@@ -1,7 +1,16 @@
 "use client";
 
-import { ChangeEvent, Fragment, useEffect, useRef, useState } from "react";
+import {
+  ChangeEvent,
+  Fragment,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useRouter } from "next/navigation";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ActionButton } from "@/components/ui/action-button";
+import ActionConfirmingDialog from "@/components/ui/action-confirming-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -38,11 +47,13 @@ import {
   FileDown,
   FileText,
   FileVideo,
+  Globe,
   HardDriveDownload,
   FolderInput,
   ImagePlus,
   Link,
   List,
+  Lock,
   ListX,
   Maximize2,
   MoreHorizontal,
@@ -65,6 +76,7 @@ import {
   useReplaceBookmarkAsset,
 } from "@karakeep/shared-react/hooks/assets";
 import { useBookmarkGridContext } from "@karakeep/shared-react/hooks/bookmark-grid-context";
+import { useTRPC } from "@karakeep/shared-react/trpc";
 import { useBookmarkListContext } from "@karakeep/shared-react/hooks/bookmark-list-context";
 import {
   usePreserveBookmarkVideo,
@@ -109,6 +121,8 @@ interface SubsectionItem {
 }
 
 // What a phone gets instead of a long menu: a sheet along the bottom of the screen
+const subscribeNoop = () => () => undefined;
+
 const BOTTOM_SHEET_CLASS =
   "bottom-0 left-0 top-auto max-h-[85dvh] w-full max-w-none translate-x-0 translate-y-0 gap-0 rounded-b-none px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-3 data-[state=closed]:slide-out-to-left-0 data-[state=closed]:slide-out-to-top-0 data-[state=open]:slide-in-from-left-0 data-[state=open]:slide-in-from-top-0";
 
@@ -260,16 +274,14 @@ export default function BookmarkOptions({
     (state) => state.enableBulkEditForBookmark,
   );
 
-  const [isClipboardAvailable, setIsClipboardAvailable] = useState(false);
-
-  useEffect(() => {
-    // This code only runs in the browser
-    setIsClipboardAvailable(
+  const isClipboardAvailable = useSyncExternalStore(
+    subscribeNoop,
+    () =>
       typeof window !== "undefined" &&
-        window.navigator &&
-        !!window.navigator.clipboard,
-    );
-  }, []);
+      !!window.navigator &&
+      !!window.navigator.clipboard,
+    () => false,
+  );
 
   const { setOpen: setManageListsModalOpen, content: manageListsModal } =
     useManageListsModal(bookmark.id);
@@ -284,6 +296,25 @@ export default function BookmarkOptions({
 
   const [deleteBookmarkDialogOpen, setDeleteBookmarkDialogOpen] =
     useState(false);
+  const [visibilityDialogOpen, setVisibilityDialogOpen] = useState(false);
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const setVisibilityMutator = useMutation(
+    trpc.community.setVisibility.mutationOptions({
+      onSuccess: () => {
+        toast.success(t("community.updated"));
+        void queryClient.invalidateQueries();
+      },
+      onError: (e) => {
+        toast.error(e.message || t("community.wrong_visibility"));
+      },
+    }),
+  );
+  const currentVisibility = bookmark.visibility ?? "private";
+  const nextVisibility =
+    currentVisibility === "community"
+      ? ("private" as const)
+      : ("community" as const);
   const [isTextEditorOpen, setTextEditorOpen] = useState(false);
   const [isEditBookmarkDialogOpen, setEditBookmarkDialogOpen] = useState(false);
   // A dialog opened from the menu opens as the menu hands focus back to its
@@ -492,6 +523,22 @@ export default function BookmarkOptions({
             bookmarkId: linkId,
             favourited: !bookmark.favourited,
           }),
+      },
+      {
+        id: "visibility",
+        title:
+          currentVisibility === "community"
+            ? t("community.toggle_to_private")
+            : t("community.toggle_to_community"),
+        icon:
+          currentVisibility === "community" ? (
+            <Lock className="size-4" />
+          ) : (
+            <Globe className="size-4" />
+          ),
+        visible: isOwner,
+        disabled: demoMode || setVisibilityMutator.isPending,
+        onClick: openAfterMenuCloses(() => setVisibilityDialogOpen(true)),
       },
       {
         id: "archive",
@@ -731,6 +778,43 @@ export default function BookmarkOptions({
         bookmark={bookmark}
         open={deleteBookmarkDialogOpen}
         setOpen={setDeleteBookmarkDialogOpen}
+      />
+      <ActionConfirmingDialog
+        open={visibilityDialogOpen}
+        setOpen={setVisibilityDialogOpen}
+        title={
+          nextVisibility === "private"
+            ? t("community.confirm_to_private_title")
+            : t("community.confirm_to_community_title")
+        }
+        description={
+          <p>
+            {nextVisibility === "private"
+              ? t("community.confirm_to_private_desc")
+              : t("community.confirm_to_community_desc")}
+          </p>
+        }
+        actionButton={(setDialogOpen) => (
+          <ActionButton
+            type="button"
+            variant={nextVisibility === "private" ? "destructive" : "secondary"}
+            loading={setVisibilityMutator.isPending}
+            onClick={() => {
+              setVisibilityMutator.mutate(
+                {
+                  kind: "bookmark",
+                  id: bookmark.id,
+                  visibility: nextVisibility,
+                },
+                {
+                  onSuccess: () => setDialogOpen(false),
+                },
+              );
+            }}
+          >
+            {t("community.confirm_action")}
+          </ActionButton>
+        )}
       />
       <BookmarkedTextEditor
         bookmark={bookmark}

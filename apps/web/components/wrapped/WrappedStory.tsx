@@ -175,7 +175,7 @@ export function WrappedStory({
             <ShareButton
               contentRef={cardRef}
               year={stats.year}
-              fileName={`karakeep-${stats.year}-wrapped-${slide.key}.png`}
+              fileName={`saoviet-bookmark-${stats.year}-wrapped-${slide.key}.png`}
             />
             <button
               type="button"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ActionButton } from "@/components/ui/action-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,12 +31,12 @@ import { z } from "zod";
 
 import { useCreateTag } from "@karakeep/shared-react/hooks/tags";
 
-const formSchema = z.object({
-  name: z.string().trim().min(1, "Tag name is required"),
-});
-
 export function CreateTagModal() {
   const { t } = useTranslation();
+  const formSchema = useMemo(
+    () => z.object({ name: z.string().trim().min(1, t("tags.name_required")) }),
+    [t],
+  );
   const [open, setOpen] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({

@@ -53,8 +53,34 @@ export function searchNorm(input: string): string {
     .trim();
 }
 
+const UNTRUSTED_MARKER_RE = /<<<|>>>|UNTRUSTED_(?:START|END)_[A-Za-z0-9_]+/gi;
+
+export function sanitizeUntrustedText(input: string): string {
+  return (
+    input
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(UNTRUSTED_MARKER_RE, "")
+      // Strip ASCII/C1 control characters while preserving tabs/newlines.
+      // oxlint-disable-next-line eslint/no-control-regex
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "")
+      .trim()
+  );
+}
+
 export function stripDelimiters(input: string): string {
-  return input.replace(/<<<|>>>/g, "").trim();
+  return sanitizeUntrustedText(input).replace(/\s+/g, " ").trim();
+}
+
+export function makeUntrustedDelimiters(): {
+  open: string;
+  close: string;
+} {
+  const nonce = crypto.randomBytes(8).toString("hex");
+  return {
+    open: `<<<UNTRUSTED_START_${nonce}>>>`,
+    close: `<<<UNTRUSTED_END_${nonce}>>>`,
+  };
 }
 
 export function sha256Hex(input: string): string {

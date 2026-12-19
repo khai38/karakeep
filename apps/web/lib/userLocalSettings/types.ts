@@ -1,13 +1,15 @@
 import { z } from "zod";
 
-export const USER_LOCAL_SETTINGS_COOKIE_NAME = "hoarder-user-local-settings";
+export const USER_LOCAL_SETTINGS_COOKIE_NAME = "saoviet-user-local-settings";
+export const LEGACY_USER_LOCAL_SETTINGS_COOKIE_NAME =
+  "hoarder-user-local-settings";
 
 const zBookmarkGridLayout = z.enum(["grid", "list", "masonry", "compact"]);
 export type BookmarksLayoutTypes = z.infer<typeof zBookmarkGridLayout>;
 
 const zUserLocalSettings = z.object({
   bookmarkGridLayout: zBookmarkGridLayout.optional().default("masonry"),
-  lang: z.string().optional().default("en"),
+  lang: z.string().optional().default("vi"),
   gridColumns: z.number().min(1).max(6).optional().default(3),
   showNotes: z.boolean().optional().default(false),
   showTags: z.boolean().optional().default(true),

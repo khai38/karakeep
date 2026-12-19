@@ -471,7 +471,7 @@ export function DashboardSidebar() {
       {serverVersion && (
         <View className="mx-2.5 border-t border-border px-3 py-3">
           <Text className="text-[15px] text-muted-foreground">
-            Karakeep v{serverVersion}
+            Sao Việt Bookmark v{serverVersion}
           </Text>
         </View>
       )}

@@ -13,6 +13,7 @@ import {
   lt,
   lte,
   ne,
+  isNull,
   or,
   SQL,
   sql,
@@ -33,6 +34,7 @@ import {
   bookmarkTexts,
   rssFeedImportsTable,
   tagsOnBookmarks,
+  users,
 } from "@karakeep/db/schema";
 import {
   deleteAsset,
@@ -116,6 +118,10 @@ export class BareBookmark {
     return this.bareBookmark.userId;
   }
 
+  get visibility() {
+    return this.bareBookmark.visibility ?? "private";
+  }
+
   static async bareFromId(ctx: AuthedContext, bookmarkId: string) {
     const bookmark = await ctx.db.query.bookmarks.findFirst({
       where: eq(bookmarks.id, bookmarkId),
@@ -140,13 +146,41 @@ export class BareBookmark {
 
   protected static async isAllowedToAccessBookmark(
     ctx: AuthedContext,
-    { id: bookmarkId, userId: bookmarkOwnerId }: { id: string; userId: string },
+    {
+      id: bookmarkId,
+      userId: bookmarkOwnerId,
+      visibility,
+      communityHiddenAt,
+    }: {
+      id: string;
+      userId: string;
+      visibility?: "private" | "community" | null;
+      communityHiddenAt?: Date | null;
+    },
   ): Promise<boolean> {
     if (bookmarkOwnerId == ctx.user.id) {
       return true;
     }
+    if (visibility === "community" && !communityHiddenAt) {
+      return true;
+    }
     const bookmarkLists = await List.forBookmark(ctx, bookmarkId);
     return bookmarkLists.some((l) => l.canUserView());
+  }
+
+  static async authorFor(
+    db: AuthedContext["db"],
+    userId: string,
+  ): Promise<{ id: string; name: string | null; image: string | null }> {
+    const row = await db.query.users.findFirst({
+      where: eq(users.id, userId),
+      columns: { id: true, name: true, image: true },
+    });
+    return {
+      id: userId,
+      name: row?.name ?? null,
+      image: row?.image ?? null,
+    };
   }
 
   ensureOwnership() {
@@ -294,14 +328,39 @@ export class Bookmark extends BareBookmark {
         message: "Bookmark not found",
       });
     }
-    return Bookmark.fromData(
-      ctx,
-      await Bookmark.toZodSchema(bookmark, includeContent),
-    );
+    const data = await Bookmark.toZodSchema(bookmark, includeContent);
+    if (bookmark.userId !== ctx.user.id) {
+      data.author = await BareBookmark.authorFor(ctx.db, bookmark.userId);
+    }
+    return Bookmark.fromData(ctx, data);
   }
 
   static fromData(ctx: AuthedContext, data: ZBookmark) {
     return new Bookmark(ctx, data);
+  }
+
+  static async fromIdAsAdmin(
+    ctx: AuthedContext,
+    bookmarkId: string,
+    includeContent: boolean,
+  ) {
+    const bookmark = await ctx.db.query.bookmarks.findFirst({
+      where: eq(bookmarks.id, bookmarkId),
+      with: {
+        tagsOnBookmarks: { with: { tag: true } },
+        link: true,
+        text: true,
+        asset: true,
+        assets: true,
+      },
+    });
+    if (!bookmark) {
+      throw new TRPCError({ code: "NOT_FOUND", message: "Bookmark not found" });
+    }
+    return Bookmark.fromData(
+      ctx,
+      await Bookmark.toZodSchema(bookmark, includeContent),
+    );
   }
 
   static async buildDebugInfo(ctx: AuthedContext, bookmarkId: string) {
@@ -434,7 +493,10 @@ export class Bookmark extends BareBookmark {
     ctx: AuthedContext,
     // `ids` is intentionally not part of the public getBookmarks API; it's
     // only settable by server-side callers (search, public lists).
-    input: z.infer<typeof zGetBookmarksRequestSchema> & { ids?: string[] },
+    input: z.infer<typeof zGetBookmarksRequestSchema> & {
+      ids?: string[];
+      communityOnly?: boolean;
+    },
   ): Promise<{
     bookmarks: Bookmark[];
     nextCursor: ZCursor | null;
@@ -503,6 +565,13 @@ export class Bookmark extends BareBookmark {
     // their owner and presented to the caller as not archived/favourited (see
     // Bookmark.asZBookmark), so filter them on that presented value instead of
     // the owner's column. Otherwise the filter would reveal the owner's state.
+    const communityOnlyFilter = input.communityOnly
+      ? and(
+          eq(bookmarks.visibility, "community"),
+          isNull(bookmarks.communityHiddenAt),
+        )
+      : undefined;
+
     const buildStateFilter = (
       column: typeof bookmarks.archived | typeof bookmarks.favourited,
       value: boolean | undefined,
@@ -524,6 +593,7 @@ export class Bookmark extends BareBookmark {
       includesOthersBookmarks = false,
     ): (SQL | undefined)[] => [
       smartListCondition,
+      communityOnlyFilter,
       buildStateFilter(
         bookmarks.archived,
         input.archived,
@@ -851,6 +921,37 @@ export class Bookmark extends BareBookmark {
       );
     });
 
+    const otherUserIds = [
+      ...new Set(
+        bookmarksArr
+          .filter((b) => b.userId !== ctx.user.id)
+          .map((b) => b.userId),
+      ),
+    ];
+    if (otherUserIds.length > 0) {
+      const authorRows = await ctx.db
+        .select({
+          id: users.id,
+          name: users.name,
+          image: users.image,
+        })
+        .from(users)
+        .where(inArray(users.id, otherUserIds));
+      const authorById = new Map(authorRows.map((row) => [row.id, row]));
+      for (const b of bookmarksArr) {
+        if (b.userId !== ctx.user.id) {
+          const author = authorById.get(b.userId);
+          b.author = author
+            ? {
+                id: author.id,
+                name: author.name ?? null,
+                image: author.image ?? null,
+              }
+            : { id: b.userId, name: null, image: null };
+        }
+      }
+    }
+
     let nextCursor = null;
     if (bookmarksArr.length > input.limit) {
       const nextItem = bookmarksArr.pop()!;
@@ -1078,15 +1179,15 @@ export class Bookmark extends BareBookmark {
     );
   }
 
-  async delete() {
-    this.ensureOwnership();
+  async delete(opts: { asAdmin?: boolean } = {}) {
+    if (!opts.asAdmin) {
+      this.ensureOwnership();
+    }
+    const ownerId = this.bookmark.userId;
     const deleted = await this.ctx.db
       .delete(bookmarks)
       .where(
-        and(
-          eq(bookmarks.userId, this.ctx.user.id),
-          eq(bookmarks.id, this.bookmark.id),
-        ),
+        and(eq(bookmarks.userId, ownerId), eq(bookmarks.id, this.bookmark.id)),
       )
       .returning({ id: bookmarks.id });
 
@@ -1094,32 +1195,27 @@ export class Bookmark extends BareBookmark {
       {
         bookmarkId: this.bookmark.id,
         type: "delete",
-        userId: this.bookmark.userId,
+        userId: ownerId,
       },
       {
-        groupId: this.ctx.user.id,
+        groupId: ownerId,
       },
     );
     await EmbeddingsQueue.enqueue(
       {
         bookmarkId: this.bookmark.id,
         type: "delete",
-        userId: this.bookmark.userId,
+        userId: ownerId,
       },
       {
-        groupId: this.ctx.user.id,
+        groupId: ownerId,
       },
     );
 
     const webhookService = new WebhooksService(this.ctx.db);
-    await webhookService.triggerWebhook(
-      this.bookmark.id,
-      "deleted",
-      this.bookmark.userId,
-      {
-        groupId: this.ctx.user.id,
-      },
-    );
+    await webhookService.triggerWebhook(this.bookmark.id, "deleted", ownerId, {
+      groupId: ownerId,
+    });
     if (deleted.length > 0) {
       await this.cleanupAssets();
     }

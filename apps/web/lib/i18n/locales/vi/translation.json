@@ -73,7 +73,8 @@
     "replace_banner": "Thay banner",
     "add_banner": "Thêm banner",
     "download": "Tải xuống",
-    "rename": "Đổi tên"
+    "rename": "Đổi tên",
+    "toggle_bulk_edit": "Bật/tắt sửa hàng loạt"
   },
   "layouts": {
     "list": "Danh sách",
@@ -113,7 +114,7 @@
       "imported_bookmarks": "Dấu trang đã nhập",
       "export_title": "Xuất",
       "export_format": "Định dạng",
-      "export_format_json": "JSON (định dạng Karakeep)",
+      "export_format_json": "JSON (định dạng Sao Việt Bookmark)",
       "export_format_netscape": "HTML (định dạng Netscape)",
       "export_action": "Xuất dấu trang",
       "import_title": "Nhập",
@@ -136,7 +137,7 @@
       "import_bookmarks_from_pocket_export": "Nhập dấu trang từ bản xuất Pocket",
       "import_bookmarks_from_matter_export": "Nhập dấu trang từ bản xuất Matter",
       "import_bookmarks_from_omnivore_export": "Nhập dấu trang từ bản xuất Omnivore",
-      "import_bookmarks_from_karakeep_export": "Nhập dấu trang từ bản xuất Karakeep",
+      "import_bookmarks_from_karakeep_export": "Nhập dấu trang từ bản xuất Sao Việt Bookmark",
       "import_bookmarks_from_tab_session_manager_export": "Nhập dấu trang từ Tab Session Manager",
       "import_bookmarks_from_mymind_export": "Nhập dấu trang từ bản xuất mymind",
       "import_bookmarks_from_instapaper_export": "Nhập dấu trang từ bản xuất Instapaper",
@@ -437,7 +438,8 @@
         "remove_confirm_description": "Hành động này sẽ xóa ảnh hồ sơ hiện tại của bạn.",
         "title": "Ảnh hồ sơ",
         "remove": "Xóa ảnh đại diện"
-      }
+      },
+      "password_hint_one": "Sử dụng ít nhất {{count}} ký tự."
     },
     "user_settings": "Cài đặt",
     "back_to_app": "Quay lại ứng dụng",
@@ -483,7 +485,11 @@
       "deleted_count_other": "Đã xóa {{count}} dấu trang.",
       "action_failed": "{{count}} trên {{total}} thất bại.",
       "delete_title_other": "Xóa {{count}} dấu trang?",
-      "delete_description": "Thao tác này sẽ xóa vĩnh viễn các dấu trang đã chọn cùng tệp đính kèm, điểm nổi bật và ghi chú của chúng. Không thể hoàn tác thao tác này."
+      "delete_description": "Thao tác này sẽ xóa vĩnh viễn các dấu trang đã chọn cùng tệp đính kèm, điểm nổi bật và ghi chú của chúng. Không thể hoàn tác thao tác này.",
+      "result_count_one": "{{count}} liên kết cần xem lại",
+      "queued_count_one": "Đã xếp hàng quét lại {{count}} liên kết.",
+      "deleted_count_one": "Đã xoá {{count}} bookmark.",
+      "delete_title_one": "Xoá {{count}} bookmark?"
     },
     "manage_assets": {
       "asset_type": "Loại tệp đính kèm",
@@ -517,7 +523,8 @@
       "total_other": "{{count}} tệp đính kèm · {{size}}",
       "manage_assets": "Bộ nhớ",
       "no_assets": "Chưa có tệp đính kèm nào",
-      "page_description": "Xem những gì đang chiếm dung lượng và xóa những gì bạn không cần."
+      "page_description": "Xem những gì đang chiếm dung lượng và xóa những gì bạn không cần.",
+      "total_one": "{{count}} tệp đính kèm · {{size}}"
     },
     "rules": {
       "actions_types": {
@@ -573,7 +580,8 @@
       },
       "default_rule_name": "Quy tắc mới",
       "add_action": "Thêm hành động",
-      "add_condition": "Thêm điều kiện"
+      "add_condition": "Thêm điều kiện",
+      "new_rule_description": "Mô tả quy tắc mới"
     },
     "stats": {
       "usage_statistics": "Thống kê sử dụng",
@@ -617,7 +625,8 @@
         "activity_by_day": "Hoạt động theo ngày",
         "busiest_around": "Bận rộn nhất vào khoảng {{hour}}",
         "all_time": "Mọi thời điểm",
-        "bar_other": "{{label}}: {{count}} dấu trang"
+        "bar_other": "{{label}}: {{count}} dấu trang",
+        "bar_one": "{{label}}: {{count}} bookmark"
       },
       "storage_breakdown": {
         "title": "Phân bổ dung lượng"
@@ -652,7 +661,7 @@
       "payment_failed_title": "Lần thanh toán gần nhất của bạn đã thất bại",
       "payment_failed_description": "Chúng tôi không thể trừ tiền từ phương thức thanh toán của bạn. Hãy cập nhật để giữ gói Trả phí. Trong thời gian đó, chúng tôi sẽ thử thanh toán lại và gói của bạn sẽ chuyển sang Miễn phí nếu mọi lần thử đều thất bại.",
       "payment_failed_description_in_app": "Chúng tôi không thể trừ tiền từ phương thức thanh toán của bạn. Hãy cập nhật trong cài đặt gói đăng ký của App Store hoặc Google Play để giữ gói Trả phí.",
-      "upgrade_from_mobile_app": "Để nâng cấp lên gói Trả phí, hãy dùng ứng dụng di động Karakeep.",
+      "upgrade_from_mobile_app": "Để nâng cấp lên gói Trả phí, hãy dùng ứng dụng di động Sao Việt Bookmark.",
       "managed_by_app_store": "Gói đăng ký của bạn được mua qua App Store. Bạn có thể quản lý nó trong cài đặt gói đăng ký của tài khoản Apple.",
       "managed_by_play_store": "Gói đăng ký của bạn được mua qua Google Play. Bạn có thể quản lý nó trong cài đặt gói đăng ký của Google Play Store.",
       "managed_by_mobile_app": "Gói đăng ký của bạn được mua qua ứng dụng di động. Bạn có thể quản lý nó trong cài đặt gói đăng ký trên thiết bị của bạn.",
@@ -1001,7 +1010,40 @@
       "send_user_invitation": "Gửi lời mời người dùng",
       "email_address": "Địa chỉ email",
       "send_invitation": "Gửi lời mời",
-      "revoke_confirmation": "Thu hồi lời mời gửi tới {{email}}? Không thể hoàn tác thao tác này."
+      "revoke_confirmation": "Thu hồi lời mời gửi tới {{email}}? Không thể hoàn tác thao tác này.",
+      "description": "Gửi lời mời tới người dùng mới tham gia Sao Việt Bookmark. Họ sẽ nhận email hướng dẫn tạo tài khoản và được gán vai trò \"user\".",
+      "email": "Email",
+      "created": "Ngày tạo",
+      "actions": "Hành động"
+    },
+    "toasts": {
+      "user_created": "Đã tạo người dùng",
+      "user_create_failed": "Tạo người dùng thất bại",
+      "user_updated": "Đã cập nhật người dùng",
+      "user_update_failed": "Cập nhật người dùng thất bại",
+      "user_deleted": "Đã xóa người dùng",
+      "password_reset": "Đã đặt lại mật khẩu",
+      "password_reset_failed": "Đặt lại mật khẩu thất bại",
+      "invite_sent": "Đã gửi lời mời",
+      "invite_send_failed": "Gửi lời mời thất bại",
+      "invite_revoked": "Đã thu hồi lời mời",
+      "invite_revoke_failed": "Thu hồi lời mời thất bại: {{error}}",
+      "invite_resent": "Đã gửi lại lời mời",
+      "invite_resend_failed": "Gửi lại lời mời thất bại: {{error}}",
+      "recrawl_enqueued": "Đã xếp hàng thu thập lại",
+      "reindex_enqueued": "Đã xếp hàng lập chỉ mục lại",
+      "embeddings_enqueued": "Đã xếp hàng tạo lại bản nhúng",
+      "reprocess_enqueued": "Đã xếp hàng xử lý lại tệp đính kèm",
+      "inference_enqueued": "Đã xếp hàng công việc suy luận",
+      "maintenance_enqueued": "Đã xếp hàng yêu cầu bảo trì quản trị!"
+    },
+    "common": {
+      "unlimited_placeholder": "Không giới hạn (để trống)",
+      "update": "Cập nhật",
+      "reset": "Đặt lại",
+      "update_available": "Có bản cập nhật",
+      "admin": "Quản trị viên",
+      "user": "Người dùng"
     }
   },
   "common": {
@@ -1068,7 +1110,10 @@
     "number_max": "Nhập {{count}} trở xuống",
     "select_at_least_other": "Chọn ít nhất {{count}} mục",
     "url": "Nhập URL đầy đủ, ví dụ https://example.com",
-    "email": "Nhập địa chỉ email hợp lệ, ví dụ name@example.com"
+    "email": "Nhập địa chỉ email hợp lệ, ví dụ name@example.com",
+    "string_min_one": "Vui lòng nhập ít nhất {{count}} ký tự",
+    "string_max_one": "Vui lòng nhập tối đa {{count}} ký tự",
+    "select_at_least_one": "Chọn ít nhất {{count}} mục"
   },
   "highlights": {
     "no_highlights": "Bạn chưa có đánh dấu nào.",
@@ -1228,7 +1273,8 @@
       "failed": "Không thể kiểm tra kết quả khớp",
       "fix_query": "Sửa truy vấn tìm kiếm để xem những dấu trang nào khớp.",
       "no_matches": "Chưa có dấu trang nào khớp",
-      "no_matches_description": "Bạn vẫn có thể tạo danh sách. Dấu trang sẽ được thêm vào danh sách ngay khi khớp."
+      "no_matches_description": "Bạn vẫn có thể tạo danh sách. Dấu trang sẽ được thêm vào danh sách ngay khi khớp.",
+      "count_one": "{{count}} bookmark khớp"
     },
     "query_invalid": "Không thể phân tích truy vấn này. Kiểm tra gần: {{text}}",
     "query_plain_text": "Danh sách thông minh cần các bộ lọc như tag: hoặc is:. Không cho phép từ thông thường: {{text}}",
@@ -1244,7 +1290,13 @@
     "no_lists_yet_description": "Danh sách thủ công chứa các dấu trang bạn thêm vào. Danh sách thông minh tự cập nhật từ một tìm kiếm.",
     "pinned": "Đã ghim",
     "smart_badge": "Thông minh",
-    "your_lists": "Danh sách của bạn"
+    "your_lists": "Danh sách của bạn",
+    "add_to_list_success": "Đã thêm vào \"{{list}}\"",
+    "search_placeholder": "Tìm danh sách...",
+    "no_lists_found": "Không tìm thấy danh sách.",
+    "no_lists_yet_short": "Bạn chưa có danh sách nào.",
+    "select_list": "Chọn một danh sách",
+    "select_lists": "Chọn các danh sách"
   },
   "search": {
     "no_results_title": "Không có kết quả",
@@ -1301,7 +1353,7 @@
     "is_from_source": "Nguồn là",
     "is_not_from_source": "Nguồn không phải là",
     "mode_label": "Chế độ tìm kiếm",
-    "mode_label_description": "Chọn cách Karakeep tìm kiếm các dấu trang phù hợp.",
+    "mode_label_description": "Chọn cách Sao Việt Bookmark tìm kiếm các dấu trang phù hợp.",
     "mode_keyword": "Từ khóa",
     "mode_keyword_description": "Khớp chính xác các từ trong tiêu đề, nội dung, URL và ghi chú. Gần như tức thì.",
     "mode_hybrid": "Hỗn hợp",
@@ -1347,13 +1399,18 @@
     "no_tags_match_your_search": "Không có thẻ nào phù hợp với tìm kiếm của bạn",
     "delete_tags": "Xóa thẻ",
     "merge_tag": "Hợp nhất thẻ",
-    "search_placeholder": "Tìm kiếm thẻ...",
+    "search_placeholder": "Tìm thẻ...",
     "search_or_create_placeholder": "Tìm kiếm hoặc tạo thẻ...",
     "add_tag": "+ Thêm thẻ",
     "rename_tag": "Đổi tên thẻ",
     "items_count": "{{count}} mục",
     "attached_by_you": "{{count}} bởi bạn",
-    "attached_by_ai": "{{count}} bởi AI"
+    "attached_by_ai": "{{count}} bởi AI",
+    "name_required": "Tên thẻ là bắt buộc",
+    "no_tags_found": "Không tìm thấy thẻ.",
+    "select_placeholder": "Chọn một thẻ...",
+    "delete_all_unused_confirm": "Thao tác này sẽ xóa toàn bộ thẻ không dùng trong tài khoản, kể cả thẻ không hiển thị trong tìm kiếm hiện tại. Bạn chắc chắn chứ?",
+    "delete_selected_confirm": "Bạn chắc chắn muốn xóa các thẻ này?"
   },
   "options": {
     "theme": "Giao diện",
@@ -1429,7 +1486,8 @@
     "import_as_text": "Nhập dưới dạng dấu trang văn bản",
     "placeholder": "Dán một liên kết hoặc một hình ảnh, viết một ghi chú hoặc kéo và thả một hình ảnh vào đây…",
     "new_item": "Dấu trang mới",
-    "placeholder_v2": "Dán liên kết, viết ghi chú hoặc thả ảnh…"
+    "placeholder_v2": "Dán liên kết, viết ghi chú hoặc thả ảnh…",
+    "invalid_url": "URL không hợp lệ"
   },
   "cleanups": {
     "duplicate_tags": {
@@ -1443,7 +1501,8 @@
       "instructions": "Với mỗi gợi ý, hãy chọn thẻ bạn muốn giữ lại, các thẻ khác sẽ được hợp nhất vào thẻ đó.",
       "keep": "Giữ {{tag}}",
       "merged": "Đã hợp nhất thẻ",
-      "all_applied": "Đã áp dụng tất cả gợi ý"
+      "all_applied": "Đã áp dụng tất cả gợi ý",
+      "suggestion_count_one": "Bạn có {{count}} gợi ý gộp thẻ."
     },
     "description": "Dọn dẹp thư viện của bạn bằng cách hợp nhất các thẻ có vẻ trùng lặp.",
     "cleanups": "Dọn dẹp"
@@ -1455,7 +1514,8 @@
     "expand_note": "Mở rộng ghi chú",
     "empty_title": "Danh sách này chưa có dấu trang nào",
     "not_found_title": "Không tìm thấy danh sách",
-    "not_found_description": "Danh sách bạn đang tìm không tồn tại hoặc có thể đã bị xóa."
+    "not_found_description": "Danh sách bạn đang tìm không tồn tại hoặc có thể đã bị xóa.",
+    "bookmark_count_one": "{{count}} bookmark"
   },
   "dialogs": {
     "bookmarks": {
@@ -1471,7 +1531,10 @@
       "bulk_tags_none": "Chưa có dấu trang nào trong số này có thẻ.",
       "bulk_tag_count": "{{count}} / {{total}}",
       "bulk_tag_add_to_all": "Thêm {{name}} cho tất cả",
-      "bulk_edit_tags_title": "Sửa thẻ của {{count}} dấu trang"
+      "bulk_edit_tags_title": "Sửa thẻ của {{count}} dấu trang",
+      "bulk_delete_named_description_one": "Xoá {{count}} bookmark? Không thể hoàn tác.",
+      "bulk_remove_from_list_title": "Gỡ dấu trang khỏi danh sách",
+      "bulk_remove_from_list_desc": "Bạn chắc chắn muốn gỡ {{count}} dấu trang khỏi danh sách này?"
     }
   },
   "toasts": {
@@ -1504,7 +1567,15 @@
       "preserve_pdf": "Đang lưu bản PDF",
       "preserve_video": "Đã đưa yêu cầu tải video vào hàng đợi",
       "update_banner": "Đã cập nhật banner",
-      "uploading_banner": "Đang tải banner lên..."
+      "uploading_banner": "Đang tải banner lên...",
+      "bulk_added_to_list_one": "Đã thêm {{count}} bookmark vào danh sách",
+      "bulk_tag_added_one": "Đã gắn thẻ \"{{tag}}\" cho {{count}} bookmark",
+      "bulk_tag_removed_one": "Đã gỡ thẻ \"{{tag}}\" khỏi {{count}} bookmark",
+      "uploaded": "Đã tải dấu trang lên",
+      "upload_failed": "Đã xảy ra lỗi",
+      "markdown_read_failed": "Không đọc được tệp markdown",
+      "saved_again": "Đã lưu lại dấu trang.",
+      "open": "Mở"
     },
     "lists": {
       "created": "Đã tạo danh sách",
@@ -1516,7 +1587,9 @@
       "created": "Đã tạo thẻ",
       "failed_to_create": "Không tạo được thẻ",
       "updated": "Đã cập nhật thẻ",
-      "failed_to_update": "Cập nhật thẻ thất bại"
+      "failed_to_update": "Cập nhật thẻ thất bại",
+      "merged": "Đã hợp nhất thẻ!",
+      "deleted_unused": "Đã xóa {{count}} thẻ không dùng"
     }
   },
   "preview": {
@@ -1613,7 +1686,11 @@
     "crawl_failed": "Không thể tải trang này",
     "continue_reading": "Tiếp tục từ chỗ bạn đã dừng lại",
     "continue_reading_percent": "Tiếp tục từ chỗ bạn đã dừng lại ({{percent}}%)",
-    "continue_button": "Tiếp tục"
+    "continue_button": "Tiếp tục",
+    "failed_custom_renderer": "Không tải được trình kết xuất nội dung tùy chỉnh.",
+    "technical_details": "Chi tiết kỹ thuật",
+    "video_not_supported": "Trình duyệt của bạn không hỗ trợ",
+    "unsupported_asset_type": "Loại tệp đính kèm không được hỗ trợ"
   },
   "bookmark_editor": {
     "title": "Sửa chi tiết",
@@ -1659,7 +1736,7 @@
   },
   "wrapped": {
     "sidebar_link": "Tổng Kết Năm {{year}}",
-    "footer": "Được tạo bằng Karakeep",
+    "footer": "Được tạo bằng Sao Việt Bookmark",
     "cover": {
       "title": "Một năm của bạn, đã được lưu lại.",
       "hint": "Chạm để lật qua từng thẻ."
@@ -1669,13 +1746,17 @@
       "after_other": "thứ đáng giữ lại.",
       "links": "Liên kết",
       "notes": "Ghi chú",
-      "files": "Tệp"
+      "files": "Tệp",
+      "after_one": "điều đáng lưu giữ."
     },
     "calendar": {
       "after_other": "ngày có ít nhất một lần lưu.",
       "streak_other": "Chuỗi dài nhất của bạn là {{count}} ngày liên tiếp.",
       "busiest_other": "Ngày bận rộn nhất của bạn là {{date}}, với {{count}} lần lưu.",
-      "day": "{{date}}: {{count}}"
+      "day": "{{date}}: {{count}}",
+      "after_one": "ngày có ít nhất một lần lưu.",
+      "streak_one": "Chuỗi dài nhất của bạn là {{count}} ngày.",
+      "busiest_one": "Ngày bận rộn nhất của bạn là {{date}}, với {{count}} lần lưu."
     },
     "rhythm": {
       "after": "là lúc bạn lưu nhiều nhất.",
@@ -1684,7 +1765,8 @@
     },
     "sites": {
       "title": "Những trang bạn hay quay lại",
-      "count_other": "{{count}} lần lưu"
+      "count_other": "{{count}} lần lưu",
+      "count_one": "{{count}} lần lưu"
     },
     "tags": {
       "title": "Điều bạn quan tâm"
@@ -1716,11 +1798,12 @@
       "streak_value_other": "{{count}} ngày",
       "peak_hour": "Giờ cao điểm",
       "top_site": "Trang hàng đầu",
-      "top_tag": "Thẻ hàng đầu"
+      "top_tag": "Thẻ hàng đầu",
+      "streak_value_one": "{{count}} ngày"
     },
     "share": "Chia sẻ thẻ này",
     "download": "Lưu thẻ này dưới dạng ảnh",
-    "share_text": "Năm {{year}} của tôi trên Karakeep",
+    "share_text": "Năm {{year}} của tôi trên Sao Việt Bookmark",
     "close": "Đóng",
     "previous": "Thẻ trước",
     "next": "Thẻ tiếp theo",
@@ -1756,7 +1839,7 @@
   },
   "problem_report": {
     "title": "Báo cáo sự cố",
-    "description": "Hãy cho chúng tôi biết điều gì đã xảy ra. Báo cáo của bạn sẽ được gửi qua email tới quản trị viên của phiên bản Karakeep này.",
+    "description": "Hãy cho chúng tôi biết điều gì đã xảy ra. Báo cáo của bạn sẽ được gửi qua email tới quản trị viên của phiên bản Sao Việt Bookmark này.",
     "category": "Đây là loại sự cố gì?",
     "categories": {
       "bug": "Có gì đó không hoạt động",
@@ -1781,17 +1864,22 @@
     "toasts": {
       "failed": "Không thể gửi báo cáo. Hãy thử lại sau.",
       "sent": "Đã gửi báo cáo"
-    }
+    },
+    "view_diagnostics_one": "Xem nội dung sẽ gửi ({{count}} lỗi gần đây)"
   },
   "errors": {
     "page_not_found": "Không tìm thấy trang",
     "go_back": "Quay lại",
     "go_home": "Về trang chủ",
-    "try_again": "Thử lại"
+    "try_again": "Thử lại",
+    "unexpected_title": "Rất tiếc! Đã xảy ra lỗi",
+    "unexpected_desc": "Xin lỗi, đã xảy ra lỗi ngoài ý muốn. Vui lòng thử lại hoặc liên hệ hỗ trợ nếu lỗi vẫn tiếp diễn.",
+    "not_found_desc": "Chúng tôi không thể tìm thấy trang bạn đang tìm. Trang có thể đã bị di chuyển hoặc không tồn tại.",
+    "request_problem": "Đã xảy ra sự cố với yêu cầu của bạn.",
+    "copy_requires_https": "Chỉ có thể sao chép qua https"
   },
   "topics": {
     "title": "Chủ đề",
-    "title_en": "Topics",
     "subtitle": "Theo dõi tin tức, tổng hợp có trích dẫn và lưu nguồn.",
     "new": "Chủ đề mới",
     "search_placeholder": "Tìm trong chủ đề, nguồn, tóm tắt, ghi chú…",
@@ -1934,7 +2022,28 @@
     "summary_truncated": "Phản hồi AI bị cắt do giới hạn token; một số chi tiết có thể bị thiếu.",
     "cited": "Có trích dẫn",
     "docs_empty": "Lần quét này chưa có nguồn nào.",
-    "export_options": "Tuỳ chọn xuất"
+    "export_options": "Tuỳ chọn xuất",
+    "all": "Tất cả",
+    "queries_count": "Số truy vấn",
+    "invalid_id": "Không tìm thấy chủ đề.",
+    "search_type_topic": "Chủ đề",
+    "search_type_document": "Tài liệu",
+    "search_type_summary": "Bản tóm tắt",
+    "search_type_annotation": "Ghi chú",
+    "scan_history": "Lịch sử quét",
+    "older_scan": "Cũ hơn",
+    "newer_scan": "Mới hơn",
+    "viewing_scan": "Đang xem lần quét",
+    "watch_settings": "Cài đặt theo dõi",
+    "watch_saved": "Đã cập nhật theo dõi",
+    "scan_updated": "Nội dung nguồn đã cập nhật",
+    "quick_switch": "Tìm nhanh",
+    "quick_switch_desc": "Tìm chủ đề, nguồn và ghi chú của bạn (Ctrl/Cmd + K).",
+    "quick_switch_hint": "Nhập từ khóa để tìm nhanh.",
+    "onboarding_4": "Lưu nguồn, mở Tin liên quan và chia sẻ tri thức với cộng đồng",
+    "onboarding_budget": "Mỗi lần quét và xem trước đều tính vào ngân sách AI của hệ thống; bạn có thể theo dõi mức sử dụng trong Cài đặt.",
+    "onboarding_community": "Khám phá cộng đồng",
+    "onboarding_help": "Về Sao Việt Bookmark (nguồn AGPL)"
   },
   "library": {
     "title": "Thư viện",
@@ -1978,7 +2087,9 @@
     "snapshot": "Bản lưu",
     "export_md": "Xuất nguồn (Markdown)",
     "read_full": "Toàn văn",
-    "article_original": "Bài gốc"
+    "article_original": "Bài gốc",
+    "invalid_id": "Không tìm thấy nguồn đã lưu.",
+    "export_json": "Xuất JSON"
   },
   "notifications": {
     "title": "Thông báo",
@@ -1995,7 +2106,11 @@
     "kind_new_points": "Có điểm mới",
     "kind_budget_alert": "Cảnh báo ngân sách",
     "budget_message": "Ngân sách tháng {{month}} đã dùng {{percent}}% ({{level}}).",
-    "scan_new": "{{count}} điểm mới"
+    "scan_new": "{{count}} điểm mới",
+    "kind_related": "Có tin liên quan mới",
+    "related_new": "{{count}} tin liên quan mới",
+    "open_source": "Mở nguồn đã lưu",
+    "open_bookmark": "Mở bookmark"
   },
   "topicAdmin": {
     "title": "TopicScanner",
@@ -2079,6 +2194,347 @@
     "analytics_count": "Số lần",
     "analytics_empty": "Chưa có dữ liệu phân tích.",
     "analytics_note": "Chỉ gồm sự kiện và thuộc tính trong danh sách cho phép; không lưu PII.",
-    "action_failed": "Thao tác thất bại"
+    "action_failed": "Thao tác thất bại",
+    "email": "Email",
+    "topic_number": "chủ đề #",
+    "cached_input_price": "Giá input cache",
+    "cached_price_placeholder": "Bằng giá input",
+    "price_blocked_note": "Model chưa có giá sẽ bị chặn trước khi gọi AI. Để trống giá input cache để tính cached token theo giá input.",
+    "quotas": "Hạn mức người dùng",
+    "quotas_desc": "Số chủ đề theo dõi tối đa, số lần quét thủ công mỗi ngày (giờ Việt Nam) và tần suất tối thiểu.",
+    "quota_max_watched": "Chủ đề theo dõi tối đa",
+    "quota_manual_per_day": "Quét thủ công/ngày",
+    "quota_min_frequency": "Tần suất tối thiểu (giờ)",
+    "quota_saved": "Đã lưu hạn mức",
+    "quota_reset": "Đã đặt lại hạn mức mặc định",
+    "reset_default": "Mặc định",
+    "llm_model": "Model AI đang dùng",
+    "llm_model_desc": "Chọn model đã có giá. Model chưa có giá sẽ bị từ chối.",
+    "current_model": "Model hiện tại",
+    "model_unpriced": "Chưa có giá",
+    "model_saved": "Đã chọn model AI",
+    "source_health": "Tình trạng nguồn",
+    "source_ready": "Sẵn sàng",
+    "source_not_ready": "Chưa sẵn sàng",
+    "audit_first_page": "Trang đầu",
+    "audit_next_page": "Trang sau"
+  },
+  "auth": {
+    "signin": {
+      "title": "Chào mừng trở lại",
+      "subtitle": "Đăng nhập vào tài khoản Sao Việt Bookmark",
+      "demo_mode": "Chế độ demo",
+      "email_prefix": "Email:",
+      "password_prefix": "Mật khẩu:",
+      "or": "Hoặc",
+      "password_disabled": "Đăng nhập bằng mật khẩu hiện đang tắt.",
+      "invalid_credentials": "Email hoặc mật khẩu không đúng",
+      "oauth_failed": "Đăng nhập OAuth thất bại: {{error}}",
+      "email_label": "Email",
+      "email_placeholder": "Nhập email của bạn",
+      "password_label": "Mật khẩu",
+      "password_placeholder": "Nhập mật khẩu của bạn",
+      "submit": "Đăng nhập",
+      "forgot": "Quên mật khẩu?",
+      "no_account": "Chưa có tài khoản?",
+      "signup_link": "Đăng ký"
+    },
+    "signup": {
+      "unavailable_title": "Chưa thể đăng ký",
+      "unavailable_desc": "Chức năng đăng ký tài khoản hiện đang tắt",
+      "disabled_alert": "Đăng ký hiện đang tắt. Vui lòng liên hệ quản trị viên để được cấp quyền.",
+      "back_to_signin": "Quay lại đăng nhập",
+      "title": "Tạo tài khoản",
+      "subtitle": "Tham gia Sao Việt Bookmark để bắt đầu lưu và quản lý bookmark",
+      "full_name": "Họ và tên",
+      "full_name_placeholder": "Nhập họ và tên",
+      "email": "Email",
+      "email_placeholder": "Nhập email của bạn",
+      "password": "Mật khẩu",
+      "password_placeholder": "Tạo mật khẩu",
+      "password_hint": "Sử dụng ít nhất {{count}} ký tự",
+      "confirm_password": "Xác nhận mật khẩu",
+      "confirm_placeholder": "Nhập lại mật khẩu",
+      "verification": "Xác minh",
+      "verification_required": "Vui lòng hoàn thành bước xác minh",
+      "verification_failed": "Xác minh thất bại, vui lòng tải lại thử thách",
+      "submit": "Đăng ký",
+      "terms_prefix": "Khi nhấn “Đăng ký”, bạn đồng ý với ",
+      "terms_of_service": "điều khoản dịch vụ",
+      "terms_and": " và ",
+      "privacy_policy": "chính sách quyền riêng tư",
+      "have_account": "Đã có tài khoản?",
+      "signin_link": "Đăng nhập",
+      "unexpected_error": "Đã xảy ra lỗi khi đăng ký"
+    },
+    "forgot": {
+      "title_submitted": "Kiểm tra hộp thư của bạn",
+      "title": "Quên mật khẩu?",
+      "desc_submitted": "Nếu tài khoản với email này tồn tại, chúng tôi đã gửi liên kết đặt lại mật khẩu.",
+      "desc": "Nhập địa chỉ email của bạn và chúng tôi sẽ gửi liên kết đặt lại mật khẩu.",
+      "back": "Quay lại đăng nhập",
+      "email_label": "Email",
+      "email_placeholder": "Nhập địa chỉ email của bạn",
+      "submit": "Gửi liên kết đặt lại",
+      "unexpected_error": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại."
+    },
+    "reset": {
+      "title_success": "Đặt lại mật khẩu thành công",
+      "title": "Đặt lại mật khẩu",
+      "desc_success": "Bạn có thể đăng nhập bằng mật khẩu mới.",
+      "desc": "Nhập mật khẩu mới của bạn bên dưới.",
+      "go_signin": "Đến trang đăng nhập",
+      "new_password": "Mật khẩu mới",
+      "new_password_placeholder": "Nhập mật khẩu mới",
+      "password_hint": "Sử dụng ít nhất {{count}} ký tự",
+      "confirm_new": "Xác nhận mật khẩu mới",
+      "confirm_new_placeholder": "Nhập lại mật khẩu mới",
+      "submit": "Đặt lại mật khẩu",
+      "back": "Quay lại đăng nhập",
+      "invalid_token": "Mã đặt lại mật khẩu không hợp lệ hoặc đã hết hạn",
+      "passwords_mismatch": "Mật khẩu không khớp",
+      "unexpected_error": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại."
+    },
+    "verify": {
+      "title": "Xác minh email",
+      "loading": "Đang xác minh địa chỉ email...",
+      "success_title": "Xác minh email thành công!",
+      "error_title": "Xác minh thất bại",
+      "success_mobile": "Email đã được xác minh thành công! Đang chuyển về ứng dụng...",
+      "success": "Email đã được xác minh thành công! Bạn có thể đăng nhập ngay.",
+      "failed": "Không xác minh được email. Liên kết có thể không hợp lệ hoặc đã hết hạn.",
+      "invalid_link": "Liên kết xác minh không hợp lệ. Thiếu mã xác minh.",
+      "resend_sent": "Đã gửi lại email xác minh tới địa chỉ của bạn.",
+      "resend_failed": "Không gửi lại được email xác minh.",
+      "open_app": "Mở ứng dụng",
+      "signin": "Đăng nhập",
+      "resend": "Gửi lại email xác minh",
+      "sending": "Đang gửi...",
+      "back": "Quay lại đăng nhập"
+    },
+    "check_email": {
+      "invalid_title": "Yêu cầu không hợp lệ",
+      "invalid_desc": "Không có địa chỉ email được cung cấp. Vui lòng thử đăng ký lại.",
+      "back": "Quay lại đăng nhập",
+      "title": "Kiểm tra hộp thư của bạn",
+      "desc": "Chúng tôi đã gửi liên kết xác minh tới địa chỉ email của bạn",
+      "sent_to": "Chúng tôi đã gửi email xác minh tới:",
+      "click_link": "Nhấn vào liên kết trong email để xác minh tài khoản và hoàn tất đăng ký.",
+      "resend_sent": "Đã gửi lại email xác minh tới địa chỉ của bạn.",
+      "resend_failed": "Không gửi lại được email xác minh.",
+      "sending": "Đang gửi...",
+      "resend": "Gửi lại email xác minh"
+    },
+    "invite": {
+      "loading_title": "Đang tải lời mời",
+      "loading_desc": "Vui lòng chờ trong khi chúng tôi xác minh lời mời của bạn...",
+      "invalid_title": "Lời mời không hợp lệ",
+      "invalid_desc": "Liên kết mời này không hợp lệ hoặc đã bị xoá.",
+      "expired_title": "Lời mời đã hết hạn",
+      "expired_desc": "Liên kết mời này đã hết hạn và không còn hiệu lực.",
+      "expired_help": "Vui lòng liên hệ quản trị viên để xin lời mời mới.",
+      "back": "Quay lại đăng nhập",
+      "title": "Chấp nhận lời mời",
+      "subtitle": "Hoàn tất thiết lập tài khoản để tham gia Sao Việt Bookmark",
+      "invited_email": "Email được mời:",
+      "full_name": "Họ và tên",
+      "full_name_placeholder": "Nhập họ và tên",
+      "password": "Mật khẩu",
+      "password_placeholder": "Tạo mật khẩu",
+      "password_hint": "Sử dụng ít nhất {{count}} ký tự",
+      "confirm_password": "Xác nhận mật khẩu",
+      "confirm_placeholder": "Nhập lại mật khẩu",
+      "submit": "Tạo tài khoản và đăng nhập",
+      "submitting": "Đang tạo tài khoản...",
+      "signin_failed": "Đã tạo tài khoản nhưng đăng nhập thất bại. Vui lòng đăng nhập thủ công.",
+      "unexpected_error": "Đã xảy ra lỗi không mong muốn",
+      "name_required": "Vui lòng nhập họ và tên",
+      "passwords_mismatch": "Mật khẩu không khớp"
+    },
+    "errors": {
+      "too_small": "Sử dụng ít nhất {{count}} ký tự",
+      "too_big": "Sử dụng tối đa {{count}} ký tự",
+      "email_required": "Nhập địa chỉ email của bạn",
+      "invalid_email": "Nhập địa chỉ email hợp lệ",
+      "required": "Trường này là bắt buộc",
+      "password_required": "Nhập mật khẩu của bạn"
+    }
+  },
+  "bookmarks": {
+    "failed_to_update": "Cập nhật dấu trang thất bại",
+    "title_placeholder": "Tiêu đề dấu trang",
+    "description_placeholder": "Mô tả dấu trang",
+    "summary_placeholder": "Tóm tắt dấu trang",
+    "author_placeholder": "Tên tác giả",
+    "publisher_placeholder": "Tên nhà xuất bản"
+  },
+  "feeds": {
+    "select_feed": "Chọn một nguồn cấp"
+  },
+  "rules": {
+    "select_event_type": "Chọn loại sự kiện",
+    "url_contains": "URL chứa...",
+    "url_not_contains": "URL không chứa...",
+    "title_contains": "Tiêu đề chứa...",
+    "title_not_contains": "Tiêu đề không chứa...",
+    "select_bookmark_type": "Chọn loại dấu trang",
+    "select_bookmark_source": "Chọn nguồn dấu trang",
+    "no_actions_yet": "Chưa có hành động nào",
+    "event_bookmark_added": "Đã thêm dấu trang",
+    "event_tag_added": "Đã thêm thẻ",
+    "event_tag_removed": "Đã gỡ thẻ",
+    "event_added_to_list": "Đã thêm vào danh sách",
+    "event_removed_from_list": "Đã gỡ khỏi danh sách",
+    "event_favourited": "Đã ưa thích",
+    "event_archived": "Đã lưu trữ"
+  },
+  "community": {
+    "badge_community": "Cộng đồng",
+    "badge_private": "Riêng tư",
+    "badge_shared": "Chia sẻ qua chủ đề",
+    "author_by": "bởi {{name}}",
+    "save_private": "Lưu riêng tư",
+    "save_private_hint": "Bỏ chọn để chia sẻ mục này với cộng đồng thành viên.",
+    "visibility_label": "Hiển thị",
+    "visibility_community": "Cộng đồng",
+    "visibility_private": "Riêng tư",
+    "visibility_community_desc": "Mọi thành viên đã đăng nhập đều xem được (không công khai ngoài internet).",
+    "visibility_private_desc": "Chỉ mình bạn xem được.",
+    "toggle_to_community": "Chia sẻ với cộng đồng",
+    "toggle_to_private": "Chuyển về riêng tư",
+    "confirm_to_private_title": "Chuyển về riêng tư?",
+    "confirm_to_private_desc": "Mục này sẽ biến mất khỏi Cộng đồng và người khác sẽ không xem được nữa.",
+    "confirm_to_community_title": "Chia sẻ với cộng đồng?",
+    "confirm_to_community_desc": "Mọi thành viên đã đăng nhập đều có thể xem mục này. Nội dung không công khai ra internet.",
+    "confirm_bulk_title": "Đổi hiển thị cho {{count}} mục?",
+    "confirm_bulk_private": "Các mục đã chọn sẽ chuyển về riêng tư.",
+    "confirm_bulk_community": "Các mục đã chọn sẽ chia sẻ với cộng đồng.",
+    "confirm_action": "Xác nhận",
+    "updated": "Đã cập nhật hiển thị",
+    "bulk_community": "Chia sẻ cộng đồng",
+    "bulk_private": "Chuyển riêng tư",
+    "bulk_updated": "Đã cập nhật {{count}} mục",
+    "topic_raw_input_note": "Nội dung thô bạn nhập chỉ dùng để tạo chủ đề và không hiển thị với người khác.",
+    "title": "Cộng đồng",
+    "subtitle": "Khám phá bookmark, chủ đề và nguồn tin được các thành viên chia sẻ.",
+    "tab_all": "Tất cả",
+    "tab_bookmark": "Bookmark",
+    "tab_topic": "Chủ đề",
+    "tab_source": "Nguồn tin",
+    "search_placeholder": "Tìm trong cộng đồng...",
+    "tag_placeholder": "Lọc theo thẻ",
+    "since_label": "Thời gian",
+    "since_all": "Mọi lúc",
+    "since_1": "24 giờ qua",
+    "since_7": "7 ngày qua",
+    "since_30": "30 ngày qua",
+    "filter": "Lọc",
+    "clear_filters": "Xóa lọc",
+    "empty_title": "Chưa có nội dung cộng đồng",
+    "empty_desc": "Hãy chia sẻ bookmark, chủ đề hoặc nguồn tin đầu tiên của bạn.",
+    "loading": "Đang tải...",
+    "load_more": "Tải thêm",
+    "topic_eyebrow": "Chủ đề",
+    "source_eyebrow": "Nguồn tin",
+    "view_detail": "Xem chi tiết",
+    "read_source": "Đọc nguồn",
+    "save_source": "Lưu vào thư viện",
+    "save_source_private": "Lưu riêng tư",
+    "source_saved": "Đã lưu nguồn tin vào thư viện",
+    "source_already_saved": "Bạn đã lưu nguồn tin này",
+    "save_failed": "Không lưu được nguồn tin",
+    "open_in_library": "Mở trong thư viện",
+    "open_topic": "Mở chủ đề",
+    "topic_not_found": "Không tìm thấy chủ đề cộng đồng",
+    "source_not_found": "Không tìm thấy nguồn tin cộng đồng",
+    "key_points": "Điểm chính",
+    "documents": "Tài liệu tham chiếu",
+    "latest_scan": "Lần quét gần nhất",
+    "scan_status": "Trạng thái",
+    "no_summary": "Chủ đề chưa có bản tổng hợp.",
+    "back": "Quay lại Cộng đồng",
+    "moderation_title": "Kiểm duyệt cộng đồng",
+    "moderation_desc": "Ẩn hoặc xóa nội dung cộng đồng vi phạm. Mọi thao tác được ghi nhật ký.",
+    "hidden_bookmarks": "Bookmark đang bị ẩn",
+    "hidden_topics": "Chủ đề đang bị ẩn",
+    "hidden_sources": "Nguồn tin đang bị ẩn",
+    "no_hidden": "Không có nội dung nào bị ẩn.",
+    "reason": "Lý do",
+    "reason_placeholder": "Nhập lý do (không bắt buộc)",
+    "unhide": "Bỏ ẩn",
+    "delete_forever": "Xóa vĩnh viễn",
+    "delete_confirm_title": "Xóa nội dung cộng đồng?",
+    "delete_confirm_desc": "Thao tác này không thể hoàn tác.",
+    "hidden_action": "Ẩn khỏi cộng đồng",
+    "hidden_ok": "Đã cập nhật kiểm duyệt",
+    "open_moderation": "Kiểm duyệt",
+    "topic_sharing_default": "Chia sẻ chủ đề với cộng đồng",
+    "source_sharing_label": "Chia sẻ nguồn với cộng đồng",
+    "library_filter_all": "Tất cả",
+    "library_filter_mine": "Của tôi",
+    "library_filter_community": "Cộng đồng",
+    "saved_by_author": "Lưu bởi {{name}}",
+    "read_only_community": "Nguồn cộng đồng — chỉ đọc. Lưu bản sao để thêm ghi chú.",
+    "wrong_visibility": "Không đổi được hiển thị",
+    "search_community_results": "Kết quả từ cộng đồng"
+  },
+  "related": {
+    "title": "Tin liên quan",
+    "subtitle": "Tin mới cùng chủ đề. Chỉ tìm khi bạn bật theo dõi hoặc bấm Chạy ngay.",
+    "watch_toggle": "Theo dõi tin liên quan",
+    "watch_hint": "Bật để tự động tìm tin liên quan theo lịch. Bạn có thể chạy ngay bất cứ lúc nào.",
+    "frequency": "Tần suất",
+    "lookback": "Khoảng thời gian",
+    "hours_6": "6 giờ",
+    "hours_24": "24 giờ",
+    "hours_72": "72 giờ",
+    "days_1": "1 ngày",
+    "days_7": "7 ngày",
+    "days_30": "30 ngày",
+    "run_now": "Chạy ngay",
+    "running": "Đang tìm...",
+    "running_hint": "Đang tìm tin liên quan...",
+    "empty": "Chưa có tin liên quan.",
+    "none_title": "Chưa bật theo dõi tin liên quan",
+    "none_desc": "Bật theo dõi để nhận tin mới liên quan tới nội dung này.",
+    "load_error": "Không tải được tin liên quan. Thử lại.",
+    "retry": "Thử lại",
+    "latest_run": "Lần chạy gần nhất",
+    "status_queued": "Đang xếp hàng",
+    "status_running": "Đang chạy",
+    "status_done": "Hoàn tất",
+    "status_partial": "Hoàn tất một phần",
+    "status_failed": "Thất bại",
+    "status_budget_blocked": "Hết ngân sách",
+    "status_empty": "Không có tin mới",
+    "new_items": "Đã thêm {count} tin mới",
+    "no_new": "Không có tin mới",
+    "budget_blocked": "Ngân sách tháng đã hết. Tin liên quan tạm dừng cho đến khi quản trị viên nâng trần chi phí.",
+    "save_source": "Lưu nguồn liên quan",
+    "saved": "Đã lưu",
+    "saved_toast": "Đã lưu nguồn liên quan vào thư viện",
+    "save_failed": "Không lưu được nguồn liên quan",
+    "dismiss": "Ẩn tin này",
+    "read_snapshot": "Xem bản lưu",
+    "snapshot_title": "Bản lưu {ref}",
+    "relevance_3": "Rất liên quan",
+    "relevance_2": "Liên quan",
+    "relevance_1": "Ít liên quan",
+    "reason_label": "Vì sao liên quan",
+    "quote_label": "Trích dẫn",
+    "read_external": "Mở bài gốc",
+    "watch_updated": "Đã cập nhật theo dõi tin liên quan",
+    "run_started": "Đã bắt đầu tìm tin liên quan",
+    "daily_limit": "Hôm nay bạn đã chạy {count}/{limit} lần. Vui lòng thử lại vào ngày mai.",
+    "follow_topic": "Theo dõi chủ đề này",
+    "follow_topic_desc": "Tạo chủ đề từ bookmark này để theo dõi tin mới và tin liên quan.",
+    "from_bookmark_prefilled": "Đã điền sẵn thông tin từ bookmark. Kiểm tra rồi bấm Xem trước.",
+    "related_watch_opt": "Bật tự động tìm tin liên quan sau khi tạo chủ đề",
+    "sharee_hint": "Bạn đang xem tin liên quan ở chế độ chỉ đọc.",
+    "latest_run_at": "Cập nhật {time}",
+    "watch_failed": "Không cập nhật được theo dõi tin liên quan",
+    "daily_quota": "Đã chạy {count}/{limit} lần hôm nay",
+    "open_library": "Mở trong thư viện",
+    "no_watch_sharee": "Chủ sở hữu chưa bật theo dõi tin liên quan."
   }
 }

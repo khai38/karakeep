@@ -4,6 +4,7 @@ import { apiKeysAppRouter } from "./apiKeys";
 import { assetsAppRouter } from "./assets";
 import { backupsAppRouter } from "./backups";
 import { bookmarksAppRouter } from "./bookmarks";
+import { communityAppRouter } from "./community";
 import { configAppRouter } from "./config";
 import { feedsAppRouter } from "./feeds";
 import { highlightsAppRouter } from "./highlights";
@@ -21,6 +22,7 @@ import { webhooksAppRouter } from "./webhooks";
 import { topicsAppRouter } from "./topics";
 import { libraryAppRouter } from "./library";
 import { notificationsAppRouter } from "./notifications";
+import { relatedAppRouter } from "./related";
 import { topicAdminAppRouter } from "./topicAdmin";
 
 export const appRouter = router({
@@ -42,9 +44,11 @@ export const appRouter = router({
   publicBookmarks: publicBookmarks,
   subscriptions: subscriptionsRouter,
   config: configAppRouter,
+  community: communityAppRouter,
   problemReports: problemReportsAppRouter,
   topics: topicsAppRouter,
   library: libraryAppRouter,
+  related: relatedAppRouter,
   notifications: notificationsAppRouter,
   topicAdmin: topicAdminAppRouter,
 });

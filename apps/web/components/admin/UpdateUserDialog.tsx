@@ -73,7 +73,7 @@ export default function UpdateUserDialog({
     api.admin.updateUser.mutationOptions({
       onSuccess: () => {
         toast({
-          description: "User updated successfully",
+          description: t("admin.toasts.user_updated"),
         });
         queryClient.invalidateQueries(api.users.list.pathFilter());
         onOpenChange(false);
@@ -87,7 +87,7 @@ export default function UpdateUserDialog({
         } else {
           toast({
             variant: "destructive",
-            description: "Failed to update user",
+            description: t("admin.toasts.user_update_failed"),
           });
         }
       },
@@ -114,7 +114,7 @@ export default function UpdateUserDialog({
                 name="role"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Role</FormLabel>
+                    <FormLabel>{t("common.role")}</FormLabel>
                     <FormControl>
                       <Select
                         onValueChange={field.onChange}
@@ -124,8 +124,12 @@ export default function UpdateUserDialog({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="user">User</SelectItem>
-                          <SelectItem value="admin">Admin</SelectItem>
+                          <SelectItem value="user">
+                            {t("admin.common.user")}
+                          </SelectItem>
+                          <SelectItem value="admin">
+                            {t("admin.common.admin")}
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </FormControl>
@@ -145,7 +149,7 @@ export default function UpdateUserDialog({
                       <Input
                         type="number"
                         min="0"
-                        placeholder="Unlimited (leave empty)"
+                        placeholder={t("admin.common.unlimited_placeholder")}
                         {...field}
                         value={field.value ?? ""}
                         onChange={(e) => {
@@ -170,7 +174,7 @@ export default function UpdateUserDialog({
                       <Input
                         type="number"
                         min="0"
-                        placeholder="Unlimited (leave empty)"
+                        placeholder={t("admin.common.unlimited_placeholder")}
                         {...field}
                         value={field.value ?? ""}
                         onChange={(e) => {
@@ -197,7 +201,7 @@ export default function UpdateUserDialog({
               <DialogFooter className="sm:justify-end">
                 <DialogClose asChild>
                   <Button type="button" variant="secondary">
-                    Close
+                    {t("actions.close")}
                   </Button>
                 </DialogClose>
                 <ActionButton
@@ -205,7 +209,7 @@ export default function UpdateUserDialog({
                   loading={isPending}
                   disabled={isPending}
                 >
-                  Update
+                  {t("admin.common.update")}
                 </ActionButton>
               </DialogFooter>
             </div>

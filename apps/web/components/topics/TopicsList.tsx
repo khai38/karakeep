@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Bell, Plus, Search, Users } from "lucide-react";
+import { BookOpen, Bell, Globe, Lock, Plus, Search, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -114,7 +114,7 @@ export function TopicsList() {
           className="h-9 rounded-md border border-input bg-background px-3 text-sm"
           aria-label={t("topics.search")}
         >
-          <option value="all">{t("topics.search")}</option>
+          <option value="all">{t("topics.all")}</option>
           <option value="topic">{t("topics.title")}</option>
           <option value="document">{t("topics.documents")}</option>
           <option value="summary">{t("topics.summary_title")}</option>
@@ -143,8 +143,19 @@ export function TopicsList() {
                   className="rounded-md border p-3"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{hit.type}</Badge>
-                    {hit.topicId ? (
+                    <Badge variant="outline">
+                      {t(`topics.search_type_${hit.type}`, {
+                        defaultValue: hit.type,
+                      })}
+                    </Badge>
+                    {hit.savedSourceId ? (
+                      <Link
+                        href={`/dashboard/library/${hit.savedSourceId}`}
+                        className="font-medium hover:underline"
+                      >
+                        {hit.title}
+                      </Link>
+                    ) : hit.topicId ? (
                       <Link
                         href={`/dashboard/topics/${hit.topicId}`}
                         className="font-medium hover:underline"
@@ -195,13 +206,27 @@ export function TopicsList() {
               <li>{t("topics.onboarding_1")}</li>
               <li>{t("topics.onboarding_2")}</li>
               <li>{t("topics.onboarding_3")}</li>
+              <li>{t("topics.onboarding_4")}</li>
             </ol>
-            <Button asChild>
-              <Link href="/dashboard/topics/new">
-                <Plus className="mr-2 h-4 w-4" />
-                {t("topics.empty_cta")}
-              </Link>
-            </Button>
+            <p className="text-xs text-muted-foreground">
+              {t("topics.onboarding_budget")}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild>
+                <Link href="/dashboard/topics/new">
+                  <Plus className="mr-2 h-4 w-4" />
+                  {t("topics.empty_cta")}
+                </Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/dashboard/community">
+                  {t("topics.onboarding_community")}
+                </Link>
+              </Button>
+              <Button asChild variant="ghost">
+                <Link href="/source">{t("topics.onboarding_help")}</Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       ) : (
@@ -226,6 +251,18 @@ export function TopicsList() {
                       {t("topics.new_count", { count: topic.newCount })}
                     </Badge>
                   ) : null}
+                  {topic.visibility === "community" &&
+                  !topic.communityHiddenAt ? (
+                    <Badge variant="outline" className="gap-1">
+                      <Globe className="h-3 w-3" />
+                      {t("community.badge_community")}
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="gap-1">
+                      <Lock className="h-3 w-3" />
+                      {t("community.badge_private")}
+                    </Badge>
+                  )}
                 </div>
                 <CardDescription className="line-clamp-2">
                   {(topic.brief as { summary?: string })?.summary ?? ""}

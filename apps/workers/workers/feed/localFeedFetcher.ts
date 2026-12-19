@@ -1,4 +1,5 @@
 // Fetches and parses feeds on this machine. Used by the feed worker, and by
+import { BRAND_USER_AGENT } from "@karakeep/shared/brand";
 // the remote sandbox on behalf of feed workers configured with
 // SANDBOX_REMOTE_URL.
 
@@ -20,7 +21,7 @@ export const localFeedFetcher: FeedFetcher = {
         signal: AbortSignal.any([abortSignal, AbortSignal.timeout(5000)]),
         size: serverConfig.maxAssetSizeMb * 1024 * 1024,
         headers: {
-          "User-Agent": "Karakeep-RSS/1.0 (+https://karakeep.com)",
+          "User-Agent": BRAND_USER_AGENT,
           Accept: "application/rss+xml, application/xml;q=0.9, text/xml;q=0.8",
         },
       });

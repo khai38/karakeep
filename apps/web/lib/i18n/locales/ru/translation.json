@@ -341,7 +341,7 @@
       }
     },
     "import": {
-      "import_bookmarks_from_karakeep_export": "Импортировать закладки из экспорта Karakeep",
+      "import_bookmarks_from_karakeep_export": "Импортировать закладки из экспорта Sao Việt Bookmark",
       "import_export": "Импорт / экспорт",
       "page_description": "Перенесите закладки из других сервисов или сохраните копию своих.",
       "import_export_bookmarks": "Импорт / экспорт закладок",
@@ -351,7 +351,7 @@
       "imported_bookmarks": "Импортировано закладок",
       "export_title": "Экспорт",
       "export_format": "Формат",
-      "export_format_json": "JSON (формат Karakeep)",
+      "export_format_json": "JSON (формат Sao Việt Bookmark)",
       "export_format_netscape": "HTML (формат Netscape)",
       "export_action": "Экспортировать закладки",
       "import_title": "Импорт",
@@ -833,7 +833,7 @@
       "payment_failed_title": "Ваш последний платёж не прошёл",
       "payment_failed_description": "Нам не удалось списать средства с вашего способа оплаты. Обновите его, чтобы сохранить платный тариф. Тем временем мы повторим попытку списания, и если все попытки окажутся неудачными, ваш тариф сменится на бесплатный.",
       "payment_failed_description_in_app": "Нам не удалось списать средства с вашего способа оплаты. Обновите его в настройках подписки App Store или Google Play, чтобы сохранить платный тариф.",
-      "upgrade_from_mobile_app": "Чтобы перейти на платный тариф, используйте мобильное приложение Karakeep.",
+      "upgrade_from_mobile_app": "Чтобы перейти на платный тариф, используйте мобильное приложение Sao Việt Bookmark.",
       "managed_by_app_store": "Ваша подписка оформлена через App Store. Управлять ею можно в настройках подписок вашего аккаунта Apple.",
       "managed_by_play_store": "Ваша подписка оформлена через Google Play. Управлять ею можно в настройках подписок Google Play.",
       "managed_by_mobile_app": "Ваша подписка оформлена через мобильное приложение. Управлять ею можно в настройках подписок вашего устройства.",
@@ -1616,7 +1616,7 @@
     "is_from_source": "Источник:",
     "is_not_from_source": "Источника нет",
     "mode_label": "Режим поиска",
-    "mode_label_description": "Выберите, как Karakeep находит подходящие закладки.",
+    "mode_label_description": "Выберите, как Sao Việt Bookmark находит подходящие закладки.",
     "mode_keyword": "Ключевые слова",
     "mode_keyword_description": "Поиск точных совпадений слов в заголовках, контенте, URL-адресах и заметках. Почти мгновенно.",
     "mode_hybrid": "Гибридный",
@@ -1721,7 +1721,7 @@
     "loading": "Собираем ваш год…",
     "failed_to_load": "Не удалось загрузить ваш {{year}} Wrapped. Попробуйте ещё раз чуть позже.",
     "retry": "Повторить",
-    "footer": "Сделано с помощью Karakeep",
+    "footer": "Сделано с помощью Sao Việt Bookmark",
     "cover": {
       "title": "Ваш год в закладках.",
       "hint": "Нажмите, чтобы листать."
@@ -1800,7 +1800,7 @@
     },
     "share": "Поделиться карточкой",
     "download": "Сохранить карточку как изображение",
-    "share_text": "Мой {{year}} в Karakeep",
+    "share_text": "Мой {{year}} в Sao Việt Bookmark",
     "close": "Закрыть",
     "previous": "Предыдущая карточка",
     "next": "Следующая карточка",
@@ -1831,7 +1831,7 @@
   },
   "problem_report": {
     "title": "Сообщить о проблеме",
-    "description": "Расскажите, что пошло не так. Ваше сообщение будет отправлено по электронной почте администратору этого экземпляра Karakeep.",
+    "description": "Расскажите, что пошло не так. Ваше сообщение будет отправлено по электронной почте администратору этого экземпляра Sao Việt Bookmark.",
     "category": "Какого рода проблема?",
     "categories": {
       "bug": "Что-то не работает",

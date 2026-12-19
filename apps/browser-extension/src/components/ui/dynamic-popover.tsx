@@ -103,6 +103,7 @@ const DynamicPopoverContent = React.forwardRef<
 
     // Listen for children changes
     React.useEffect(() => {
+      // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
       setChildrenKey((prev) => prev + 1);
     }, [children]);
 

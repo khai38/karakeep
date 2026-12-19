@@ -12,10 +12,14 @@ import { zNewBookmarkListSchema } from "@karakeep/shared/types/lists";
 import type { APICallerType, CustomTestContext } from "../testUtils";
 import { defaultBeforeEach } from "../testUtils";
 
-async function createTestBookmark(api: APICallerType) {
+async function createTestBookmark(
+  api: APICallerType,
+  visibility?: "private" | "community",
+) {
   const newBookmarkInput: z.infer<typeof zNewBookmarkRequestSchema> = {
     type: BookmarkTypes.TEXT,
     text: "Test bookmark text",
+    ...(visibility ? { visibility } : {}),
   };
   const createdBookmark = await api.bookmarks.createBookmark(newBookmarkInput);
   return createdBookmark.id;
@@ -271,7 +275,7 @@ describe("Lists Routes", () => {
     await shareList(ownerApi, viewerApi, targetList.id, "viewer");
 
     const ownerBookmarkId = await createTestBookmark(ownerApi);
-    const editorBookmarkId = await createTestBookmark(editorApi);
+    const editorBookmarkId = await createTestBookmark(editorApi, "private");
     await ownerApi.lists.addToList({
       listId: sourceList.id,
       bookmarkId: ownerBookmarkId,

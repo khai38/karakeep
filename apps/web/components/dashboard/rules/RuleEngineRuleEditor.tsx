@@ -95,6 +95,7 @@ export function RuleEditor({ rule, onCancel }: RuleEditorProps) {
   const [editedRule, setEditedRule] = useState<typeof rule>({ ...rule });
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- resets the draft when the rule prop changes
     setEditedRule({ ...rule });
   }, [rule]);
 

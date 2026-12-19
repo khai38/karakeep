@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { requestPasswordReset } from "@/lib/auth/client";
+import { useTranslation } from "@/lib/i18n/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, CheckCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -33,12 +34,13 @@ const forgotPasswordSchema = z.object({
 });
 
 export default function ForgotPasswordForm() {
+  const { t } = useTranslation();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const router = useRouter();
 
   const form = useForm<z.infer<typeof forgotPasswordSchema>>({
-    resolver: zodResolver(forgotPasswordSchema, humanAuthErrors),
+    resolver: zodResolver(forgotPasswordSchema, humanAuthErrors(t)),
     defaultValues: {
       email: "",
     },
@@ -48,9 +50,7 @@ export default function ForgotPasswordForm() {
     setErrorMessage("");
     const result = await requestPasswordReset(values.email);
     if (!result.ok) {
-      setErrorMessage(
-        result.error ?? "An unexpected error occurred. Please try again.",
-      );
+      setErrorMessage(result.error ?? t("auth.forgot.unexpected_error"));
       return;
     }
     setIsSubmitted(true);
@@ -60,12 +60,14 @@ export default function ForgotPasswordForm() {
     <Card className="w-full">
       <CardHeader className="text-center">
         <CardTitle className="text-xl font-semibold">
-          {isSubmitted ? "Check your email" : "Forgot your password?"}
+          {isSubmitted
+            ? t("auth.forgot.title_submitted")
+            : t("auth.forgot.title")}
         </CardTitle>
         <CardDescription>
           {isSubmitted
-            ? "If an account with that email exists, we've sent you a password reset link."
-            : "Enter your email address and we'll send you a link to reset your password."}
+            ? t("auth.forgot.desc_submitted")
+            : t("auth.forgot.desc")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -80,7 +82,7 @@ export default function ForgotPasswordForm() {
               onClick={() => router.push("/signin")}
               className="w-full"
             >
-              Back to sign in
+              {t("auth.forgot.back")}
             </ActionButton>
           </>
         ) : (
@@ -103,14 +105,14 @@ export default function ForgotPasswordForm() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel>{t("auth.forgot.email_label")}</FormLabel>
                       <FormControl>
                         <Input
                           type="email"
                           autoComplete="email"
                           autoFocus
                           spellCheck={false}
-                          placeholder="Enter your email address"
+                          placeholder={t("auth.forgot.email_placeholder")}
                           {...field}
                         />
                       </FormControl>
@@ -124,7 +126,7 @@ export default function ForgotPasswordForm() {
                   loading={form.formState.isSubmitting}
                   className="w-full"
                 >
-                  Send reset link
+                  {t("auth.forgot.submit")}
                 </ActionButton>
               </form>
             </Form>
@@ -136,7 +138,7 @@ export default function ForgotPasswordForm() {
                 onClick={() => router.push("/signin")}
                 className="w-full"
               >
-                Back to sign in
+                {t("auth.forgot.back")}
               </ActionButton>
             </div>
           </>

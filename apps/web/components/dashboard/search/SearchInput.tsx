@@ -8,7 +8,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -179,6 +178,7 @@ const SearchInput = React.forwardRef<
 
   useEffect(() => {
     if (!isInSearchPage) {
+      // oxlint-disable-next-line react/set-state-in-effect -- clears the input when navigating away from search
       setValue("");
     }
   }, [isInSearchPage]);
@@ -239,16 +239,12 @@ const SearchInput = React.forwardRef<
         {/* The explainer shows nothing for an empty query, which would leave an
             empty link that only shows up as a dark square on hover */}
         {parsedValue.result !== "invalid" && (
-          <Link
-            href="https://docs.karakeep.com/help/search-query-language"
-            target="_blank"
-            className="flex size-7 shrink-0 items-center justify-center rounded-md stroke-foreground transition-colors hover:bg-background/80"
-          >
+          <div className="flex size-7 shrink-0 items-center justify-center rounded-md stroke-foreground">
             <QueryExplainerTooltip
               parsedSearchQuery={parsedValue}
               className="text-muted-foreground"
             />
-          </Link>
+          </div>
         )}
         {semanticSearchEnabled ? (
           <SearchModeSelector

@@ -14,7 +14,7 @@ import {
   useResumeImportSession,
 } from "@/lib/hooks/useImportSessions";
 import { useTranslation } from "@/lib/i18n/client";
-import { formatDistanceToNow } from "date-fns";
+import { formatRelativeTime } from "@/lib/date-format";
 import {
   AlertCircle,
   Archive,
@@ -82,7 +82,7 @@ function getStatusIcon(status: string) {
 }
 
 export function ImportSessionCard({ session }: ImportSessionCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: liveStats } = useImportSessionStats(session.id);
   const deleteSession = useDeleteImportSession();
   const finalizeSession = useFinalizeImportStaging();
@@ -128,9 +128,7 @@ export function ImportSessionCard({ session }: ImportSessionCardProps) {
             <h3 className="text-sm font-medium">{session.name}</h3>
             <p className="mt-1 text-sm text-muted-foreground">
               {t("settings.import_sessions.created_at", {
-                time: formatDistanceToNow(session.createdAt, {
-                  addSuffix: true,
-                }),
+                time: formatRelativeTime(session.createdAt, i18n.language),
               })}
             </p>
           </div>

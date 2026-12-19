@@ -67,7 +67,7 @@ it("refreshes each sort and language edit, even when reversing a pending sort", 
   });
 
   expect(refresh).toHaveBeenCalledTimes(3);
-  expect(result.current.settings.lang).toBe("en");
+  expect(result.current.settings.lang).toBe("vi");
   expect(decodeURIComponent(document.cookie)).toContain('"lang":"ar"');
 });
 

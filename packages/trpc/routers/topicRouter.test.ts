@@ -68,6 +68,10 @@ describe("topicAdmin router authorization", () => {
       "auditLogs",
       "analyticsSummary",
       "health",
+      "quotas",
+      "llmSettings",
+      "sourceHealth",
+      "sourcePrices",
     ] as const) {
       await expect(ctx.member.topicAdmin[proc]()).rejects.toMatchObject({
         code: "FORBIDDEN",
@@ -104,6 +108,84 @@ describe("topicAdmin router authorization", () => {
         (l) => l.action === "budget.set",
       ),
     ).toBe(true);
+  });
+
+  it("manages quotas, priced LLM model selection, source prices and health", async () => {
+    const defaults = await ctx.admin.topicAdmin.quotas();
+    expect(defaults.find((q) => q.userId === MEMBER.id)?.manualPerDay).toBe(30);
+
+    await ctx.admin.topicAdmin.setQuota({
+      user_id: MEMBER.id,
+      max_watched: 5,
+      manual_per_day: 7,
+      min_frequency_hours: 2,
+    });
+    const after = (await ctx.admin.topicAdmin.quotas()).find(
+      (q) => q.userId === MEMBER.id,
+    );
+    expect(after).toMatchObject({
+      maxWatched: 5,
+      manualPerDay: 7,
+      minFrequencyHours: 2,
+      custom: true,
+    });
+    await ctx.admin.topicAdmin.deleteQuota({ user_id: MEMBER.id });
+    expect(
+      (await ctx.admin.topicAdmin.quotas()).find((q) => q.userId === MEMBER.id)
+        ?.custom,
+    ).toBe(false);
+
+    await expect(
+      ctx.admin.topicAdmin.setLlmModel({ model: "unpriced-model-x" }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await ctx.admin.topicAdmin.setModelPrice({
+      model: "priced-model-x",
+      input_usd_per_1m: 1,
+      output_usd_per_1m: 2,
+      cached_input_usd_per_1m: 0.5,
+    });
+    await ctx.admin.topicAdmin.setLlmModel({ model: "priced-model-x" });
+    const llm = await ctx.admin.topicAdmin.llmSettings();
+    expect(llm.model).toBe("priced-model-x");
+    expect(llm.priced).toBe(true);
+
+    await ctx.admin.topicAdmin.setSourcePrice({
+      source: "apify",
+      unit_cost_usd: 0.01,
+    });
+    await ctx.admin.topicAdmin.deleteSourcePrice({ source: "apify" });
+    expect(
+      (await ctx.admin.topicAdmin.sourcePrices()).some(
+        (p) => p.source === "apify",
+      ),
+    ).toBe(false);
+
+    const sourceHealth = await ctx.admin.topicAdmin.sourceHealth();
+    expect(sourceHealth.map((s) => s.name)).toContain("apify");
+    expect(sourceHealth.find((s) => s.name === "apify")?.ready).toBe(false);
+    const health = await ctx.admin.topicAdmin.health();
+    expect(
+      health.checks.find((c) => c.name === "fts:ts_documents_fts")?.ok,
+    ).toBe(true);
+
+    const page1 = await ctx.admin.topicAdmin.auditLogs({ limit: 2 });
+    expect(page1).toHaveLength(2);
+    const page2 = await ctx.admin.topicAdmin.auditLogs({
+      limit: 2,
+      before_id: page1[1].id,
+    });
+    expect(page2.every((l) => l.id < page1[1].id)).toBe(true);
+    const actions = (await ctx.admin.topicAdmin.auditLogs({ limit: 50 })).map(
+      (l) => l.action,
+    );
+    expect(actions).toEqual(
+      expect.arrayContaining([
+        "quota.set",
+        "quota.reset",
+        "settings.llm_model_set",
+        "price.source_delete",
+      ]),
+    );
   });
 });
 
@@ -159,6 +241,62 @@ describe("topic router ACL and privacy", () => {
     const shares = await ctx.member.topics.shares({ id: topic.id });
     expect(shares.map((s) => s.name)).toEqual([OTHER.name]);
     expect("email" in shares[0]).toBe(false);
+  });
+
+  it("allows sharees to read existing formats but blocks generating new ones", async () => {
+    const topic = ctx.db
+      .insert(schema.tsTopics)
+      .values({
+        ownerId: MEMBER.id,
+        title: "Giá vàng",
+        rawInput: "raw",
+        brief: { title: "Giá vàng", summary: "Vàng" },
+        queries: ["vi:giá vàng"],
+        searchNorm: "gia vang",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .returning()
+      .get();
+    await ctx.member.topics.setShares({ id: topic.id, user_ids: [OTHER.id] });
+    const scan = ctx.db
+      .insert(schema.tsScans)
+      .values({
+        topicId: topic.id,
+        trigger: "manual",
+        requestedBy: MEMBER.id,
+        status: "done",
+        createdAt: new Date(),
+        finishedAt: new Date(),
+      })
+      .returning()
+      .get();
+    ctx.db
+      .insert(schema.tsSummaries)
+      .values({
+        scanId: scan.id,
+        format: "timeline",
+        content: { bullets: [] },
+        model: "test",
+      })
+      .run();
+    const existing = await ctx.other.topics.format({
+      scan_id: scan.id,
+      format: "timeline",
+    });
+    expect(existing.status).toBe("done");
+    await expect(
+      ctx.other.topics.format({ scan_id: scan.id, format: "article" }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      ctx.other.topics.scanHistory({ id: topic.id }),
+    ).resolves.toHaveProperty("scans");
+    await expect(
+      ctx.other.topics.scanResult({ scan_id: scan.id }),
+    ).resolves.toHaveProperty("documents");
+    await expect(
+      ctx.other.topics.scanHistory({ id: topic.id + 999 }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
   it("returns shareable users without self or email", async () => {

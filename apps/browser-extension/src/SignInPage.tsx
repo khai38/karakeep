@@ -17,7 +17,7 @@ const enum LoginType {
 }
 
 const CONNECTION_ERROR_MESSAGE =
-  "Couldn't connect to this Karakeep server. Check the server address and your internet connection, then try again.";
+  "Couldn't connect to this Sao Việt Bookmark server. Check the server address and your internet connection, then try again.";
 
 function getLoginErrorMessage(
   error: { data?: { code?: string } | null; message: string },
@@ -188,7 +188,7 @@ export default function SignInPage() {
             : "Use your password instead"}
         </button>
         <span>
-          New to Karakeep?{" "}
+          New to Sao Việt Bookmark?{" "}
           <a
             href={`${settings.address}/signup`}
             target="_blank"

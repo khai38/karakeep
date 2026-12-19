@@ -1,17 +1,21 @@
 import cron from "node-cron";
-import { and, eq, lte } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull, lte, or } from "drizzle-orm";
 
 import { db } from "@karakeep/db";
 import { schema } from "@karakeep/db";
 import {
   TopicFormatQueue,
+  TopicRelatedQueue,
   TopicScanQueue,
+  related,
   topics,
   zTopicFormatRequestSchema,
+  zTopicRelatedRequestSchema,
   zTopicScanRequestSchema,
 } from "@karakeep/shared-server";
 import type {
   ZTopicFormatRequest,
+  ZTopicRelatedRequest,
   ZTopicScanRequest,
 } from "@karakeep/shared-server";
 import logger from "@karakeep/shared/logger";
@@ -111,6 +115,16 @@ export const TopicSchedulerWorker = cron.schedule(
   async () => {
     try {
       const now = new Date();
+      db.update(schema.tsTopics)
+        .set({ status: "stopped", nextScanAt: null, updatedAt: now })
+        .where(
+          and(
+            eq(schema.tsTopics.status, "active"),
+            isNotNull(schema.tsTopics.watchUntil),
+            lte(schema.tsTopics.watchUntil, now),
+          ),
+        )
+        .run();
       const due = db
         .select()
         .from(schema.tsTopics)
@@ -118,6 +132,10 @@ export const TopicSchedulerWorker = cron.schedule(
           and(
             eq(schema.tsTopics.status, "active"),
             lte(schema.tsTopics.nextScanAt, now),
+            or(
+              isNull(schema.tsTopics.watchUntil),
+              gt(schema.tsTopics.watchUntil, now),
+            ),
           ),
         )
         .all()
@@ -132,6 +150,7 @@ export const TopicSchedulerWorker = cron.schedule(
           if (
             !fresh ||
             fresh.status !== "active" ||
+            (fresh.watchUntil && fresh.watchUntil.getTime() <= now.getTime()) ||
             !fresh.nextScanAt ||
             fresh.nextScanAt.getTime() > now.getTime()
           )
@@ -165,6 +184,79 @@ export const TopicSchedulerWorker = cron.schedule(
     } catch (err) {
       logger.error(
         `[topics] scheduler failed: ${err instanceof Error ? err.stack : String(err)}`,
+      );
+    }
+  },
+  { runOnInit: false, scheduled: false },
+);
+
+async function runTopicRelated(job: DequeuedJob<ZTopicRelatedRequest>) {
+  const outcome = await related.runRelatedExpansion(db, job.data.runId);
+  logger.info(
+    `[topics] related run ${job.data.runId} finished with status ${outcome.status}`,
+  );
+}
+
+export class TopicRelatedWorker {
+  static async build() {
+    logger.info("Starting TopicScanner related-news worker ...");
+    return (await getQueueClient())!.createRunner<ZTopicRelatedRequest>(
+      TopicRelatedQueue,
+      {
+        run: withWorkerTracing(
+          "topicRelatedWorker.run",
+          withWorkerEventLog("topicRelatedWorker.run", runTopicRelated),
+        ),
+        onComplete: async (job) => {
+          workerStatsCounter.labels("topics", "completed").inc();
+          logger.info(`[topics][${job.id}] related job completed`);
+        },
+        onError: async (job) => {
+          workerStatsCounter.labels("topics", "failed").inc();
+          logger.error(`[topics][${job.id}] related job failed: ${job.error}`);
+        },
+      },
+      {
+        concurrency: 1,
+        pollIntervalMs: 1000,
+        timeoutSecs: 600,
+        validator: zTopicRelatedRequestSchema,
+      },
+    );
+  }
+}
+
+export const TopicRelatedSchedulerWorker = cron.schedule(
+  "* * * * *",
+  async () => {
+    try {
+      const due = related.relatedWatchSchedulerTick(db, new Date());
+      for (const entry of due) {
+        try {
+          await TopicRelatedQueue.enqueue(
+            { runId: entry.runId },
+            { idempotencyKey: `topic-related-${entry.runId}` },
+          );
+          logger.info(
+            `[topics] scheduled related run ${entry.runId} for watch ${entry.watchId}`,
+          );
+        } catch (err) {
+          db.update(schema.tsRelatedRuns)
+            .set({
+              status: "failed",
+              error: "Không xếp được hàng đợi tin liên quan",
+              finishedAt: new Date(),
+            })
+            .where(eq(schema.tsRelatedRuns.id, entry.runId))
+            .run();
+          logger.error(
+            `[topics] failed to enqueue related run ${entry.runId}: ${err instanceof Error ? err.message : String(err)}`,
+          );
+        }
+      }
+    } catch (err) {
+      logger.error(
+        `[topics] related scheduler failed: ${err instanceof Error ? err.stack : String(err)}`,
       );
     }
   },

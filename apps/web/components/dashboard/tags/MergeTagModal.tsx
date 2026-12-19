@@ -55,7 +55,7 @@ export function MergeTagModal({
   const { mutate: mergeTag, isPending } = useMergeTag({
     onSuccess: (resp) => {
       toast({
-        description: "Tag has been updated!",
+        description: t("toasts.tags.updated"),
       });
       setOpen(false);
       if (currentPath.includes(tag.id)) {
@@ -80,7 +80,7 @@ export function MergeTagModal({
       } else {
         toast({
           variant: "destructive",
-          title: "Something went wrong",
+          title: t("common.something_went_wrong"),
         });
       }
     },

@@ -56,6 +56,9 @@ export const libraryAppRouter = router({
       z.object({
         document_id: z.number().int().positive(),
         topic_id: z.number().int().positive(),
+        visibility: z.enum(["private", "community"]).optional(),
+        scan_id: z.number().int().positive().nullable().optional(),
+        snapshot_id: z.number().int().positive().nullable().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) =>
@@ -63,7 +66,49 @@ export const libraryAppRouter = router({
         library.createSavedSource(
           ctx.db,
           { id: ctx.user.id },
-          { documentId: input.document_id, topicId: input.topic_id },
+          {
+            documentId: input.document_id,
+            topicId: input.topic_id,
+            visibility: input.visibility,
+            scanId: input.scan_id ?? null,
+            snapshotId: input.snapshot_id ?? null,
+          },
+        ),
+      ),
+    ),
+
+  saveCopy: authedProcedure
+    .input(
+      z.object({
+        id: z.number().int().positive(),
+        visibility: z.enum(["private", "community"]).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      wrap(() =>
+        library.copySavedSource(
+          ctx.db,
+          { id: ctx.user.id },
+          input.id,
+          input.visibility,
+        ),
+      ),
+    ),
+
+  setSavedVisibility: authedProcedure
+    .input(
+      z.object({
+        id: z.number().int().positive(),
+        visibility: z.enum(["private", "community"]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      wrap(() =>
+        library.setSavedVisibility(
+          ctx.db,
+          { id: ctx.user.id },
+          input.id,
+          input.visibility,
         ),
       ),
     ),
@@ -135,6 +180,24 @@ export const libraryAppRouter = router({
           { id: ctx.user.id },
           input.id,
           input.body,
+        ),
+      ),
+    ),
+
+  exportSaved: authedProcedure
+    .input(
+      z.object({
+        id: z.number().int().positive(),
+        format: z.enum(["md", "json"]),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      wrap(() =>
+        library.exportSavedSource(
+          ctx.db,
+          { id: ctx.user.id },
+          input.id,
+          input.format,
         ),
       ),
     ),

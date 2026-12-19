@@ -1,7 +1,7 @@
 "use client";
 
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { signUp } from "@/lib/auth/client";
 import { useClientConfig } from "@/lib/clientConfig";
+import { useTranslation } from "@/lib/i18n/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { AlertCircle, UserX } from "lucide-react";
@@ -46,8 +47,15 @@ interface SignUpFormProps {
 }
 
 export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
+  const { t } = useTranslation();
+  const [errorMessage, setErrorMessage] = useState("");
+  const router = useRouter();
+  const clientConfig = useClientConfig();
+  const turnstileSiteKey = clientConfig.turnstile?.siteKey;
+  const turnstileRef = useRef<TurnstileInstance>(null);
+
   const form = useForm<z.infer<typeof zSignUpSchema>>({
-    resolver: zodResolver(zSignUpSchema, humanAuthErrors),
+    resolver: zodResolver(zSignUpSchema, humanAuthErrors(t)),
     defaultValues: {
       email: "",
       name: "",
@@ -56,11 +64,11 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
       turnstileToken: "",
     },
   });
-  const [errorMessage, setErrorMessage] = useState("");
-  const router = useRouter();
-  const clientConfig = useClientConfig();
-  const turnstileSiteKey = clientConfig.turnstile?.siteKey;
-  const turnstileRef = useRef<TurnstileInstance>(null);
+
+  const passwordHint = useMemo(
+    () => t("auth.signup.password_hint", { count: PASSWORD_MIN_LENGTH }),
+    [t],
+  );
 
   if (
     clientConfig.auth.disableSignups ||
@@ -70,23 +78,20 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
       <Card className="w-full">
         <CardHeader className="text-center">
           <CardTitle className="text-xl font-semibold">
-            Sign-up unavailable
+            {t("auth.signup.unavailable_title")}
           </CardTitle>
-          <CardDescription>
-            Account registration is currently disabled
-          </CardDescription>
+          <CardDescription>{t("auth.signup.unavailable_desc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-4">
             <Alert>
               <UserX className="size-4" />
               <AlertDescription>
-                Signups are currently disabled. Please contact an administrator
-                for access.
+                {t("auth.signup.disabled_alert")}
               </AlertDescription>
             </Alert>
             <Button asChild className="w-full">
-              <Link href="/signin">Back to sign in</Link>
+              <Link href="/signin">{t("auth.signup.back_to_signin")}</Link>
             </Button>
           </div>
         </CardContent>
@@ -98,11 +103,9 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
     <Card className="w-full">
       <CardHeader className="text-center">
         <CardTitle className="text-xl font-semibold">
-          Create your account
+          {t("auth.signup.title")}
         </CardTitle>
-        <CardDescription>
-          Join Karakeep to start organizing your bookmarks
-        </CardDescription>
+        <CardDescription>{t("auth.signup.subtitle")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <Form {...form}>
@@ -114,7 +117,7 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
               if (turnstileSiteKey && !value.turnstileToken) {
                 form.setError("turnstileToken", {
                   type: "manual",
-                  message: "Please complete the verification challenge",
+                  message: t("auth.signup.verification_required"),
                 });
                 return;
               }
@@ -129,7 +132,7 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
               });
               if (!resp.ok) {
                 setErrorMessage(
-                  resp.error ?? "Hit an unexpected error while signing up",
+                  resp.error ?? t("auth.signup.unexpected_error"),
                 );
                 // Reset turnstile widget on error to get a new token
                 if (turnstileSiteKey) {
@@ -165,13 +168,13 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full name</FormLabel>
+                  <FormLabel>{t("auth.signup.full_name")}</FormLabel>
                   <FormControl>
                     <Input
                       type="text"
                       autoComplete="name"
                       autoFocus
-                      placeholder="Enter your full name"
+                      placeholder={t("auth.signup.full_name_placeholder")}
                       {...field}
                     />
                   </FormControl>
@@ -185,13 +188,13 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>{t("auth.signup.email")}</FormLabel>
                   <FormControl>
                     <Input
                       type="email"
                       autoComplete="email"
                       spellCheck={false}
-                      placeholder="Enter your email"
+                      placeholder={t("auth.signup.email_placeholder")}
                       {...field}
                     />
                   </FormControl>
@@ -205,18 +208,16 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
               name="password"
               render={({ field, fieldState }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                  <FormLabel>{t("auth.signup.password")}</FormLabel>
                   <FormControl>
                     <PasswordInput
                       autoComplete="new-password"
-                      placeholder="Create a password"
+                      placeholder={t("auth.signup.password_placeholder")}
                       {...field}
                     />
                   </FormControl>
                   {!fieldState.error && (
-                    <FormDescription>
-                      Use at least {PASSWORD_MIN_LENGTH} characters
-                    </FormDescription>
+                    <FormDescription>{passwordHint}</FormDescription>
                   )}
                   <FormMessage />
                 </FormItem>
@@ -228,11 +229,11 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm password</FormLabel>
+                  <FormLabel>{t("auth.signup.confirm_password")}</FormLabel>
                   <FormControl>
                     <PasswordInput
                       autoComplete="new-password"
-                      placeholder="Confirm your password"
+                      placeholder={t("auth.signup.confirm_placeholder")}
                       {...field}
                     />
                   </FormControl>
@@ -247,7 +248,7 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
                 name="turnstileToken"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Verification</FormLabel>
+                    <FormLabel>{t("auth.signup.verification")}</FormLabel>
                     <FormControl>
                       <Turnstile
                         ref={turnstileRef}
@@ -261,8 +262,7 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
                           field.onChange("");
                           form.setError("turnstileToken", {
                             type: "manual",
-                            message:
-                              "Verification failed, please reload the challenge",
+                            message: t("auth.signup.verification_failed"),
                           });
                         }}
                       />
@@ -278,14 +278,13 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
               loading={form.formState.isSubmitting}
               className="w-full"
             >
-              Sign up
+              {t("auth.signup.submit")}
             </ActionButton>
 
             {(clientConfig.legal.termsOfServiceUrl ||
               clientConfig.legal.privacyPolicyUrl) && (
               <p className="text-center text-xs text-muted-foreground">
-                By clicking on &apos;Sign up&apos; above, you are agreeing to
-                the{" "}
+                {t("auth.signup.terms_prefix")}
                 {clientConfig.legal.termsOfServiceUrl && (
                   <Link
                     href={clientConfig.legal.termsOfServiceUrl}
@@ -293,12 +292,12 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
                     rel="noopener noreferrer"
                     className="underline hover:text-foreground"
                   >
-                    terms of service
+                    {t("auth.signup.terms_of_service")}
                   </Link>
                 )}
                 {clientConfig.legal.termsOfServiceUrl &&
                   clientConfig.legal.privacyPolicyUrl &&
-                  " and "}
+                  t("auth.signup.terms_and")}
                 {clientConfig.legal.privacyPolicyUrl && (
                   <Link
                     href={clientConfig.legal.privacyPolicyUrl}
@@ -306,7 +305,7 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
                     rel="noopener noreferrer"
                     className="underline hover:text-foreground"
                   >
-                    privacy policy
+                    {t("auth.signup.privacy_policy")}
                   </Link>
                 )}
                 .
@@ -317,12 +316,12 @@ export default function SignUpForm({ redirectUrl }: SignUpFormProps) {
 
         <div className="text-center">
           <p className="text-sm text-muted-foreground">
-            Already have an account?{" "}
+            {t("auth.signup.have_account")}{" "}
             <Link
               href="/signin"
               className="font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground"
             >
-              Sign in
+              {t("auth.signup.signin_link")}
             </Link>
           </p>
         </div>

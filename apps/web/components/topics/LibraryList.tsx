@@ -91,8 +91,10 @@ export function LibraryList() {
                   }
                 >
                   {item.visibility === "private"
-                    ? t("library.private")
-                    : t("library.shared_via_topic")}
+                    ? t("community.badge_private")
+                    : item.visibility === "community"
+                      ? t("community.badge_community")
+                      : t("community.badge_shared")}
                 </Badge>
                 <span>{item.domain}</span>
                 {item.publishedAt ? (

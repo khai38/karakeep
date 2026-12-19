@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "version": "1.0.0",
-    "title": "Karakeep API",
-    "description": "Karakeep is a self-hostable bookmarking and read-it-later service. This API allows you to manage bookmarks, lists, tags, highlights, feeds, assets, and backups programmatically.\n\n## Authentication\n\nAll endpoints require a Bearer token passed in the `Authorization` header. You can generate an API key from the Karakeep web UI under **Settings > API Keys**.\n\n## Pagination\n\nList endpoints support cursor-based pagination via `cursor` and `limit` query parameters. The response includes a `nextCursor` field — pass it as the `cursor` parameter to fetch the next page. A `null` value for `nextCursor` indicates there are no more results.\n\n## Bookmark Types\n\nBookmarks can be one of three types:\n- **link** — A URL bookmark with optional crawled metadata.\n- **text** — A plain text note.\n- **asset** — An uploaded file (image or PDF).\n\n## Rate Limiting\n\nWhen rate limiting is enabled, the API enforces per-IP request limits. If you exceed the allowed number of requests within the time window, the API returns a `429 Too Many Requests` response with a message indicating how many seconds to wait before retrying."
+    "title": "Sao Việt Bookmark API",
+    "description": "Sao Việt Bookmark là dịch vụ lưu bookmark và thư viện nghiên cứu trực tuyến. API này cho phép quản lý bookmark, danh sách, thẻ, highlight, nguồn cấp, tệp và bản sao lưu bằng chương trình.\n\n## Authentication\n\nAll endpoints require a Bearer token passed in the `Authorization` header. You can generate an API key from the Sao Việt Bookmark web UI under **Settings > API Keys**.\n\n## Pagination\n\nList endpoints support cursor-based pagination via `cursor` and `limit` query parameters. The response includes a `nextCursor` field — pass it as the `cursor` parameter to fetch the next page. A `null` value for `nextCursor` indicates there are no more results.\n\n## Bookmark Types\n\nBookmarks can be one of three types:\n- **link** — A URL bookmark with optional crawled metadata.\n- **text** — A plain text note.\n- **asset** — An uploaded file (image or PDF).\n\n## Rate Limiting\n\nWhen rate limiting is enabled, the API enforces per-IP request limits. If you exceed the allowed number of requests within the time window, the API returns a `429 Too Many Requests` response with a message indicating how many seconds to wait before retrying."
   },
   "tags": [
     {
@@ -44,7 +44,7 @@
     },
     {
       "name": "Problem Reports",
-      "description": "Report problems and send feedback to the administrator of the Karakeep server."
+      "description": "Report problems and send feedback to the administrator of the Sao Việt Bookmark server."
     }
   ],
   "servers": [
@@ -52,8 +52,8 @@
       "url": "{address}/api/v1",
       "variables": {
         "address": {
-          "default": "https://try.karakeep.com",
-          "description": "The address of the Karakeep server"
+          "default": "https://topic.aisaoviet.com",
+          "description": "Địa chỉ máy chủ Sao Việt Bookmark"
         }
       }
     }
@@ -206,6 +206,18 @@
           },
           "userId": {
             "type": "string"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "community"
+            ]
+          },
+          "communityHiddenAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
           },
           "tags": {
             "type": "array",
@@ -480,6 +492,28 @@
                 "assetType"
               ]
             }
+          },
+          "author": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "image": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "image"
+            ]
           }
         },
         "required": [
@@ -1183,6 +1217,13 @@
                           "rss",
                           "import"
                         ]
+                      },
+                      "visibility": {
+                        "type": "string",
+                        "enum": [
+                          "private",
+                          "community"
+                        ]
                       }
                     }
                   },
@@ -1676,6 +1717,13 @@
                   "assetContent": {
                     "type": "string",
                     "nullable": true
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "private",
+                      "community"
+                    ]
                   }
                 }
               }
@@ -1771,6 +1819,18 @@
                     },
                     "userId": {
                       "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "private",
+                        "community"
+                      ]
+                    },
+                    "communityHiddenAt": {
+                      "type": "string",
+                      "nullable": true,
+                      "format": "date-time"
                     }
                   },
                   "required": [
@@ -2029,6 +2089,18 @@
                     },
                     "userId": {
                       "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "private",
+                        "community"
+                      ]
+                    },
+                    "communityHiddenAt": {
+                      "type": "string",
+                      "nullable": true,
+                      "format": "date-time"
                     }
                   },
                   "required": [
@@ -4349,7 +4421,7 @@
             "description": "The asset's binary content. The Content-Type header reflects the asset's MIME type (e.g., image/png, application/pdf)."
           },
           "307": {
-            "description": "Temporary redirect to a presigned S3 URL when direct downloads are enabled. Follow it without forwarding Karakeep credentials."
+            "description": "Temporary redirect to a presigned S3 URL when direct downloads are enabled. Follow it without forwarding Sao Việt Bookmark credentials."
           },
           "401": {
             "description": "Unauthorized — the Bearer token is missing, invalid, or expired.",
@@ -5553,7 +5625,7 @@
     "/problem-reports": {
       "post": {
         "operationId": "submitProblemReport",
-        "description": "Report a problem or send feedback to the administrator of this Karakeep server. The report is emailed to the administrator along with the reporter's account details and a report ID that is also logged server-side. Requires problem reports to be enabled on the server.",
+        "description": "Report a problem or send feedback to the administrator of this Sao Việt Bookmark server. The report is emailed to the administrator along with the reporter's account details and a report ID that is also logged server-side. Requires problem reports to be enabled on the server.",
         "summary": "Submit a problem report",
         "tags": [
           "Problem Reports"

@@ -62,7 +62,7 @@ export default function AddUserDialog({
     api.admin.createUser.mutationOptions({
       onSuccess: () => {
         toast({
-          description: "User created successfully",
+          description: t("admin.toasts.user_created"),
         });
         onOpenChange(false);
         queryClient.invalidateQueries(api.users.list.pathFilter());
@@ -77,7 +77,7 @@ export default function AddUserDialog({
         } else {
           toast({
             variant: "destructive",
-            description: "Failed to create user",
+            description: t("admin.toasts.user_create_failed"),
           });
         }
       },
@@ -105,11 +105,11 @@ export default function AddUserDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name</FormLabel>
+                    <FormLabel>{t("common.name")}</FormLabel>
                     <FormControl>
                       <Input
                         type="text"
-                        placeholder="Name"
+                        placeholder={t("common.name")}
                         {...field}
                         className="w-full rounded border p-2"
                       />
@@ -123,11 +123,11 @@ export default function AddUserDialog({
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t("common.email")}</FormLabel>
                     <FormControl>
                       <Input
                         type="email"
-                        placeholder="Email"
+                        placeholder={t("common.email")}
                         {...field}
                         className="w-full rounded border p-2"
                       />
@@ -141,11 +141,11 @@ export default function AddUserDialog({
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>{t("common.password")}</FormLabel>
                     <FormControl>
                       <Input
                         type="password"
-                        placeholder="Password"
+                        placeholder={t("common.password")}
                         {...field}
                         className="w-full rounded border p-2"
                       />
@@ -179,7 +179,7 @@ export default function AddUserDialog({
                 name="role"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Role</FormLabel>
+                    <FormLabel>{t("common.role")}</FormLabel>
                     <FormControl>
                       <Select
                         value={field.value}
@@ -189,8 +189,12 @@ export default function AddUserDialog({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="user">User</SelectItem>
-                          <SelectItem value="admin">Admin</SelectItem>
+                          <SelectItem value="user">
+                            {t("admin.common.user")}
+                          </SelectItem>
+                          <SelectItem value="admin">
+                            {t("admin.common.admin")}
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </FormControl>
@@ -201,7 +205,7 @@ export default function AddUserDialog({
               <DialogFooter className="sm:justify-end">
                 <DialogClose asChild>
                   <Button type="button" variant="secondary">
-                    Close
+                    {t("actions.close")}
                   </Button>
                 </DialogClose>
                 <ActionButton
@@ -209,7 +213,7 @@ export default function AddUserDialog({
                   loading={isPending}
                   disabled={isPending}
                 >
-                  Create
+                  {t("actions.create")}
                 </ActionButton>
               </DialogFooter>
             </div>

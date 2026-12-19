@@ -12,7 +12,7 @@ export async function generateMetadata(props: {
   try {
     const feed = await api.feeds.get({ feedId: params.feedId });
     return {
-      title: `${feed.name} | Karakeep`,
+      title: `${feed.name} | Sao Việt Bookmark`,
     };
   } catch (e) {
     if (e instanceof TRPCError && e.code === "NOT_FOUND") {

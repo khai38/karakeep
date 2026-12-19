@@ -4,11 +4,11 @@ export default {
   expo: {
     ...(IS_DEV
       ? {
-          name: "Karakeep (Dev)",
+          name: "Sao Việt Bookmark (Dev)",
           scheme: "karakeep-dev",
         }
       : {
-          name: "Karakeep",
+          name: "Sao Việt Bookmark",
           scheme: "karakeep",
         }),
     slug: "hoarder",

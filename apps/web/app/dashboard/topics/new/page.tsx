@@ -1,5 +1,11 @@
+import { Suspense } from "react";
+
 import { NewTopicView } from "@/components/topics/NewTopicView";
 
 export default function NewTopicPage() {
-  return <NewTopicView />;
+  return (
+    <Suspense>
+      <NewTopicView />
+    </Suspense>
+  );
 }

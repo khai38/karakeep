@@ -21,7 +21,11 @@ import {
 import { trackEvent } from "../audit";
 import {
   BudgetExhaustedError,
+  UnknownModelPriceError,
+  assertKnownModelPriceSync,
   modelCostSync,
+  resolveModelPriceSync,
+  UNKNOWN_MODEL_FALLBACK_PRICE,
   recordUsageSync,
 } from "../budget";
 import { isDomainBlocked } from "../documents";
@@ -34,7 +38,12 @@ import {
   listSavedSources,
   readSnapshot,
 } from "../library";
-import { BlockedUrlError, assertPublicUrl, safeFetchText } from "../net";
+import {
+  BlockedUrlError,
+  assertPublicUrl,
+  resolvePublicUrl,
+  safeFetchText,
+} from "../net";
 import {
   createNotification,
   listNotifications,
@@ -200,6 +209,58 @@ describe("budget enforcement on paid paths", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it("bills cached input tokens at their cached rate and falls back to input rate", () => {
+    const db = freshDb();
+    db.insert(schema.tsModelPrices)
+      .values({
+        model: "cached-model",
+        inputUsdPer1m: 10,
+        outputUsdPer1m: 20,
+        cachedInputUsdPer1m: 1,
+      })
+      .run();
+    expect(
+      modelCostSync(db, "cached-model", 1_000_000, 0, 1_000_000),
+    ).toBeCloseTo(1, 6);
+    expect(
+      modelCostSync(db, "cached-model", 1_000_000, 100_000, 250_000),
+    ).toBeCloseTo(9.75, 6);
+    db.insert(schema.tsModelPrices)
+      .values({
+        model: "no-cached-price",
+        inputUsdPer1m: 10,
+        outputUsdPer1m: 20,
+      })
+      .run();
+    expect(
+      modelCostSync(db, "no-cached-price", 1_000_000, 0, 1_000_000),
+    ).toBeCloseTo(10, 6);
+  });
+
+  it("rejects unknown models before calling the provider and resolves aliases", async () => {
+    const db = freshDb();
+    expect(() =>
+      assertKnownModelPriceSync(db, "totally-unknown-model"),
+    ).toThrow(UnknownModelPriceError);
+    expect(() =>
+      assertKnownModelPriceSync(db, "deepseek-v4.1-flash-1214"),
+    ).not.toThrow();
+    expect(
+      resolveModelPriceSync(db, "DEEPSEEK-AI/deepseek-v4.1-flash-1214").known,
+    ).toBe(true);
+    const fetchImpl = vi.fn();
+    await expect(
+      callLlmJson(db, "map", "system", "user", {
+        deps: {
+          endpoint: "http://llm.test/v1/chat/completions",
+          model: "totally-unknown-model",
+          fetchImpl: fetchImpl as unknown as typeof fetch,
+        },
+      }),
+    ).rejects.toBeInstanceOf(UnknownModelPriceError);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it("falls back to built-in V5 model prices when no admin row exists", () => {
     const db = freshDb();
     const cost = modelCostSync(
@@ -209,7 +270,10 @@ describe("budget enforcement on paid paths", () => {
       1_000_000,
     );
     expect(cost).toBeCloseTo(0.45, 6);
-    expect(modelCostSync(db, "unknown-model", 1_000_000, 1_000_000)).toBe(0);
+    expect(modelCostSync(db, "unknown-model", 1_000_000, 1_000_000)).toBe(
+      UNKNOWN_MODEL_FALLBACK_PRICE.inputUsdPer1m +
+        UNKNOWN_MODEL_FALLBACK_PRICE.outputUsdPer1m,
+    );
     db.insert(schema.tsModelPrices)
       .values({
         model: "deepseek-ai/deepseek-v4.1-flash-1214",
@@ -342,6 +406,87 @@ describe("SSRF and blocklist protections", () => {
       }),
     ).rejects.toBeInstanceOf(BlockedUrlError);
     expect(directBlocked).not.toHaveBeenCalled();
+  });
+
+  it("pins fetch connections to the validated DNS answer and rejects rebinding", async () => {
+    let lookupCalls = 0;
+    const lookup = vi.fn(async () => {
+      lookupCalls++;
+      return lookupCalls === 1
+        ? [{ address: "93.184.216.34", family: 4 }]
+        : [{ address: "127.0.0.1", family: 4 }];
+    });
+    let capturedInit: RequestInit | undefined;
+    const fetchImpl = vi.fn(
+      async (_url: string | URL | Request, init?: RequestInit) => {
+        capturedInit = init;
+        return new Response("<html><body>ok</body></html>", {
+          status: 200,
+          headers: { "content-type": "text/html" },
+        });
+      },
+    );
+    const res = await safeFetchText("https://rebind.example/page", {
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      lookup,
+    });
+    expect(res.status).toBe(200);
+    expect(lookup).toHaveBeenCalledTimes(1);
+    expect(capturedInit?.dispatcher).toBeDefined();
+
+    await expect(
+      resolvePublicUrl("https://mixed.example/", {
+        lookup: async () => [
+          { address: "93.184.216.34", family: 4 },
+          { address: "10.0.0.1", family: 4 },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(BlockedUrlError);
+  });
+
+  it("re-resolves and blocks a redirect that rebinds to a private address", async () => {
+    let lookupCalls = 0;
+    const lookup = vi.fn(async () => {
+      lookupCalls++;
+      return lookupCalls === 1
+        ? [{ address: "93.184.216.34", family: 4 }]
+        : [{ address: "10.0.0.5", family: 4 }];
+    });
+    const redirectFetch = vi.fn(
+      async () =>
+        new Response(null, {
+          status: 302,
+          headers: { location: "https://internal.example/secret" },
+        }),
+    );
+    await expect(
+      safeFetchText("https://public.example/start", {
+        fetchImpl: redirectFetch as unknown as typeof fetch,
+        lookup,
+      }),
+    ).rejects.toBeInstanceOf(BlockedUrlError);
+    expect(lookup).toHaveBeenCalledTimes(2);
+    expect(redirectFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks expanded private IPv4 and IPv6 ranges", async () => {
+    for (const url of [
+      "http://198.18.0.1/",
+      "http://192.0.2.1/",
+      "http://198.51.100.1/",
+      "http://203.0.113.1/",
+      "http://192.88.99.1/",
+      "http://[fec0::1]/",
+      "http://[2001:db8::1]/",
+      "http://[64:ff9b::10.0.0.1]/",
+      "http://[ff02::1]/",
+      "http://[::ffff:127.0.0.1]/",
+      "http://[::ffff:7f00:1]/",
+    ]) {
+      await expect(assertPublicUrl(url)).rejects.toBeInstanceOf(
+        BlockedUrlError,
+      );
+    }
   });
 
   it("matches blocklisted domains and subdomains only", () => {
@@ -500,7 +645,7 @@ describe("ACL, notifications and concealment", () => {
     const ownerSaved = createSavedSource(
       db,
       { id: "owner-1" },
-      { documentId: doc.id, topicId: topic.id },
+      { documentId: doc.id, topicId: topic.id, visibility: "private" },
     ).saved;
     expect(() => getSavedSource(db, { id: "other-1" }, ownerSaved.id)).toThrow(
       /Không tìm thấy/,
@@ -516,7 +661,7 @@ describe("ACL, notifications and concealment", () => {
     const shareeSaved = createSavedSource(
       db,
       { id: "sharee-1" },
-      { documentId: doc.id, topicId: topic.id },
+      { documentId: doc.id, topicId: topic.id, visibility: "private" },
     ).saved;
     expect(shareeSaved.sharedTopicId).toBe(topic.id);
     expect(

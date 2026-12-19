@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useClientValue } from "@/lib/hooks/use-client-value";
 import { useClientConfig } from "@/lib/clientConfig";
 import { useTranslation } from "@/lib/i18n/client";
 import { useUserLocalSettings } from "@/lib/userLocalSettings/UserLocalSettingsProvider";
@@ -39,8 +39,7 @@ const ThemeSelect = ({ onSaved }: { onSaved: () => void }) => {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   // The theme lives in local storage, which the server render can't know.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useClientValue(() => true, false);
   return (
     <Select
       value={mounted ? theme : undefined}
@@ -99,6 +98,42 @@ const LanguageSelect = ({
   );
 };
 
+interface TimezoneOption {
+  label: string;
+  value: string;
+}
+let cachedTimezones: TimezoneOption[] | null | undefined;
+
+function getTimezoneOptions(): TimezoneOption[] | null {
+  if (cachedTimezones !== undefined) return cachedTimezones;
+  try {
+    const supportedTimezones = Intl.supportedValuesOf("timeZone");
+    const browserTimezones = supportedTimezones.includes("UTC")
+      ? supportedTimezones
+      : [...supportedTimezones, "UTC"];
+    cachedTimezones = browserTimezones
+      .map((tz) => {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat("en", {
+          timeZone: tz,
+          timeZoneName: "short",
+        });
+        const parts = formatter.formatToParts(now);
+        const timeZoneName =
+          parts.find((part) => part.type === "timeZoneName")?.value || "";
+        const displayName = tz.replace(/_/g, " ").replace("/", " / ");
+        const label = timeZoneName
+          ? `${displayName} (${timeZoneName})`
+          : displayName;
+        return { value: tz, label };
+      })
+      .sort((a, b) => a.label.localeCompare(b.label));
+  } catch {
+    cachedTimezones = null;
+  }
+  return cachedTimezones;
+}
+
 export default function UserOptions() {
   const { t } = useTranslation();
   const clientConfig = useClientConfig();
@@ -108,9 +143,7 @@ export default function UserOptions() {
   const hint = (field: SavableField) => (
     <SavedHint show={savedField === field} failed={failedField === field} />
   );
-  const [timezones, setTimezones] = useState<
-    { label: string; value: string }[] | null
-  >(null);
+  const timezones = useClientValue(getTimezoneOptions, null);
 
   const bookmarkClickActionTranslation: Record<
     ZUserSettings["bookmarkClickAction"],
@@ -131,43 +164,6 @@ export default function UserOptions() {
     show: t("settings.info.user_settings.archive_display_behaviour.show"),
     hide: t("settings.info.user_settings.archive_display_behaviour.hide"),
   };
-
-  // Get all supported timezones and format them nicely
-  useEffect(() => {
-    try {
-      const supportedTimezones = Intl.supportedValuesOf("timeZone");
-      // Browsers can leave UTC out of the list, though it's a valid setting.
-      const browserTimezones = supportedTimezones.includes("UTC")
-        ? supportedTimezones
-        : [...supportedTimezones, "UTC"];
-      setTimezones(
-        browserTimezones
-          .map((tz) => {
-            // Create a more readable label by replacing underscores with spaces
-            // and showing the current time offset
-            const now = new Date();
-            const formatter = new Intl.DateTimeFormat("en", {
-              timeZone: tz,
-              timeZoneName: "short",
-            });
-            const parts = formatter.formatToParts(now);
-            const timeZoneName =
-              parts.find((part) => part.type === "timeZoneName")?.value || "";
-
-            // Format the timezone name for display
-            const displayName = tz.replace(/_/g, " ").replace("/", " / ");
-            const label = timeZoneName
-              ? `${displayName} (${timeZoneName})`
-              : displayName;
-
-            return { value: tz, label };
-          })
-          .sort((a, b) => a.label.localeCompare(b.label)),
-      );
-    } catch {
-      setTimezones(null);
-    }
-  }, []);
 
   return (
     <SettingsSection>

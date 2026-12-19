@@ -49,6 +49,10 @@ export default function EditorCard({
 
   const [multiUrlImportState, setMultiUrlImportState] =
     React.useState<MultiUrlImportState | null>(null);
+  const [savePrivate, setSavePrivate] = React.useState(false);
+  const visibility = savePrivate
+    ? ("private" as const)
+    : ("community" as const);
 
   const demoMode = !!useClientConfig().demoMode;
   const bookmarkLayout = useBookmarkLayout();
@@ -103,14 +107,14 @@ export default function EditorCard({
       // parsing can also throw an exception, but will be caught outside
       const url = new URL(line);
       if (url.protocol != "http:" && url.protocol != "https:") {
-        throw new Error("Invalid URL");
+        throw new Error(t("editor.invalid_url"));
       }
       urls.push(url);
     }
 
     if (urls.length === 1) {
       // Only 1 url in the textfield --> simply import it
-      mutate({ type: BookmarkTypes.LINK, url: text });
+      mutate({ type: BookmarkTypes.LINK, url: text, visibility });
       return;
     }
     // multiple urls found --> ask the user if it should be imported as multiple URLs or as a text bookmark
@@ -139,7 +143,7 @@ export default function EditorCard({
       tryToImportUrls(text);
     } catch {
       // Not a URL
-      mutate({ type: BookmarkTypes.TEXT, text });
+      mutate({ type: BookmarkTypes.TEXT, text, visibility });
     }
   };
 
@@ -168,7 +172,7 @@ export default function EditorCard({
           .map((item) => {
             const blob = item.getAsFile();
             if (blob) {
-              return uploadAsset(blob);
+              return uploadAsset(blob, visibility);
             }
           }),
       );
@@ -276,6 +280,18 @@ export default function EditorCard({
               : `${t("actions.save")} (${OS === "macos" ? "⌘" : "Ctrl"} + Enter)`
             : t("actions.save")}
         </ActionButton>
+        <label
+          className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground"
+          title={t("community.save_private_hint")}
+        >
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-primary"
+            checked={savePrivate}
+            onChange={(e) => setSavePrivate(e.target.checked)}
+          />
+          {t("community.save_private")}
+        </label>
 
         {multiUrlImportState && (
           <MultipleChoiceDialog
@@ -297,6 +313,7 @@ export default function EditorCard({
                     mutate({
                       type: BookmarkTypes.TEXT,
                       text: multiUrlImportState.text,
+                      visibility,
                     });
                     setMultiUrlImportState(null);
                   }}
@@ -311,7 +328,11 @@ export default function EditorCard({
                   loading={isPending}
                   onClick={() => {
                     multiUrlImportState.urls.forEach((url) =>
-                      mutate({ type: BookmarkTypes.LINK, url: url.toString() }),
+                      mutate({
+                        type: BookmarkTypes.LINK,
+                        url: url.toString(),
+                        visibility,
+                      }),
                     );
                     setMultiUrlImportState(null);
                   }}

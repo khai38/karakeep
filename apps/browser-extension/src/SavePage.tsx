@@ -39,6 +39,7 @@ export default function SavePage() {
   const [currentTabUrl, setCurrentTabUrl] = useState<string | undefined>(
     undefined,
   );
+  const [savePrivate, setSavePrivate] = useState(false);
 
   const {
     data,
@@ -156,6 +157,13 @@ export default function SavePage() {
     createBookmark({
       ...finalBookmark,
       source: finalBookmark.source || "extension",
+      visibility:
+        finalBookmark.visibility ??
+        (settings.autoSave
+          ? "community"
+          : savePrivate
+            ? "private"
+            : "community"),
     });
   };
 
@@ -213,7 +221,10 @@ export default function SavePage() {
     }
     case "pending": {
       return (
-        <StatusMessage label="Saving to Karakeep…" detail={pendingLabel} />
+        <StatusMessage
+          label="Đang lưu vào Sao Việt Bookmark…"
+          detail={pendingLabel}
+        />
       );
     }
     case "idle": {
@@ -227,7 +238,9 @@ export default function SavePage() {
               handleManualSave();
             }}
           >
-            <h2 className="text-base font-semibold">Save to Karakeep</h2>
+            <h2 className="text-base font-semibold">
+              Lưu vào Sao Việt Bookmark
+            </h2>
             {pendingBookmark.type === BookmarkTypes.LINK && (
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="bookmark-title" className="text-sm font-medium">
@@ -293,6 +306,15 @@ export default function SavePage() {
                 className="h-20 resize-none"
               />
             </div>
+            <label className="flex cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={savePrivate}
+                onChange={(e) => setSavePrivate(e.target.checked)}
+              />
+              Lưu riêng tư
+            </label>
             <Button type="submit" className="w-full gap-2">
               <BookmarkPlus className="size-4" />
               Save bookmark
@@ -301,7 +323,10 @@ export default function SavePage() {
         );
       }
       return (
-        <StatusMessage label="Saving to Karakeep…" detail={pendingLabel} />
+        <StatusMessage
+          label="Đang lưu vào Sao Việt Bookmark…"
+          detail={pendingLabel}
+        />
       );
     }
   }

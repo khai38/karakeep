@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Karakeep",
-  "description": "An extension to bookmark links to karakeep.com",
+  "name": "Sao Việt Bookmark",
+  "description": "Tiện ích lưu liên kết vào Sao Việt Bookmark",
   "version": "1.2.14",
   "icons": {
     "16": "public/logo-16.png",
@@ -65,7 +65,7 @@
       "suggested_key": {
         "default": "Ctrl+Shift+E"
       },
-      "description": "Send the current page URL to Karakeep."
+      "description": "Gửi URL trang hiện tại vào Sao Việt Bookmark."
     }
   }
 }

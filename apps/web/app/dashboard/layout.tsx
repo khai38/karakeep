@@ -5,6 +5,7 @@ import Sidebar from "@/components/shared/sidebar/Sidebar";
 import SidebarLayout from "@/components/shared/sidebar/SidebarLayout";
 import { Separator } from "@/components/ui/separator";
 import { ReaderSettingsProvider } from "@/lib/readerSettings";
+import { TopicQuickSwitcher } from "@/components/topics/TopicQuickSwitcher";
 import { UserSettingsContextProvider } from "@/lib/userSettings";
 import { api } from "@/server/api/client";
 import { getServerAuthSession } from "@/server/auth";
@@ -16,6 +17,7 @@ import {
   BookOpen,
   ClipboardList,
   Highlighter,
+  Globe,
   Home,
   Newspaper,
   Search,
@@ -98,6 +100,11 @@ export default async function Dashboard({
         path: "/dashboard/topics",
       },
       {
+        name: t("community.title"),
+        icon: <Globe size={18} />,
+        path: "/dashboard/community",
+      },
+      {
         name: t("library.title"),
         icon: <BookOpen size={18} />,
         path: "/dashboard/library",
@@ -147,6 +154,7 @@ export default async function Dashboard({
           modal={modal}
         >
           {children}
+          <TopicQuickSwitcher />
         </SidebarLayout>
       </ReaderSettingsProvider>
     </UserSettingsContextProvider>

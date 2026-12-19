@@ -13,6 +13,7 @@ export interface SearchHit {
   title: string;
   snippet: string;
   url?: string | null;
+  savedSourceId?: number | null;
   domain?: string | null;
   date?: Date | null;
   labels?: string[];
@@ -150,16 +151,19 @@ export function searchTopicScanner(
       )
       .limit(limit)
       .all();
-    const seen = new Set(
-      hits.filter((h) => h.type === "document").map((h) => h.id),
-    );
     for (const row of rows) {
-      if (seen.has(row.doc.id)) continue;
-      seen.add(row.doc.id);
+      const existing = hits.find(
+        (h) => h.type === "document" && h.id === row.doc.id,
+      );
+      if (existing) {
+        existing.savedSourceId = row.saved.id;
+        continue;
+      }
       hits.push({
         type: "document",
         id: row.doc.id,
         topicId: null,
+        savedSourceId: row.saved.id,
         title: row.doc.title,
         snippet: makeSnippet(row.doc.text, rawQuery),
         url: row.doc.url,
@@ -213,10 +217,20 @@ export function searchTopicScanner(
       .limit(limit)
       .all();
     for (const row of rows) {
+      let topicId: number | null = null;
+      if (row.savedSourceId) {
+        const saved = db
+          .select({ topicId: schema.tsSavedSources.sharedTopicId })
+          .from(schema.tsSavedSources)
+          .where(eq(schema.tsSavedSources.id, row.savedSourceId))
+          .get();
+        topicId = saved?.topicId ?? null;
+      }
       hits.push({
         type: "annotation",
         id: row.id,
-        topicId: null,
+        topicId,
+        savedSourceId: row.savedSourceId ?? null,
         title: row.quote ?? "Ghi chú",
         snippet: makeSnippet(row.body || row.quote || "", rawQuery),
         date: row.updatedAt,

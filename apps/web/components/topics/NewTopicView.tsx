@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Sparkles } from "lucide-react";
 
 import { ActionButton } from "@/components/ui/action-button";
@@ -44,6 +44,10 @@ export function NewTopicView() {
   const router = useRouter();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const bookmarkId = searchParams.get("bookmarkId");
+  const prefilledRef = useRef(false);
+  const [prefilledFromBookmark, setPrefilledFromBookmark] = useState(false);
   const [rawInput, setRawInput] = useState("");
   const [inputFetchFailed, setInputFetchFailed] = useState(false);
   const [brief, setBrief] = useState<BriefForm | null>(null);
@@ -53,7 +57,43 @@ export function NewTopicView() {
   const [mode, setMode] = useState<"once" | "watch">("once");
   const [frequency, setFrequency] = useState<"1" | "6" | "24">("6");
   const [watchDays, setWatchDays] = useState<"3" | "7" | "30">("7");
+  const [shareCommunity, setShareCommunity] = useState(true);
+  const [enableRelated, setEnableRelated] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const bookmark = useQuery(
+    trpc.bookmarks.getBookmark.queryOptions(
+      { bookmarkId: bookmarkId ?? "" },
+      { enabled: Boolean(bookmarkId) },
+    ),
+  );
+
+  useEffect(() => {
+    if (prefilledRef.current || !bookmark.data) return;
+    prefilledRef.current = true;
+    const content = bookmark.data.content;
+    const link = content.type === "link" ? content : null;
+    const textContent = content.type === "text" ? content : null;
+    const asset = content.type === "asset" ? content : null;
+    const title = bookmark.data.title ?? link?.title ?? asset?.fileName ?? "";
+    const url = link?.url ?? textContent?.sourceUrl ?? asset?.sourceUrl ?? "";
+    const excerpt =
+      link?.description ??
+      bookmark.data.summary ??
+      textContent?.text?.slice(0, 2000) ??
+      asset?.content?.slice(0, 2000) ??
+      "";
+    const raw = [title, url, excerpt]
+      .map((x) => (x ?? "").trim())
+      .filter(Boolean)
+      .join("\n");
+    if (raw) {
+      // Prefill once when the source bookmark arrives from the query cache.
+      // oxlint-disable-next-line react/set-state-in-effect
+      setRawInput(raw);
+      setPrefilledFromBookmark(true);
+    }
+  }, [bookmark.data]);
 
   const preview = useMutation(
     trpc.topics.preview.mutationOptions({
@@ -72,11 +112,36 @@ export function NewTopicView() {
     }),
   );
 
+  const relatedUpsert = useMutation(
+    trpc.related.upsertWatch.mutationOptions({
+      onError: (err) =>
+        toast({ description: err.message, variant: "destructive" }),
+    }),
+  );
+
   const create = useMutation(
     trpc.topics.create.mutationOptions({
-      onSuccess: (res) => {
+      onSuccess: async (res) => {
         toast({ description: t("topics.created") });
         queryClient.invalidateQueries(trpc.topics.list.pathFilter());
+        if (enableRelated) {
+          try {
+            await relatedUpsert.mutateAsync({
+              subject_kind: "topic",
+              subject_id: res.topic.id,
+              enabled: true,
+              frequency_hours: 24,
+              lookback_days: 7,
+            });
+          } catch (err) {
+            toast({
+              description:
+                err instanceof Error ? err.message : t("related.watch_failed"),
+              variant: "destructive",
+            });
+          }
+        }
+        queryClient.invalidateQueries(trpc.related.get.pathFilter());
         router.push(`/dashboard/topics/${res.topic.id}`);
       },
       onError: (err) => setError(err.message),
@@ -133,6 +198,7 @@ export function NewTopicView() {
       frequency_hours:
         mode === "watch" ? (Number(frequency) as 1 | 6 | 24) : null,
       watch_days: mode === "watch" ? (Number(watchDays) as 3 | 7 | 30) : null,
+      visibility: shareCommunity ? "community" : "private",
     });
   };
 
@@ -184,6 +250,14 @@ export function NewTopicView() {
           </ActionButton>
         </CardContent>
       </Card>
+
+      {prefilledFromBookmark ? (
+        <Alert>
+          <AlertDescription>
+            {t("related.from_bookmark_prefilled")}
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       {inputFetchFailed ? (
         <Alert>
@@ -346,6 +420,37 @@ export function NewTopicView() {
                   </div>
                 </div>
               ) : null}
+              <div className="space-y-1 rounded-md border p-3">
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-primary"
+                    checked={shareCommunity}
+                    onChange={(e) => setShareCommunity(e.target.checked)}
+                  />
+                  {t("community.topic_sharing_default")}
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  {shareCommunity
+                    ? t("community.visibility_community_desc")
+                    : t("community.visibility_private_desc")}{" "}
+                  {t("community.topic_raw_input_note")}
+                </p>
+              </div>
+              <div className="space-y-1 rounded-md border p-3">
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-primary"
+                    checked={enableRelated}
+                    onChange={(e) => setEnableRelated(e.target.checked)}
+                  />
+                  {t("related.related_watch_opt")}
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  {t("related.watch_hint")}
+                </p>
+              </div>
               <div className="flex flex-wrap gap-2 pt-2">
                 <ActionButton type="submit" loading={create.isPending}>
                   {create.isPending

@@ -141,10 +141,18 @@ describe("matchSupportedLanguage", () => {
 });
 
 describe("resolveAppLanguage", () => {
-  it.each(SUPPORTED_LANGUAGES)("follows a %s system language", (lang) => {
-    expect(resolveAppLanguage(undefined, lang)).toBe(lang);
-    expect(resolveAppLanguage("system", lang)).toBe(lang);
+  it("defaults to Vietnamese when no override is stored", () => {
+    for (const system of SUPPORTED_LANGUAGES) {
+      expect(resolveAppLanguage(undefined, system)).toBe("vi");
+    }
   });
+
+  it.each(SUPPORTED_LANGUAGES)(
+    "follows a %s system language when chosen",
+    (lang) => {
+      expect(resolveAppLanguage("system", lang)).toBe(lang);
+    },
+  );
 
   it.each(SUPPORTED_LANGUAGES)("honours an explicit %s override", (lang) => {
     for (const system of SUPPORTED_LANGUAGES) {
@@ -167,8 +175,8 @@ describe("getSystemLanguage", () => {
 });
 
 describe("loading", () => {
-  it("starts with only English and the system language", () => {
-    expect(LOADED_AT_STARTUP).toEqual(["en"]);
+  it("starts with Vietnamese and its English fallback", () => {
+    expect(new Set(LOADED_AT_STARTUP)).toEqual(new Set(["en", "vi"]));
   });
 
   it("loads a language with its fallbacks", async () => {

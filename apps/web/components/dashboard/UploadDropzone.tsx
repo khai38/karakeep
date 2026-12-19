@@ -16,6 +16,7 @@ import LoadingSpinner from "../ui/spinner";
 import BookmarkSavedToast from "../utils/BookmarkSavedToast";
 
 export function useUploadAsset() {
+  const { t } = useTranslation();
   const { mutateAsync: createBookmark } = useCreateBookmarkWithPostHook({
     onSuccess: (resp) => {
       if (resp.alreadyExists) {
@@ -24,14 +25,19 @@ export function useUploadAsset() {
           variant: "default",
         });
       } else {
-        toast({ description: "Bookmark uploaded" });
+        toast({ description: t("toasts.bookmarks.uploaded") });
       }
     },
     onError: () => {
-      toast({ description: "Something went wrong", variant: "destructive" });
+      toast({
+        description: t("toasts.bookmarks.upload_failed"),
+        variant: "destructive",
+      });
     },
   });
 
+  const pendingVisibility: { current: "private" | "community" | undefined } =
+    React.useRef(undefined);
   const { mutateAsync: runUploadAsset } = useUpload({
     onSuccess: async (resp) => {
       const assetType =
@@ -41,6 +47,7 @@ export function useUploadAsset() {
         type: BookmarkTypes.ASSET,
         assetType,
         source: "web",
+        visibility: pendingVisibility.current,
       });
     },
     onError: (err, req) => {
@@ -52,7 +59,7 @@ export function useUploadAsset() {
   });
 
   return useCallback(
-    async (file: File) => {
+    async (file: File, visibility?: "private" | "community") => {
       // Handle markdown files as text bookmarks
       if (file.type === "text/markdown" || file.name.endsWith(".md")) {
         try {
@@ -62,18 +69,20 @@ export function useUploadAsset() {
             text: content,
             title: file.name.replace(/\.md$/i, ""), // Remove .md extension from title
             source: "web",
+            visibility,
           });
         } catch {
           toast({
-            description: `${file.name}: Failed to read markdown file`,
+            description: `${file.name}: ${t("toasts.bookmarks.markdown_read_failed")}`,
             variant: "destructive",
           });
         }
       } else {
+        pendingVisibility.current = visibility;
         return runUploadAsset(file);
       }
     },
-    [runUploadAsset],
+    [runUploadAsset, createBookmark],
   );
 }
 
@@ -88,13 +97,13 @@ function useUploadAssets({
 }) {
   const runUpload = useUploadAsset();
 
-  return async (files: File[]) => {
+  return async (files: File[], visibility?: "private" | "community") => {
     if (files.length == 0) {
       return;
     }
     for (const file of files) {
       try {
-        await runUpload(file);
+        await runUpload(file, visibility);
         onFileUpload();
       } catch (e) {
         if (e instanceof TRPCClientError || e instanceof Error) {
@@ -129,8 +138,12 @@ export default function UploadDropzone({
   });
 
   const [isDragging, setDragging] = useState(false);
+  const [savePrivate, setSavePrivate] = useState(false);
+  const visibility = savePrivate
+    ? ("private" as const)
+    : ("community" as const);
   const onDrop = (acceptedFiles: File[]) => {
-    uploadAssets(acceptedFiles);
+    uploadAssets(acceptedFiles, visibility);
     setNumUploading(acceptedFiles.length);
     setDragging(false);
   };
@@ -164,9 +177,20 @@ export default function UploadDropzone({
                 <LoadingSpinner />
               </div>
             ) : (
-              <p className="text-2xl font-bold text-gray-700">
-                {t("editor.drop_files")}
-              </p>
+              <div className="flex flex-col items-center gap-2">
+                <p className="text-2xl font-bold text-gray-700">
+                  {t("editor.drop_files")}
+                </p>
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-primary"
+                    checked={savePrivate}
+                    onChange={(e) => setSavePrivate(e.target.checked)}
+                  />
+                  {t("community.save_private")}
+                </label>
+              </div>
             )}
           </div>
           {children}

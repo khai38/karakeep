@@ -21,7 +21,7 @@ enum LoginType {
   ApiKey,
 }
 
-const DEFAULT_SERVER_ADDRESS = "https://cloud.karakeep.com";
+const DEFAULT_SERVER_ADDRESS = "https://topic.aisaoviet.com";
 // Survives a trip to the server sheet, which you'd make because of a failed
 // sign-in; retyping credentials at that point is the last thing anyone wants.
 const credentialDraft = { email: "", password: "", apiKey: "" };

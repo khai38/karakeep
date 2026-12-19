@@ -22,12 +22,12 @@ export async function generateMetadata(props: {
       listId: params.listId,
     });
     return {
-      title: `${resp.name} by ${resp.ownerName} - Karakeep`,
+      title: `${resp.name} by ${resp.ownerName} - Sao Việt Bookmark`,
       description:
         resp.description && resp.description.length > 0
-          ? `${resp.description} by ${resp.ownerName} on Karakeep`
+          ? `${resp.description} by ${resp.ownerName} on Sao Việt Bookmark`
           : undefined,
-      applicationName: "Karakeep",
+      applicationName: "Sao Việt Bookmark",
       authors: [
         {
           name: resp.ownerName,
@@ -40,7 +40,7 @@ export async function generateMetadata(props: {
     }
   }
   return {
-    title: "Karakeep",
+    title: "Sao Việt Bookmark",
   };
 }
 

@@ -108,6 +108,7 @@ export async function serveAsset(
   c: Context,
   asset: AssetRecord,
   tokenExpiresAt?: number,
+  noStore = false,
 ) {
   const { id: assetId, userId } = asset;
   const download = c.req.query("download") === "1";
@@ -116,7 +117,7 @@ export async function serveAsset(
       tokenExpiresAt,
       download,
     });
-    if (url) {
+    if (url && !noStore) {
       const maxAge = Math.floor((redirectExpiresAt - Date.now()) / 1000);
       c.header(
         "Cache-Control",
@@ -145,7 +146,10 @@ export async function serveAsset(
     c.header("Content-Disposition", attachmentDisposition(asset));
   }
   c.header("X-Content-Type-Options", "nosniff");
-  c.header("Cache-Control", ASSET_CACHE_CONTROL);
+  c.header(
+    "Cache-Control",
+    noStore ? "private, no-store" : ASSET_CACHE_CONTROL,
+  );
   c.header(
     "Content-Security-Policy",
     [

@@ -108,7 +108,7 @@ function Frame({
           "mt-[5cqw] flex items-baseline justify-between font-semibold",
         )}
       >
-        <span>Karakeep</span>
+        <span>Sao Việt Bookmark</span>
         <span className="tabular-nums">{year}</span>
       </div>
     </div>

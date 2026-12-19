@@ -13,7 +13,7 @@ registry.registerPath({
   method: "post",
   path: "/problem-reports",
   description:
-    "Report a problem or send feedback to the administrator of this Karakeep server. " +
+    "Report a problem or send feedback to the administrator of this Sao Việt Bookmark server. " +
     "The report is emailed to the administrator along with the reporter's account details " +
     "and a report ID that is also logged server-side. Requires problem reports to be enabled on the server.",
   summary: "Submit a problem report",

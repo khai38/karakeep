@@ -58,7 +58,7 @@ function doesNotRequireAuthentication(command: {
 
 const program = new Command()
   .name("karakeep")
-  .description("A CLI interface to interact with the karakeep api")
+  .description("A CLI interface to interact with the Sao Việt Bookmark API")
   .addOption(
     new Option("--api-key <key>", "the API key to interact with the API").env(
       "KARAKEEP_API_KEY",

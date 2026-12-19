@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
 import { Button, ButtonWithTooltip } from "@/components/ui/button";
@@ -128,6 +127,7 @@ export function EditListModal({
   ];
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- refills the form each time the dialog opens
     form.reset({
       name: list?.name ?? prefill?.name ?? "",
       description: list?.description ?? prefill?.description ?? "",
@@ -136,6 +136,7 @@ export function EditListModal({
       type: list?.type ?? prefill?.type ?? "manual",
       query: list?.query ?? prefill?.query ?? undefined,
     });
+    // oxlint-disable-next-line react/set-state-in-effect -- resets the advanced toggle when the dialog opens
     setAdvancedOpen(false);
   }, [open]);
 
@@ -469,14 +470,7 @@ export function EditListModal({
                           !conditionMissing && <FormMessage />
                         )}
                         <FormDescription>
-                          {t("lists.smart_list_help")}{" "}
-                          <Link
-                            href="https://docs.karakeep.com/help/search-query-language"
-                            className="underline underline-offset-4 hover:text-foreground"
-                            target="_blank"
-                          >
-                            {t("lists.search_query_help")}
-                          </Link>
+                          {t("lists.smart_list_help")}
                         </FormDescription>
                       </FormItem>
                     );

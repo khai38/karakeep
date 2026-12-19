@@ -8,12 +8,12 @@ export function GET() {
     serverConfig.publicUrl,
   );
   const lines = [
-    "Contact: mailto:security@karakeep.com",
+    `Contact: ${serverConfig.publicUrl}/source`,
     `Expires: ${SECURITY_TXT_EXPIRY}`,
     ...(canonicalUrl.protocol === "https:"
       ? [`Canonical: ${canonicalUrl.toString()}`]
       : []),
-    "Preferred-Languages: en",
+    "Preferred-Languages: vi, en",
   ];
 
   return new Response(`${lines.join("\n")}\n`, {

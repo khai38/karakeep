@@ -1,10 +1,11 @@
 import { supportedLangs } from "@karakeep/shared/langs";
 
+export const defaultLng = "vi";
 export const fallbackLng = "en";
 export const languages = supportedLangs;
 export const defaultNS = "translation";
 
-export function getOptions(lng: string = fallbackLng, ns: string = defaultNS) {
+export function getOptions(lng: string = defaultLng, ns: string = defaultNS) {
   return {
     supportedLngs: languages,
     fallbackLng,

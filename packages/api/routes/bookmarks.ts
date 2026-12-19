@@ -144,6 +144,7 @@ const app = new Hono()
       z.object({
         url: z.string(),
         file: z.instanceof(File),
+        visibility: z.enum(["private", "community"]).optional(),
       }),
     ),
     async (c) => {
@@ -157,6 +158,7 @@ const app = new Hono()
         url: form.url,
         precrawledArchiveId: up.assetId,
         source: "singlefile",
+        visibility: form.visibility,
       });
       if (bookmark.alreadyExists) {
         const ifexists = c.req.valid("query").ifexists;
@@ -314,6 +316,23 @@ const app = new Hono()
         includeContent: searchParams.includeContent,
       });
       return c.json(bookmark, 200);
+    },
+  )
+
+  // PATCH /bookmarks/visibility (bulk)
+  .patch(
+    "/visibility",
+    zValidator(
+      "json",
+      z.object({
+        bookmarkIds: z.array(z.string()).min(1).max(500),
+        visibility: z.enum(["private", "community"]),
+      }),
+    ),
+    async (c) => {
+      const body = c.req.valid("json");
+      const resp = await c.var.api.bookmarks.setVisibilityBulk(body);
+      return c.json(resp, 200);
     },
   )
 

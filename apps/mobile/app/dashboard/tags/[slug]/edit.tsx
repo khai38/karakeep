@@ -55,6 +55,7 @@ export default function EditTagPage() {
 
   useEffect(() => {
     if (tag) {
+      // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
       setName(tag.name);
     }
   }, [tag]);

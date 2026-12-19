@@ -50,7 +50,7 @@ describe("rejectMutationInReadOnlyMode", () => {
 
     expect(response.status).toBe(403);
     expect(await response.text()).toBe(
-      "Karakeep is degraded and in read-only mode",
+      "Sao Việt Bookmark is degraded and in read-only mode",
     );
     expect(handler).not.toHaveBeenCalled();
   });

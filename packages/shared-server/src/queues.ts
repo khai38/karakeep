@@ -424,3 +424,19 @@ export const TopicFormatQueue = createDeferredQueue<ZTopicFormatRequest>(
     keepFailedJobs: false,
   },
 );
+
+// TopicScanner V7 related-news expansion
+export const zTopicRelatedRequestSchema = z.object({
+  runId: z.number().int().positive(),
+});
+export type ZTopicRelatedRequest = z.input<typeof zTopicRelatedRequestSchema>;
+
+export const TopicRelatedQueue = createDeferredQueue<ZTopicRelatedRequest>(
+  "topic_related_queue",
+  {
+    defaultJobArgs: {
+      numRetries: 1,
+    },
+    keepFailedJobs: false,
+  },
+);

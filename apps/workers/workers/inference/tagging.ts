@@ -558,30 +558,43 @@ async function getPotentiallyRelevantTags(
   if (!client) {
     return null;
   }
-  const similarBookmarkIds =
-    embedding && embedding.length > 0
-      ? await client
-          .search({
-            vector: embedding,
-            // Fetch one extra so we can drop the bookmark itself if it happens
-            // to already be indexed, and still keep up to 10 neighbors.
-            limit: 11,
-            userId,
-            rankingScoreThreshold: RELEVANT_TAG_SCORE_THRESHOLD,
-          })
-          .then((r) =>
-            r.hits
-              .filter((h) => h.id !== bookmarkId)
-              .map((h) => h.id)
-              .slice(0, 10),
-          )
-      : await client
-          .findSimilar({
-            id: bookmarkId,
-            limit: 10,
-            userId,
-          })
-          .then((r) => r.hits.map((r) => r.id));
+  let similarBookmarkIds: string[];
+  if (embedding && embedding.length > 0) {
+    similarBookmarkIds = await client
+      .search({
+        vector: embedding,
+        // Fetch one extra so we can drop the bookmark itself if it happens
+        // to already be indexed, and still keep up to 10 neighbors.
+        limit: 11,
+        userId,
+        rankingScoreThreshold: RELEVANT_TAG_SCORE_THRESHOLD,
+      })
+      .then((r) =>
+        r.hits
+          .filter((h) => h.id !== bookmarkId)
+          .map((h) => h.id)
+          .slice(0, 10),
+      );
+  } else {
+    try {
+      similarBookmarkIds = await client
+        .findSimilar({
+          id: bookmarkId,
+          limit: 10,
+          userId,
+        })
+        .then((r) => r.hits.map((r) => r.id));
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      if (/document.?not.?found|not found|404/i.test(message)) {
+        logger.debug(
+          `[inference][${jobId}] Bookmark ${bookmarkId} is not indexed yet; tagging without similar bookmarks`,
+        );
+        return null;
+      }
+      throw e;
+    }
+  }
 
   if (similarBookmarkIds.length === 0) {
     return null;

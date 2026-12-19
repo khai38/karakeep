@@ -16,7 +16,7 @@ export default function LanguagePage() {
   const { t } = useTranslation();
 
   const systemLanguage = getSystemLanguage();
-  const current = settings.language ?? "system";
+  const current = settings.language ?? "vi";
 
   const options: { value: string; label: string }[] = [
     {

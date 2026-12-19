@@ -90,7 +90,7 @@ function ShareSheetIllustration() {
           source={appIcon}
           style={{ width: 48, height: 48, borderRadius: 11 }}
         />
-        <Text variant="caption2">Karakeep</Text>
+        <Text variant="caption2">Sao Việt Bookmark</Text>
       </View>
       {[0, 1, 2].map((i) => (
         <View key={i} className="items-center gap-1.5 opacity-40">

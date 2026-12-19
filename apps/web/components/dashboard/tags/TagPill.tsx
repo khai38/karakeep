@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useDragAndDrop } from "@/lib/drag-and-drop";
+import { useTranslation } from "@/lib/i18n/client";
 import { X } from "lucide-react";
 import Draggable from "react-draggable";
 
@@ -21,6 +22,7 @@ export const TagPill = React.memo(function TagPill({
   isDraggable: boolean;
   onOpenDialog: (tag: { id: string; name: string }) => void;
 }) {
+  const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
   const draggableRef = useRef<HTMLDivElement>(null);
 
@@ -30,7 +32,7 @@ export const TagPill = React.memo(function TagPill({
   const { mutate: mergeTag } = useMergeTag({
     onSuccess: () => {
       toast({
-        description: "Tags have been merged!",
+        description: t("toasts.tags.merged"),
       });
     },
     onError: (e) => {
@@ -51,7 +53,7 @@ export const TagPill = React.memo(function TagPill({
       } else {
         toast({
           variant: "destructive",
-          title: "Something went wrong",
+          title: t("common.something_went_wrong"),
         });
       }
     },

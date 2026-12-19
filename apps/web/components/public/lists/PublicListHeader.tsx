@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CARD_META_CLASS } from "@/components/dashboard/bookmarks/icons";
-import KarakeepLogo from "@/components/KarakeepIcon";
+import SaovietLogo from "@/components/SaovietLogo";
 import { ButtonWithTooltip } from "@/components/ui/button";
 import { useTranslation } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ export default function PublicListHeader({
   const rssLink = `/api/v1/rss/lists/${list.id}`;
   return (
     <div className="space-y-4 rounded-lg border border-border bg-card p-6 max-sm:p-4">
-      <KarakeepLogo height={38} />
+      <SaovietLogo height={38} />
       <div className="flex min-w-0 items-start gap-3">
         <span aria-hidden className="text-3xl leading-tight">
           {list.icon}

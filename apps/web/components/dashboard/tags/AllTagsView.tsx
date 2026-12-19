@@ -48,12 +48,14 @@ function DeleteAllUnusedTags({ numUnusedTags }: { numUnusedTags: number }) {
   const { mutate, isPending } = useDeleteUnusedTags({
     onSuccess: (res) => {
       toast({
-        description: `Deleted ${res.deletedTags} unused tags`,
+        description: t("toasts.tags.deleted_unused", {
+          count: res.deletedTags,
+        }),
       });
     },
     onError: () => {
       toast({
-        description: "Something went wrong",
+        description: t("common.something_went_wrong"),
         variant: "destructive",
       });
     },
@@ -61,7 +63,7 @@ function DeleteAllUnusedTags({ numUnusedTags }: { numUnusedTags: number }) {
   return (
     <ActionConfirmingDialog
       title={t("tags.delete_all_unused_tags")}
-      description="This deletes every unused tag in your account, including ones not shown by the current search. Are you sure?"
+      description={t("tags.delete_all_unused_confirm")}
       actionButton={() => (
         <ActionButton
           variant="destructive"

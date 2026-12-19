@@ -1,4 +1,6 @@
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
+import { BRAND_USER_AGENT_BROWSER } from "@karakeep/shared/brand";
 import { promisify } from "node:util";
 
 import { eq } from "drizzle-orm";
@@ -124,7 +126,7 @@ async function fetchWithTimeout(
 ) {
   return fetchImpl(url, {
     headers: {
-      "user-agent": "Mozilla/5.0 (compatible; TopicScanner/6.0)",
+      "user-agent": BRAND_USER_AGENT_BROWSER,
       accept:
         "application/rss+xml,application/xml,application/json,text/html;q=0.8,*/*;q=0.1",
       ...headers,
@@ -404,10 +406,19 @@ export async function fetchMedium(
 export async function fetchYoutubeChannels(
   db: DB,
   deps: SourceDeps = {},
+  queries: string[] = [],
 ): Promise<SourceOutcome> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const timeoutMs = deps.timeoutMs ?? 15_000;
   const channels = db.select().from(schema.tsYoutubeChannels).all();
+  const queryTokens = [
+    ...new Set(
+      queries
+        .flatMap((q) => cleanQuery(q).text.split(/\s+/))
+        .map((t) => searchNorm(t).replace(/[^a-z0-9]/g, ""))
+        .filter((t) => t.length >= 3),
+    ),
+  ];
   const candidates: Candidate[] = [];
   const errors: string[] = [];
   for (const channel of channels) {
@@ -423,6 +434,12 @@ export async function fetchYoutubeChannels(
       }
       for (const item of parseRssItems(await res.text()).slice(0, 10)) {
         if (!item.link || !item.title) continue;
+        if (queryTokens.length > 0) {
+          const hay = searchNorm(
+            `${item.title} ${stripHtml(item.description ?? "")}`,
+          );
+          if (!queryTokens.some((tok) => hay.includes(tok))) continue;
+        }
         candidates.push({
           url: item.link,
           canonical: canonicalUrl(item.link),
@@ -448,7 +465,10 @@ export async function fetchYoutubeSearch(
   queries: string[],
   deps: SourceDeps = {},
 ): Promise<SourceOutcome> {
-  const ytdlp = deps.ytdlpPath ?? process.env.YTDLP_PATH;
+  const ytdlp =
+    deps.ytdlpPath ??
+    process.env.YTDLP_PATH ??
+    ["/usr/local/bin/yt-dlp", "/usr/bin/yt-dlp"].find((p) => existsSync(p));
   if (!ytdlp) return { source: "youtube", candidates: [], errors: [] };
   const candidates: Candidate[] = [];
   const errors: string[] = [];

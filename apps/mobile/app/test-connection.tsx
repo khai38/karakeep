@@ -33,6 +33,7 @@ export default function TestConnection() {
     if (isLoading) {
       return;
     }
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setStatus("running");
     appendText(t("connection_test.running"));
     function runTest() {

@@ -154,7 +154,7 @@ describe("buildProblemReportEmail", () => {
       },
     });
     expect(subject).toBe(
-      "[Karakeep problem report] Something isn't working: <script>alert(1)</script>",
+      "[Sao Việt Bookmark - báo cáo sự cố] Có lỗi không hoạt động: <script>alert(1)</script>",
     );
     expect(html).not.toContain("<script>");
     expect(html).not.toContain("<img src=x>");

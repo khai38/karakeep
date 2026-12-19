@@ -6,6 +6,7 @@ import { parse, serialize } from "hono/utils/cookie";
 
 import type { BookmarksLayoutTypes, UserLocalSettings } from "./types";
 import {
+  LEGACY_USER_LOCAL_SETTINGS_COOKIE_NAME,
   parseUserLocalSettings,
   USER_LOCAL_SETTINGS_COOKIE_NAME,
 } from "./types";
@@ -23,9 +24,14 @@ function subscribe(onChange: () => void) {
 }
 
 function readSettingsCookie() {
-  const name = USER_LOCAL_SETTINGS_COOKIE_NAME;
   try {
-    return parse(document.cookie, name)[name];
+    const cookies = parse(document.cookie, USER_LOCAL_SETTINGS_COOKIE_NAME);
+    return (
+      cookies[USER_LOCAL_SETTINGS_COOKIE_NAME] ??
+      parse(document.cookie, LEGACY_USER_LOCAL_SETTINGS_COOKIE_NAME)[
+        LEGACY_USER_LOCAL_SETTINGS_COOKIE_NAME
+      ]
+    );
   } catch {
     // Cookie access can be denied by the browser.
     return undefined;
@@ -60,6 +66,7 @@ export function UserLocalSettingsProvider({
         path: "/",
         maxAge: 34560000, // 400 days
         sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
       });
     } catch {
       return false;

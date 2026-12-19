@@ -286,9 +286,28 @@ export const bookmarks = sqliteTable(
         "import",
       ],
     }),
+    visibility: text("visibility", { enum: ["private", "community"] })
+      .notNull()
+      .default("private"),
+    communityHiddenAt: integer("communityHiddenAt", { mode: "timestamp" }),
+    communityHiddenBy: text("communityHiddenBy").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    communityHiddenReason: text("communityHiddenReason"),
   },
   (b) => [
     index("bookmarks_lastSavedAt_idx").on(b.createdAt),
+    index("bookmarks_visibility_lastSavedAt_id_idx").on(
+      b.visibility,
+      b.createdAt,
+      b.id,
+    ),
+    index("bookmarks_visibility_userId_lastSavedAt_id_idx").on(
+      b.visibility,
+      b.userId,
+      b.createdAt,
+      b.id,
+    ),
     // Composite indexes for optimized pagination queries
     index("bookmarks_userId_lastSavedAt_id_idx").on(
       b.userId,
@@ -1185,12 +1204,25 @@ export const tsTopics = sqliteTable(
       mode: "timestamp_ms",
     }),
     searchNorm: text("search_norm").notNull().default(""),
+    visibility: text("visibility", { enum: ["private", "community"] })
+      .notNull()
+      .default("private"),
+    communityHiddenAt: integer("community_hidden_at", { mode: "timestamp_ms" }),
+    communityHiddenBy: text("community_hidden_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    communityHiddenReason: text("community_hidden_reason"),
     createdAt: tsCreatedAt(),
     updatedAt: tsUpdatedAt(),
   },
   (t) => [
     index("ts_topics_owner_idx").on(t.ownerId),
     index("ts_topics_status_next_idx").on(t.status, t.nextScanAt),
+    index("ts_topics_visibility_idx").on(
+      t.visibility,
+      t.communityHiddenAt,
+      t.createdAt,
+    ),
   ],
 );
 
@@ -1486,6 +1518,7 @@ export const tsUsage = sqliteTable(
     }),
     topicId: integer("topic_id"),
     scanId: integer("scan_id"),
+    relatedWatchId: integer("related_watch_id"),
     createdAt: tsCreatedAt(),
   },
   (t) => [
@@ -1499,6 +1532,7 @@ export const tsModelPrices = sqliteTable("ts_model_prices", {
   model: text("model").notNull().unique(),
   inputUsdPer1m: real("input_usd_per_1m").notNull().default(0),
   outputUsdPer1m: real("output_usd_per_1m").notNull().default(0),
+  cachedInputUsdPer1m: real("cached_input_usd_per_1m"),
   updatedAt: tsUpdatedAt(),
   updatedBy: text("updated_by").references(() => users.id, {
     onDelete: "set null",
@@ -1513,6 +1547,22 @@ export const tsSourcePrices = sqliteTable("ts_source_prices", {
     onDelete: "set null",
   }),
 });
+
+export const tsRateLimits = sqliteTable(
+  "ts_rate_limits",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    action: text("action").notNull(),
+    bucket: integer("bucket").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.action, t.bucket] }),
+    index("ts_rate_limits_bucket_idx").on(t.bucket),
+  ],
+);
 
 export const tsAppSettings = sqliteTable("ts_app_settings", {
   key: text("key").primaryKey(),
@@ -1602,11 +1652,26 @@ export const tsSavedSources = sqliteTable(
       onDelete: "set null",
     }),
     note: text("note").notNull().default(""),
+    visibility: text("visibility", { enum: ["private", "community"] })
+      .notNull()
+      .default("private"),
+    communityHiddenAt: integer("community_hidden_at", { mode: "timestamp_ms" }),
+    communityHiddenBy: text("community_hidden_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    communityHiddenReason: text("community_hidden_reason"),
+    origin: text("origin", { enum: ["topic", "related", "bookmark"] }),
+    originId: integer("origin_id"),
     createdAt: tsCreatedAt(),
     updatedAt: tsUpdatedAt(),
     deletedAt: integer("deleted_at", { mode: "timestamp_ms" }),
   },
   (t) => [
+    index("ts_saved_sources_visibility_idx").on(
+      t.visibility,
+      t.communityHiddenAt,
+      t.createdAt,
+    ),
     uniqueIndex("ts_saved_sources_owner_doc_active_uq")
       .on(t.ownerId, t.documentId)
       .where(sql`${t.deletedAt} is null`),
@@ -1686,6 +1751,178 @@ export const tsNotifications = sqliteTable(
       t.readAt,
       t.createdAt,
     ),
+  ],
+);
+
+export const tsRelatedWatches = sqliteTable(
+  "ts_related_watches",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    subjectKind: text("subject_kind", {
+      enum: ["topic", "saved_source", "bookmark"],
+    }).notNull(),
+    subjectId: text("subject_id").notNull(),
+    topicId: integer("topic_id").references(() => tsTopics.id, {
+      onDelete: "cascade",
+    }),
+    savedSourceId: integer("saved_source_id").references(
+      () => tsSavedSources.id,
+      { onDelete: "cascade" },
+    ),
+    bookmarkId: text("bookmark_id").references(() => bookmarks.id, {
+      onDelete: "cascade",
+    }),
+    enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+    frequencyHours: integer("frequency_hours").notNull().default(24),
+    lookbackDays: integer("lookback_days").notNull().default(7),
+    seedJson: text("seed_json", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    seedUpdatedAt: integer("seed_updated_at", { mode: "timestamp_ms" }),
+    nextRunAt: integer("next_run_at", { mode: "timestamp_ms" }),
+    lastRunAt: integer("last_run_at", { mode: "timestamp_ms" }),
+    lastStatus: text("last_status"),
+    lastError: text("last_error"),
+    createdAt: tsCreatedAt(),
+    updatedAt: tsUpdatedAt(),
+  },
+  (t) => [
+    unique("ts_related_watches_subject_uq").on(
+      t.ownerId,
+      t.subjectKind,
+      t.subjectId,
+    ),
+    index("ts_related_watches_due_idx").on(t.enabled, t.nextRunAt),
+    index("ts_related_watches_topic_idx").on(t.topicId),
+    index("ts_related_watches_saved_idx").on(t.savedSourceId),
+    index("ts_related_watches_bookmark_idx").on(t.bookmarkId),
+  ],
+);
+
+export const tsRelatedRuns = sqliteTable(
+  "ts_related_runs",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    watchId: integer("watch_id")
+      .notNull()
+      .references(() => tsRelatedWatches.id, { onDelete: "cascade" }),
+    trigger: text("trigger", {
+      enum: ["manual", "schedule", "create"],
+    }).notNull(),
+    requestedBy: text("requested_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    status: text("status", {
+      enum: [
+        "queued",
+        "running",
+        "done",
+        "partial",
+        "failed",
+        "budget_blocked",
+        "empty",
+      ],
+    })
+      .notNull()
+      .default("queued"),
+    queryPlan: text("query_plan", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    counts: text("counts", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    error: text("error"),
+    createdAt: tsCreatedAt(),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [
+    index("ts_related_runs_watch_created_idx").on(t.watchId, t.createdAt),
+    index("ts_related_runs_requested_created_idx").on(
+      t.requestedBy,
+      t.createdAt,
+    ),
+  ],
+);
+
+export const tsRelatedItems = sqliteTable(
+  "ts_related_items",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    watchId: integer("watch_id")
+      .notNull()
+      .references(() => tsRelatedWatches.id, { onDelete: "cascade" }),
+    runId: integer("run_id").references(() => tsRelatedRuns.id, {
+      onDelete: "set null",
+    }),
+    documentId: integer("document_id")
+      .notNull()
+      .references(() => tsDocuments.id, { onDelete: "restrict" }),
+    snapshotId: integer("snapshot_id")
+      .notNull()
+      .references(() => tsDocumentSnapshots.id, { onDelete: "restrict" }),
+    canonicalUrl: text("canonical_url").notNull(),
+    title: text("title").notNull(),
+    domain: text("domain").notNull(),
+    source: text("source").notNull(),
+    author: text("author"),
+    publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    relevance: integer("relevance").notNull().default(0),
+    reason: text("reason").notNull(),
+    evidenceQuote: text("evidence_quote"),
+    matchedOn: text("matched_on", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    contentHash: text("content_hash").notNull(),
+    refNo: integer("ref_no").notNull(),
+    status: text("status", { enum: ["new", "saved", "dismissed"] })
+      .notNull()
+      .default("new"),
+    savedSourceId: integer("saved_source_id").references(
+      () => tsSavedSources.id,
+      { onDelete: "set null" },
+    ),
+    firstSeenAt: integer("first_seen_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date(),
+    ),
+    createdAt: tsCreatedAt(),
+  },
+  (t) => [
+    unique("ts_related_items_watch_url_uq").on(t.watchId, t.canonicalUrl),
+    unique("ts_related_items_watch_hash_uq").on(t.watchId, t.contentHash),
+    unique("ts_related_items_watch_ref_uq").on(t.watchId, t.refNo),
+    index("ts_related_items_watch_status_idx").on(
+      t.watchId,
+      t.status,
+      t.createdAt,
+    ),
+    index("ts_related_items_run_idx").on(t.runId),
+  ],
+);
+
+export const tsRelatedSeenUrls = sqliteTable(
+  "ts_related_seen_urls",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    watchId: integer("watch_id")
+      .notNull()
+      .references(() => tsRelatedWatches.id, { onDelete: "cascade" }),
+    canonicalUrl: text("canonical_url").notNull(),
+    contentHash: text("content_hash"),
+    firstSeenAt: integer("first_seen_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date(),
+    ),
+  },
+  (t) => [
+    unique("ts_related_seen_urls_watch_url_uq").on(t.watchId, t.canonicalUrl),
+    index("ts_related_seen_urls_watch_hash_idx").on(t.watchId, t.contentHash),
   ],
 );
 

@@ -13,7 +13,7 @@ const skillContent =
 
 export const skillCmd = new Command()
   .name("skill")
-  .description("prints the official Karakeep agent skill")
+  .description("prints the official Sao Việt Bookmark agent skill")
   .action(() => {
     process.stdout.write(skillContent);
   });

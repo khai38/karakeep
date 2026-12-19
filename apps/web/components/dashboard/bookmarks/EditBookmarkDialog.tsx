@@ -77,6 +77,7 @@ export function EditBookmarkDialog({
 }) {
   const api = useTRPC();
   const { t } = useTranslation();
+  const [today] = React.useState(() => new Date());
 
   const { data: assetContent, isLoading: isAssetContentLoading } = useQuery(
     api.bookmarks.getBookmark.queryOptions(
@@ -97,7 +98,7 @@ export function EditBookmarkDialog({
     summary: bookmark.summary,
     note: bookmark.note === null ? undefined : bookmark.note,
     title: getBookmarkTitle(bookmark),
-    createdAt: bookmark.createdAt ?? new Date(),
+    createdAt: bookmark.createdAt ?? today,
     // Link specific defaults (only if bookmark is a link)
     url:
       bookmark.content.type === BookmarkTypes.LINK
@@ -140,7 +141,7 @@ export function EditBookmarkDialog({
       onError: (error) => {
         toast({
           variant: "destructive",
-          title: "Failed to update bookmark",
+          title: t("bookmarks.failed_to_update"),
           description: error.message,
         });
       },
@@ -192,7 +193,7 @@ export function EditBookmarkDialog({
                     <FormLabel>{t("common.title")}</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Bookmark title"
+                        placeholder={t("bookmarks.title_placeholder")}
                         {...field}
                         value={field.value ?? ""}
                       />
@@ -259,7 +260,7 @@ export function EditBookmarkDialog({
                       <FormLabel>{t("common.description")}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Bookmark description"
+                          placeholder={t("bookmarks.description_placeholder")}
                           {...field}
                           value={field.value ?? ""}
                         />
@@ -282,7 +283,7 @@ export function EditBookmarkDialog({
                       <FormLabel>{t("common.summary")}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Bookmark summary"
+                          placeholder={t("bookmarks.summary_placeholder")}
                           {...field}
                           value={field.value ?? ""}
                         />
@@ -329,7 +330,7 @@ export function EditBookmarkDialog({
                         <FormLabel>{t("bookmark_editor.author")}</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder="Author name"
+                            placeholder={t("bookmarks.author_placeholder")}
                             {...field}
                             value={field.value ?? ""}
                           />
@@ -346,7 +347,7 @@ export function EditBookmarkDialog({
                         <FormLabel>{t("bookmark_editor.publisher")}</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder="Publisher name"
+                            placeholder={t("bookmarks.publisher_placeholder")}
                             {...field}
                             value={field.value ?? ""}
                           />
@@ -390,10 +391,10 @@ export function EditBookmarkDialog({
                             selected={field.value}
                             defaultMonth={field.value}
                             startMonth={CALENDAR_START_MONTH}
-                            endMonth={new Date()}
+                            endMonth={today}
                             onSelect={field.onChange}
                             disabled={(date) =>
-                              date > new Date() || date < new Date("1900-01-01")
+                              date > today || date < CALENDAR_START_MONTH
                             }
                           />
                         </PopoverContent>
@@ -439,7 +440,7 @@ export function EditBookmarkDialog({
                               selected={field.value ?? undefined}
                               defaultMonth={field.value ?? undefined}
                               startMonth={CALENDAR_START_MONTH}
-                              endMonth={new Date()}
+                              endMonth={today}
                               onSelect={(date) => field.onChange(date ?? null)} // Handle undefined -> null
                               disabled={(date) =>
                                 date > new Date() ||

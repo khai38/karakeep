@@ -137,7 +137,7 @@ export function ConditionBuilder({
             <Input
               value={value.str}
               onChange={(e) => onChange({ ...value, str: e.target.value })}
-              placeholder="URL contains..."
+              placeholder={t("rules.url_contains")}
               className="w-full"
             />
           </div>
@@ -149,7 +149,7 @@ export function ConditionBuilder({
             <Input
               value={value.str}
               onChange={(e) => onChange({ ...value, str: e.target.value })}
-              placeholder="URL does not contain..."
+              placeholder={t("rules.url_not_contains")}
               className="w-full"
             />
           </div>
@@ -161,7 +161,7 @@ export function ConditionBuilder({
             <Input
               value={value.str}
               onChange={(e) => onChange({ ...value, str: e.target.value })}
-              placeholder="Title contains..."
+              placeholder={t("rules.title_contains")}
               className="w-full"
             />
           </div>
@@ -173,7 +173,7 @@ export function ConditionBuilder({
             <Input
               value={value.str}
               onChange={(e) => onChange({ ...value, str: e.target.value })}
-              placeholder="Title does not contain..."
+              placeholder={t("rules.title_not_contains")}
               className="w-full"
             />
           </div>
@@ -203,7 +203,7 @@ export function ConditionBuilder({
               }
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select bookmark type" />
+                <SelectValue placeholder={t("rules.select_bookmark_type")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="link">
@@ -234,7 +234,7 @@ export function ConditionBuilder({
               }
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select bookmark source" />
+                <SelectValue placeholder={t("rules.select_bookmark_source")} />
               </SelectTrigger>
               <SelectContent>
                 {zBookmarkSourceSchema.options.map((source) => (

@@ -40,10 +40,10 @@ function CustomRendererErrorFallback({ error }: { error: Error }) {
         <AlertTriangle className="h-4 w-4" />
         <AlertTitle>{t("preview.renderer_error")}</AlertTitle>
         <AlertDescription>
-          Failed to load custom content renderer.{" "}
+          {t("preview.failed_custom_renderer")}{" "}
           <details className="mt-2">
             <summary className="cursor-pointer text-xs">
-              Technical details
+              {t("preview.technical_details")}
             </summary>
             <code className="mt-1 block text-xs">{error.message}</code>
           </details>
@@ -83,13 +83,14 @@ function ScreenshotSection({ link }: { link: ZBookmarkedLink }) {
 }
 
 function VideoSection({ link }: { link: ZBookmarkedLink }) {
+  const { t } = useTranslation();
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div className="absolute inset-0 h-full w-full">
         {/* eslint-disable-next-line jsx-a11y/media-has-caption -- captions not (yet) available */}
         <video className="m-auto max-h-full max-w-full" controls>
           <source src={`/api/assets/${link.videoAssetId}`} />
-          Not supported by your browser
+          {t("preview.video_not_supported")}
         </video>
       </div>
     </div>

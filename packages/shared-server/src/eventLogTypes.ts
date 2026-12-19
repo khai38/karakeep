@@ -228,6 +228,10 @@ type EventLogInternal =
   | {
       ["event.name"]: "topicFormatWorker.run";
       "scan.id"?: number;
+    }
+  | {
+      ["event.name"]: "topicRelatedWorker.run";
+      "run.id"?: number;
     };
 
 interface CommonEventLogFields {

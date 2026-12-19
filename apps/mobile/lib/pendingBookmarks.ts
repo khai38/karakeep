@@ -17,20 +17,22 @@ const zPendingBookmarks = z.array(
     z.object({
       type: z.literal("text"),
       text: z.string(),
+      visibility: z.enum(["private", "community"]).optional(),
       savedAt: z.number(),
     }),
     z.object({
       // Queued before notes could be, so stored without a type.
       type: z.literal("link").default("link"),
       url: z.string(),
+      visibility: z.enum(["private", "community"]).optional(),
       savedAt: z.number(),
     }),
   ]),
 );
 export type PendingBookmark = z.infer<typeof zPendingBookmarks>[number];
 export type PendingBookmarkInput =
-  | { type: "link"; url: string }
-  | { type: "text"; text: string };
+  | { type: "link"; url: string; visibility?: "private" | "community" }
+  | { type: "text"; text: string; visibility?: "private" | "community" };
 
 // The store id predates notes; renaming it would lose queued links.
 const pendingBookmarksStorage = createMMKV({
@@ -251,12 +253,14 @@ async function flush(settings: Settings) {
               type: BookmarkTypes.LINK,
               url: next.url,
               source: "mobile",
+              visibility: next.visibility,
               createdAt,
             }
           : {
               type: BookmarkTypes.TEXT,
               text: next.text,
               source: "mobile",
+              visibility: next.visibility,
               createdAt,
             },
       );

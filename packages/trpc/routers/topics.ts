@@ -23,6 +23,9 @@ function mapError(err: unknown): never {
   if (err instanceof BudgetExhaustedError) {
     throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: err.message });
   }
+  if (err instanceof topics.TopicRateLimitError) {
+    throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: err.message });
+  }
   if (err instanceof topics.TopicError) {
     const code =
       err.code === "NOT_FOUND"
@@ -31,7 +34,7 @@ function mapError(err: unknown): never {
           ? "FORBIDDEN"
           : err.code === "CONFLICT"
             ? "CONFLICT"
-            : err.code === "BUDGET"
+            : err.code === "BUDGET" || err.code === "RATE_LIMIT"
               ? "TOO_MANY_REQUESTS"
               : "BAD_REQUEST";
     throw new TRPCError({ code, message: err.message });
@@ -116,9 +119,13 @@ export const topicsAppRouter = router({
   preview: authedProcedure
     .input(z.object({ raw_input: z.string().min(1).max(topics.MAX_RAW_INPUT) }))
     .mutation(async ({ ctx, input }) =>
-      wrap(() =>
-        topics.previewTopic(ctx.db, input.raw_input, { userId: ctx.user.id }),
-      ),
+      wrap(() => {
+        topics.enforceTopicRateLimitSync(ctx.db, ctx.user.id, "preview");
+        quota.checkPreviewQuota(ctx.db, ctx.user.id);
+        return topics.previewTopic(ctx.db, input.raw_input, {
+          userId: ctx.user.id,
+        });
+      }),
     ),
 
   list: authedProcedure.query(async ({ ctx }) =>
@@ -150,19 +157,36 @@ export const topicsAppRouter = router({
         mode: z.enum(["once", "watch"]).default("once"),
         frequency_hours: frequencySchema.nullable().optional(),
         watch_days: watchDaysSchema.nullable().optional(),
+        visibility: z.enum(["private", "community"]).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) =>
       wrap(async () => {
+        topics.enforceTopicRateLimitSync(ctx.db, ctx.user.id, "create");
         if (input.mode === "watch")
           quota.checkWatchedQuota(ctx.db, ctx.user.id);
+        quota.checkManualScanQuota(ctx.db, ctx.user.id);
+        try {
+          requireBudgetSync(ctx.db, "scan");
+        } catch (err) {
+          mapError(err);
+        }
         const topic = await topics.createTopic(
           ctx.db,
           { id: ctx.user.id },
           input,
         );
-        const scan = await createQueuedScan(ctx, topic.id, "manual");
-        return { topic, scan };
+        try {
+          const scan = await createQueuedScan(ctx, topic.id, "manual");
+          return { topic, scan };
+        } catch (err) {
+          try {
+            topics.deleteTopic(ctx.db, { id: ctx.user.id }, topic.id);
+          } catch {
+            // best effort cleanup of the orphaned topic
+          }
+          throw err;
+        }
       }),
     ),
 
@@ -174,6 +198,7 @@ export const topicsAppRouter = router({
         frequency_hours: frequencySchema.nullable().optional(),
         watch_days: watchDaysSchema.nullable().optional(),
         queries: z.array(z.string().max(200)).max(100).optional(),
+        visibility: z.enum(["private", "community"]).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) =>
@@ -196,6 +221,7 @@ export const topicsAppRouter = router({
     .input(z.object({ id: z.number().int().positive() }))
     .mutation(async ({ ctx, input }) =>
       wrap(async () => {
+        topics.enforceTopicRateLimitSync(ctx.db, ctx.user.id, "scan");
         const access = topics.requireTopicAccess(ctx.db, input.id, ctx.user.id);
         if (!access.isOwner)
           throw new topics.TopicError(
@@ -223,6 +249,7 @@ export const topicsAppRouter = router({
     )
     .mutation(async ({ ctx, input }) =>
       wrap(async () => {
+        topics.enforceTopicRateLimitSync(ctx.db, ctx.user.id, "format");
         const scan = ctx.db
           .select()
           .from(schema.tsScans)
@@ -230,7 +257,11 @@ export const topicsAppRouter = router({
           .get();
         if (!scan)
           throw new topics.TopicError("Không tìm thấy lần quét", "NOT_FOUND");
-        topics.requireTopicAccess(ctx.db, scan.topicId, ctx.user.id);
+        const access = topics.requireTopicAccess(
+          ctx.db,
+          scan.topicId,
+          ctx.user.id,
+        );
         const existing = ctx.db
           .select()
           .from(schema.tsSummaries)
@@ -243,6 +274,11 @@ export const topicsAppRouter = router({
           .get();
         if (existing)
           return { status: "done" as const, summaryId: existing.id };
+        if (!access.isOwner)
+          throw new topics.TopicError(
+            "Bạn chỉ có quyền đọc chủ đề này",
+            "FORBIDDEN",
+          );
         try {
           requireBudgetSync(ctx.db, "format");
         } catch (err) {
@@ -306,6 +342,22 @@ export const topicsAppRouter = router({
       }),
     ),
 
+  scanHistory: authedProcedure
+    .input(z.object({ id: z.number().int().positive() }))
+    .query(async ({ ctx, input }) =>
+      wrap(() =>
+        library.topicScanHistory(ctx.db, { id: ctx.user.id }, input.id),
+      ),
+    ),
+
+  scanResult: authedProcedure
+    .input(z.object({ scan_id: z.number().int().positive() }))
+    .query(async ({ ctx, input }) =>
+      wrap(() =>
+        library.topicScanResult(ctx.db, { id: ctx.user.id }, input.scan_id),
+      ),
+    ),
+
   shares: authedProcedure
     .input(z.object({ id: z.number().int().positive() }))
     .query(async ({ ctx, input }) =>
@@ -332,10 +384,25 @@ export const topicsAppRouter = router({
     .input(z.object({ id: z.number().int().positive() }))
     .mutation(async ({ ctx, input }) =>
       wrap(async () => {
-        const topic = topics.copyTopic(ctx.db, { id: ctx.user.id }, input.id);
+        topics.enforceTopicRateLimitSync(ctx.db, ctx.user.id, "copy");
         quota.checkManualScanQuota(ctx.db, ctx.user.id);
-        const scan = await createQueuedScan(ctx, topic.id, "manual");
-        return { topic, scan };
+        try {
+          requireBudgetSync(ctx.db, "scan");
+        } catch (err) {
+          mapError(err);
+        }
+        const topic = topics.copyTopic(ctx.db, { id: ctx.user.id }, input.id);
+        try {
+          const scan = await createQueuedScan(ctx, topic.id, "manual");
+          return { topic, scan };
+        } catch (err) {
+          try {
+            topics.deleteTopic(ctx.db, { id: ctx.user.id }, topic.id);
+          } catch {
+            // best effort cleanup of the orphaned topic
+          }
+          throw err;
+        }
       }),
     ),
 

@@ -70,7 +70,7 @@ export default function SidebarVersion({
   const stableRelease = isStableRelease(effectiveChangelogVersion);
   const displayVersion = serverVersion ?? "unknown";
   const changelogDisplayVersion = effectiveChangelogVersion ?? displayVersion;
-  const versionLabel = `Karakeep v${displayVersion}`;
+  const versionLabel = `Sao Việt Bookmark v${displayVersion}`;
   const releasePageUrl = useMemo(() => {
     if (
       !effectiveChangelogVersion ||
@@ -149,15 +149,18 @@ export default function SidebarVersion({
       !effectiveChangelogVersion ||
       disableNewReleaseCheck
     ) {
+      // oxlint-disable-next-line react/set-state-in-effect -- compares release version with localStorage after mount
       setShouldNotify(false);
       return;
     }
 
     try {
       const seenVersion = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+      // oxlint-disable-next-line react/set-state-in-effect -- compares release version with localStorage after mount
       setShouldNotify(seenVersion !== effectiveChangelogVersion);
     } catch (error) {
       console.warn("Failed to read localStorage:", error);
+      // oxlint-disable-next-line react/set-state-in-effect -- compares release version with localStorage after mount
       setShouldNotify(true);
     }
   }, [effectiveChangelogVersion, stableRelease, disableNewReleaseCheck]);

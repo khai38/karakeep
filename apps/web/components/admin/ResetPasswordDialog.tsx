@@ -59,7 +59,7 @@ export default function ResetPasswordDialog({
     api.admin.resetPassword.mutationOptions({
       onSuccess: () => {
         toast({
-          description: "Password reset successfully",
+          description: t("admin.toasts.password_reset"),
         });
         onOpenChange(false);
       },
@@ -72,7 +72,7 @@ export default function ResetPasswordDialog({
         } else {
           toast({
             variant: "destructive",
-            description: "Failed to reset password",
+            description: t("admin.toasts.password_reset_failed"),
           });
         }
       },
@@ -135,7 +135,7 @@ export default function ResetPasswordDialog({
               <DialogFooter className="sm:justify-end">
                 <DialogClose asChild>
                   <Button type="button" variant="secondary">
-                    Close
+                    {t("actions.close")}
                   </Button>
                 </DialogClose>
                 <ActionButton
@@ -143,7 +143,7 @@ export default function ResetPasswordDialog({
                   loading={isPending}
                   disabled={isPending}
                 >
-                  Reset
+                  {t("admin.common.reset")}
                 </ActionButton>
               </DialogFooter>
             </div>

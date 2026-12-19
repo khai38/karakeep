@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import KarakeepLogo from "@/components/KarakeepIcon";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SaovietLogo from "@/components/SaovietLogo";
 import ForgotPasswordForm from "@/components/signin/ForgotPasswordForm";
 import { getServerAuthSession } from "@/server/auth";
 
@@ -12,8 +13,11 @@ export default async function ForgotPasswordPage() {
   return (
     <div className="flex min-h-screen justify-center bg-background px-4 py-12 sm:px-6 sm:pt-[12vh] lg:px-8">
       <div className="w-full max-w-md space-y-8">
+        <div className="flex justify-end">
+          <LanguageSwitcher />
+        </div>
         <div className="flex items-center justify-center">
-          <KarakeepLogo height={80} />
+          <SaovietLogo height={80} />
         </div>
         <ForgotPasswordForm />
       </div>

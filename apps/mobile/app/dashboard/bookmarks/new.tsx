@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View } from "react-native";
+import { Switch, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -42,6 +42,7 @@ const NoteEditorPage = () => {
   };
 
   const [text, setText] = useState("");
+  const [savePrivate, setSavePrivate] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const { colors } = useColorScheme();
   const { t } = useTranslation();
@@ -69,11 +70,11 @@ const NoteEditorPage = () => {
     onError: (e, variables) => {
       if (isUnreachableError(e)) {
         if (variables.type === BookmarkTypes.LINK) {
-          queue({ type: "link", url: variables.url });
+          queue({ type: "link", url: variables.url, visibility });
           return;
         }
         if (variables.type === BookmarkTypes.TEXT) {
-          queue({ type: "text", text: variables.text });
+          queue({ type: "text", text: variables.text, visibility });
           return;
         }
       }
@@ -87,6 +88,9 @@ const NoteEditorPage = () => {
     },
   });
 
+  const visibility = savePrivate
+    ? ("private" as const)
+    : ("community" as const);
   const trimmed = text.trim();
   const allowLeave = useDiscardGuard(!!trimmed);
   const parsedUrl = parseHttpUrl(trimmed);
@@ -99,20 +103,22 @@ const NoteEditorPage = () => {
     if (isKnownUnreachable(connectionStatus)) {
       queue(
         parsedUrl
-          ? { type: "link", url: parsedUrl.toString() }
-          : { type: "text", text: trimmed },
+          ? { type: "link", url: parsedUrl.toString(), visibility }
+          : { type: "text", text: trimmed, visibility },
       );
     } else if (parsedUrl) {
       createBookmark({
         type: BookmarkTypes.LINK,
         url: parsedUrl.toString(),
         source: "mobile",
+        visibility,
       });
     } else {
       createBookmark({
         type: BookmarkTypes.TEXT,
         text: trimmed,
         source: "mobile",
+        visibility,
       });
     }
   };
@@ -151,6 +157,12 @@ const NoteEditorPage = () => {
           autoCapitalize="sentences"
           textAlignVertical="top"
         />
+        <View className="flex-row items-center justify-between px-4 py-2">
+          <Text variant="footnote" color="tertiary">
+            Lưu riêng tư
+          </Text>
+          <Switch value={savePrivate} onValueChange={setSavePrivate} />
+        </View>
         {error ? (
           <Text variant="footnote" className="px-4 text-destructive">
             {error}

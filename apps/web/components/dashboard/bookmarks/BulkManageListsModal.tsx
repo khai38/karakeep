@@ -39,7 +39,7 @@ export default function BulkManageListsModal({
   const formSchema = z.object({
     listId: z.string({
       error: (issue) =>
-        issue.input === undefined ? "Please select a list" : undefined,
+        issue.input === undefined ? t("lists.select_list") : undefined,
     }),
   });
   const form = useForm<z.infer<typeof formSchema>>({

@@ -274,7 +274,7 @@ function useJobActions() {
       api.admin.recrawlLinks.mutationOptions({
         onSuccess: () => {
           toast({
-            description: "Recrawl enqueued",
+            description: t("admin.toasts.recrawl_enqueued"),
           });
         },
         onError: (e) => {
@@ -291,7 +291,7 @@ function useJobActions() {
       api.admin.reindexAllBookmarks.mutationOptions({
         onSuccess: () => {
           toast({
-            description: "Reindex enqueued",
+            description: t("admin.toasts.reindex_enqueued"),
           });
         },
         onError: (e) => {
@@ -310,7 +310,7 @@ function useJobActions() {
     api.admin.regenerateAllBookmarkEmbeddings.mutationOptions({
       onSuccess: () => {
         toast({
-          description: "Embedding regeneration enqueued",
+          description: t("admin.toasts.embeddings_enqueued"),
         });
       },
       onError: (e) => {
@@ -329,7 +329,7 @@ function useJobActions() {
     api.admin.reprocessAssetsFixMode.mutationOptions({
       onSuccess: () => {
         toast({
-          description: "Reprocessing enqueued",
+          description: t("admin.toasts.reprocess_enqueued"),
         });
       },
       onError: (e) => {
@@ -348,7 +348,7 @@ function useJobActions() {
     api.admin.reRunInferenceOnAllBookmarks.mutationOptions({
       onSuccess: () => {
         toast({
-          description: "Inference jobs enqueued",
+          description: t("admin.toasts.inference_enqueued"),
         });
       },
       onError: (e) => {
@@ -367,7 +367,7 @@ function useJobActions() {
     api.admin.runAdminMaintenanceTask.mutationOptions({
       onSuccess: () => {
         toast({
-          description: "Admin maintenance request has been enqueued!",
+          description: t("admin.toasts.maintenance_enqueued"),
         });
       },
       onError: (e) => {

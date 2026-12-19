@@ -7,6 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import LoadingSpinner from "@/components/ui/spinner";
+import { useTranslation } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 
@@ -15,7 +16,7 @@ import { useTRPC } from "@karakeep/shared-react/trpc";
 export function FeedSelector({
   value,
   onChange,
-  placeholder = "Select a feed",
+  placeholder,
   className,
 }: {
   className?: string;
@@ -23,6 +24,7 @@ export function FeedSelector({
   onChange: (value: string) => void;
   placeholder?: string;
 }) {
+  const { t } = useTranslation();
   const api = useTRPC();
   const { data, isPending } = useQuery(
     api.feeds.list.queryOptions(undefined, {
@@ -37,7 +39,7 @@ export function FeedSelector({
   return (
     <Select onValueChange={onChange} value={value ?? ""}>
       <SelectTrigger className={cn("w-full", className)}>
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={placeholder ?? t("feeds.select_feed")} />
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>

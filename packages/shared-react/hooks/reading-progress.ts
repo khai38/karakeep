@@ -83,6 +83,7 @@ export function useReadingProgress({ bookmarkId }: UseReadingProgressOptions) {
   bannerVisibleRef.current = showBanner;
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setBannerDismissed(false);
     setRestoreRequested(false);
   }, [bookmarkId]);

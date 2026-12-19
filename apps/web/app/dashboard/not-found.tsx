@@ -23,8 +23,7 @@ export default function NotFound() {
             {t("errors.page_not_found")}
           </h1>
           <p className="text-pretty leading-relaxed text-muted-foreground">
-            We couldn&apos;t find the page you&apos;re looking for. It may have
-            been moved or doesn&apos;t exist.
+            {t("errors.not_found_desc")}
           </p>
         </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { AdminCard } from "@/components/admin/AdminCard";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useTranslation } from "@/lib/i18n/client";
 import { formatBytes } from "@/lib/utils";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { formatDistanceToNow } from "date-fns";
+import { formatRelativeTime } from "@/lib/date-format";
 import {
   AlertCircle,
   CheckCircle2,
@@ -40,20 +40,15 @@ import { BookmarkTypes } from "@karakeep/shared/types/bookmarks";
 
 export default function BookmarkDebugger() {
   const api = useTRPC();
-  const { t } = useTranslation();
-  const [inputValue, setInputValue] = useState("");
+  const { t, i18n } = useTranslation();
+  const [editedValue, setEditedValue] = useState<string | null>(null);
   const [bookmarkId, setBookmarkId] = useQueryState(
     "bookmarkId",
     parseAsString.withDefault(""),
   );
+  const inputValue = editedValue ?? bookmarkId;
+  const setInputValue = setEditedValue;
   const [showHtmlPreview, setShowHtmlPreview] = useState(false);
-
-  // Sync input value with URL on mount/change
-  useEffect(() => {
-    if (bookmarkId) {
-      setInputValue(bookmarkId);
-    }
-  }, [bookmarkId]);
 
   const {
     data: debugInfo,
@@ -317,9 +312,10 @@ export default function BookmarkDebugger() {
                       {t("common.created_at")}
                     </span>
                     <span className="text-xs">
-                      {formatDistanceToNow(new Date(debugInfo.createdAt), {
-                        addSuffix: true,
-                      })}
+                      {formatRelativeTime(
+                        new Date(debugInfo.createdAt),
+                        i18n.language,
+                      )}
                     </span>
                   </div>
                   {debugInfo.modifiedAt && (
@@ -329,9 +325,10 @@ export default function BookmarkDebugger() {
                         {t("common.updated_at")}
                       </span>
                       <span className="text-xs">
-                        {formatDistanceToNow(new Date(debugInfo.modifiedAt), {
-                          addSuffix: true,
-                        })}
+                        {formatRelativeTime(
+                          new Date(debugInfo.modifiedAt),
+                          i18n.language,
+                        )}
                       </span>
                     </div>
                   )}
@@ -401,11 +398,9 @@ export default function BookmarkDebugger() {
                             {t("admin.admin_tools.crawled_at")}
                           </span>
                           <span className="text-xs">
-                            {formatDistanceToNow(
+                            {formatRelativeTime(
                               new Date(debugInfo.linkInfo.crawledAt),
-                              {
-                                addSuffix: true,
-                              },
+                              i18n.language,
                             )}
                           </span>
                         </div>

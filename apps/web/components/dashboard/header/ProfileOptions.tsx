@@ -20,19 +20,16 @@ import { useKeyboardNavigationStore } from "@/lib/store/useKeyboardNavigationSto
 import { useProblemReportStore } from "@/lib/store/useProblemReportStore";
 import { cn } from "@/lib/utils";
 import {
-  BookOpen,
   Bug,
   Keyboard,
   Laptop,
   LogOut,
   Moon,
   Paintbrush,
-  Puzzle,
   Settings,
   Shield,
   Sun,
   SunMoon,
-  Twitter,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 
@@ -186,36 +183,6 @@ export default function SidebarProfileOptions() {
             </DropdownMenuItem>
           )}
           <Separator className="my-2" />
-          <DropdownMenuItem asChild>
-            <a
-              href="https://karakeep.com/apps"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Puzzle className="size-4" />
-              {t("options.apps_extensions")}
-            </a>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <a
-              href="https://docs.karakeep.com/help"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <BookOpen className="size-4" />
-              {t("options.help")}
-            </a>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <a
-              href="https://x.com/karakeep_app"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Twitter className="size-4" />
-              {t("options.follow_us_on_x")}
-            </a>
-          </DropdownMenuItem>
           {clientConfig.problemReports.enabled && (
             <DropdownMenuItem
               onSelect={openAfterMenuCloses(() => setReportProblemOpen(true))}

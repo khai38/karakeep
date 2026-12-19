@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useClientValue } from "@/lib/hooks/use-client-value";
 import { createPortal } from "react-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import {
   ActionButton,
@@ -18,10 +20,12 @@ import { cn } from "@/lib/utils";
 import {
   CheckCheck,
   FileDown,
+  Globe,
   Hash,
   Link,
   List,
   ListMinus,
+  Lock,
   RotateCw,
   SquareCheck,
   Trash2,
@@ -32,6 +36,7 @@ import BulkManageListsModal from "./bookmarks/BulkManageListsModal";
 import BulkTagModal from "./bookmarks/BulkTagModal";
 import { BulkDeleteDescription } from "./bookmarks/DeleteBookmarkConfirmationDialog";
 import { ArchivedActionIcon, FavouritedActionIcon } from "./bookmarks/icons";
+import { useTRPC } from "@karakeep/shared-react/trpc";
 
 export default function BulkBookmarksAction() {
   const { t } = useTranslation();
@@ -40,7 +45,26 @@ export default function BulkBookmarksAction() {
     useState(false);
   const [manageListsModal, setManageListsModalOpen] = useState(false);
   const [bulkTagModal, setBulkTagModalOpen] = useState(false);
-  const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(
+  const [visibilityTarget, setVisibilityTarget] = useState<
+    "private" | "community" | null
+  >(null);
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const setVisibilityBulkMutator = useMutation(
+    trpc.bookmarks.setVisibilityBulk.mutationOptions({
+      onSuccess: (res) => {
+        toast({
+          description: t("community.bulk_updated", { count: res.updated }),
+        });
+        void queryClient.invalidateQueries();
+        setVisibilityTarget(null);
+        setIsBulkEditEnabled(false);
+      },
+      onError: () => onError(),
+    }),
+  );
+  const portalContainer = useClientValue<HTMLElement | null>(
+    () => document.body,
     null,
   );
   const pathname = usePathname();
@@ -49,8 +73,8 @@ export default function BulkBookmarksAction() {
   const onError = () => {
     toast({
       variant: "destructive",
-      title: "Something went wrong",
-      description: "There was a problem with your request.",
+      title: t("common.something_went_wrong"),
+      description: t("errors.request_problem"),
     });
   };
   const bulkActionsStore = useBulkActionsStore();
@@ -82,10 +106,6 @@ export default function BulkBookmarksAction() {
     },
   });
 
-  useEffect(() => {
-    setPortalContainer(document.body);
-  }, []);
-
   // Reset bulk edit state when the route changes
   useEffect(() => {
     if (pathname !== currentPathnameRef.current) {
@@ -111,7 +131,7 @@ export default function BulkBookmarksAction() {
   const copyLinks = async () => {
     if (!isClipboardAvailable()) {
       toast({
-        description: `Copying is only available over https`,
+        description: t("errors.copy_requires_https"),
         variant: "destructive",
       });
       return;
@@ -168,7 +188,7 @@ export default function BulkBookmarksAction() {
     {
       name: isClipboardAvailable()
         ? t("actions.copy_link")
-        : "Copying is only available over https",
+        : t("errors.copy_requires_https"),
       icon: <Link size={18} className="size-[18px]" />,
       action: () => copyLinks(),
       isPending: false,
@@ -238,6 +258,20 @@ export default function BulkBookmarksAction() {
       icon: <RotateCw size={18} className="size-[18px]" />,
       action: () => recrawlBookmarks(false),
       isPending: recrawlBookmarkMutator.isPending,
+      hidden: !isBulkEditEnabled,
+    },
+    {
+      name: t("community.bulk_community"),
+      icon: <Globe size={18} className="size-[18px]" />,
+      action: () => setVisibilityTarget("community"),
+      isPending: setVisibilityBulkMutator.isPending,
+      hidden: !isBulkEditEnabled,
+    },
+    {
+      name: t("community.bulk_private"),
+      icon: <Lock size={18} className="size-[18px]" />,
+      action: () => setVisibilityTarget("private"),
+      isPending: setVisibilityBulkMutator.isPending,
       hidden: !isBulkEditEnabled,
     },
     {
@@ -320,7 +354,8 @@ export default function BulkBookmarksAction() {
     isDeleteDialogOpen ||
     isRemoveFromListDialogOpen ||
     manageListsModal ||
-    bulkTagModal;
+    bulkTagModal ||
+    visibilityTarget !== null;
 
   return (
     <div>
@@ -361,11 +396,12 @@ export default function BulkBookmarksAction() {
       <ActionConfirmingDialog
         open={isRemoveFromListDialogOpen}
         setOpen={setIsRemoveFromListDialogOpen}
-        title={"Remove Bookmarks from List"}
+        title={t("dialogs.bookmarks.bulk_remove_from_list_title")}
         description={
           <p>
-            Are you sure you want to remove {selectedBookmarks.length} bookmarks
-            from this list?
+            {t("dialogs.bookmarks.bulk_remove_from_list_desc", {
+              count: selectedBookmarks.length,
+            })}
           </p>
         }
         actionButton={() => (
@@ -376,6 +412,40 @@ export default function BulkBookmarksAction() {
             onClick={() => removeBookmarksFromList()}
           >
             {t("actions.remove")}
+          </ActionButton>
+        )}
+      />
+      <ActionConfirmingDialog
+        open={visibilityTarget !== null}
+        setOpen={(open) => {
+          if (!open) setVisibilityTarget(null);
+        }}
+        title={t("community.confirm_bulk_title", {
+          count: selectedBookmarks.length,
+        })}
+        description={
+          <p>
+            {visibilityTarget === "private"
+              ? t("community.confirm_bulk_private")
+              : t("community.confirm_bulk_community")}
+          </p>
+        }
+        actionButton={() => (
+          <ActionButton
+            type="button"
+            variant={
+              visibilityTarget === "private" ? "destructive" : "secondary"
+            }
+            loading={setVisibilityBulkMutator.isPending}
+            onClick={() => {
+              if (!visibilityTarget) return;
+              setVisibilityBulkMutator.mutate({
+                bookmarkIds: selectedBookmarks.map((b) => b.id),
+                visibility: visibilityTarget,
+              });
+            }}
+          >
+            {t("community.confirm_action")}
           </ActionButton>
         )}
       />

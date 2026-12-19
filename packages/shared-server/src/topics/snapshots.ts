@@ -153,7 +153,7 @@ export function latestSnapshotForTopicDocument(
         eq(schema.tsScanDocuments.documentId, documentId),
       ),
     )
-    .orderBy(desc(schema.tsScans.createdAt))
+    .orderBy(desc(schema.tsScans.id))
     .limit(1)
     .get();
   if (row?.snapshotId) {

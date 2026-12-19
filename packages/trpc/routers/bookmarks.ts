@@ -18,6 +18,7 @@ import {
 import {
   addLogFields,
   AssetPreprocessingQueue,
+  auditLog,
   buildCrawlIdempotencyKey,
   EmbeddingsQueue,
   LinkCrawlerQueue,
@@ -60,6 +61,7 @@ import {
   zSearchBookmarksCursor,
   zSearchBookmarksRequestSchema,
   zUpdateBookmarksRequestSchema,
+  zVisibilitySchema,
 } from "@karakeep/shared/types/bookmarks";
 import type { ZBookmarkTags } from "@karakeep/shared/types/tags";
 import { ANCHOR_TEXT_MAX_LENGTH } from "@karakeep/shared/utils/reading-progress-dom";
@@ -80,6 +82,10 @@ import { getBookmarkIdsFromMatcher } from "../lib/search";
 import { reciprocalRankFusion } from "../lib/searchRanking";
 import { Asset } from "../models/assets";
 import { BareBookmark, Bookmark } from "../models/bookmarks";
+import {
+  communityBookmarkDto,
+  searchCommunityBookmarkIds,
+} from "../lib/community";
 import { WebhooksService } from "../models/webhooks.service";
 
 const bookmarksProcedure = createScopedAuthedProcedure("bookmarks");
@@ -297,6 +303,9 @@ export const bookmarksAppRouter = router({
               : {}),
             ...(input.note !== undefined ? { note: input.note } : {}),
             ...(input.summary !== undefined ? { summary: input.summary } : {}),
+            ...(input.visibility !== undefined
+              ? { visibility: input.visibility }
+              : {}),
           };
           await ctx.db
             .update(bookmarks)
@@ -372,6 +381,9 @@ export const bookmarksAppRouter = router({
               summary: input.summary,
               createdAt: input.createdAt,
               source: input.source,
+              visibility:
+                input.visibility ??
+                (input.source === "import" ? "private" : "community"),
               // Every type now ends up with a summarization job: links and
               // texts enqueue one as part of this request, assets once
               // preprocessing has extracted their text. The asset preprocessing
@@ -515,16 +527,19 @@ export const bookmarksAppRouter = router({
           break;
         }
         case BookmarkTypes.TEXT: {
+          const shouldTag = serverConfig.inference.enableAutoTagging;
+          const shouldSummarize =
+            serverConfig.inference.enableAutoSummarization;
           if (serverConfig.embedding.enableAutoIndexing) {
             await EmbeddingsQueue.enqueue(
               {
                 bookmarkId: bookmark.id,
                 type: "embed",
-                runTaggingOnComplete: true,
+                runTaggingOnComplete: shouldTag,
               },
               enqueueOpts,
             );
-          } else {
+          } else if (shouldTag) {
             await OpenAIQueue.enqueue(
               {
                 bookmarkId: bookmark.id,
@@ -533,13 +548,15 @@ export const bookmarksAppRouter = router({
               enqueueOpts,
             );
           }
-          await OpenAIQueue.enqueue(
-            {
-              bookmarkId: bookmark.id,
-              type: "summarize",
-            },
-            enqueueOpts,
-          );
+          if (shouldSummarize) {
+            await OpenAIQueue.enqueue(
+              {
+                bookmarkId: bookmark.id,
+                type: "summarize",
+              },
+              enqueueOpts,
+            );
+          }
           break;
         }
         case BookmarkTypes.ASSET: {
@@ -678,6 +695,7 @@ export const bookmarksAppRouter = router({
           note: string | null;
           summary: string | null;
           createdAt: Date;
+          visibility: "private" | "community";
           modifiedAt: Date; // Always update modifiedAt
         }> = {
           modifiedAt: new Date(),
@@ -700,6 +718,9 @@ export const bookmarksAppRouter = router({
         if (input.createdAt !== undefined) {
           commonUpdateData.createdAt = input.createdAt;
         }
+        if (input.visibility !== undefined) {
+          commonUpdateData.visibility = input.visibility;
+        }
 
         if (Object.keys(commonUpdateData).length > 1 || somethingChanged) {
           tx.update(bookmarks)
@@ -713,6 +734,16 @@ export const bookmarksAppRouter = router({
             .run();
         }
       });
+
+      if (input.visibility !== undefined) {
+        auditLog(ctx.db, {
+          actorUserId: ctx.user.id,
+          action: "bookmark.visibility_set",
+          resourceType: "bookmark",
+          resourceId: input.bookmarkId,
+          metadata: { to: input.visibility, source: "update" },
+        });
+      }
 
       // Refetch the updated bookmark data to return the full object
       const updatedBookmark = (
@@ -771,6 +802,85 @@ export const bookmarksAppRouter = router({
       return updatedBookmark;
     }),
 
+  setVisibility: bookmarksProcedure
+    .input(
+      z.object({
+        bookmarkId: z.string(),
+        visibility: zVisibilitySchema,
+      }),
+    )
+    .output(zBookmarkSchema)
+    .use(ensureBookmarkOwnership)
+    .mutation(async ({ input, ctx }) => {
+      const previous = ctx.bookmark.visibility;
+      ctx.db
+        .update(bookmarks)
+        .set({ visibility: input.visibility, modifiedAt: new Date() })
+        .where(
+          and(
+            eq(bookmarks.userId, ctx.user.id),
+            eq(bookmarks.id, input.bookmarkId),
+          ),
+        )
+        .run();
+      auditLog(ctx.db, {
+        actorUserId: ctx.user.id,
+        action: "bookmark.visibility_set",
+        resourceType: "bookmark",
+        resourceId: input.bookmarkId,
+        metadata: { from: previous, to: input.visibility, source: "toggles" },
+      });
+      await triggerSearchReindex(input.bookmarkId, {
+        groupId: ctx.user.id,
+      });
+      return (
+        await Bookmark.fromId(ctx, input.bookmarkId, false)
+      ).asZBookmark();
+    }),
+  setVisibilityBulk: bookmarksProcedure
+    .input(
+      z.object({
+        bookmarkIds: z.array(z.string()).min(1).max(500),
+        visibility: zVisibilitySchema,
+      }),
+    )
+    .output(z.object({ updated: z.number().int() }))
+    .mutation(async ({ input, ctx }) => {
+      let updated = 0;
+      for (const bookmarkId of input.bookmarkIds) {
+        const bare = await BareBookmark.bareFromId(ctx, bookmarkId);
+        bare.ensureOwnership();
+        const prev = bare.visibility;
+        ctx.db
+          .update(bookmarks)
+          .set({ visibility: input.visibility, modifiedAt: new Date() })
+          .where(
+            and(
+              eq(bookmarks.userId, ctx.user.id),
+              eq(bookmarks.id, bookmarkId),
+            ),
+          )
+          .run();
+        auditLog(ctx.db, {
+          actorUserId: ctx.user.id,
+          action: "bookmark.visibility_set",
+          resourceType: "bookmark",
+          resourceId: bookmarkId,
+          metadata: {
+            from: prev,
+            to: input.visibility,
+            source: "bulk",
+          },
+        });
+        updated++;
+      }
+      await Promise.all(
+        input.bookmarkIds.map((bookmarkId) =>
+          triggerSearchReindex(bookmarkId, { groupId: ctx.user.id }),
+        ),
+      );
+      return { updated };
+    }),
   deleteBookmark: bookmarksProcedure
     .use(createEventLogMiddleware("bookmark.delete"))
     .input(z.object({ bookmarkId: z.string() }))
@@ -1011,7 +1121,7 @@ export const bookmarksAppRouter = router({
         "search.has_query": input.text.length > 0,
         "search.mode": input.searchMode,
       });
-      const limit = input.limit ?? DEFAULT_NUM_BOOKMARKS_PER_PAGE;
+      const pageLimit = input.limit ?? DEFAULT_NUM_BOOKMARKS_PER_PAGE;
       const sortOrder = input.sortOrder || "relevance";
       const parsedQuery = parseSearchQuery(input.text);
 
@@ -1041,7 +1151,14 @@ export const bookmarksAppRouter = router({
        */
       const createdAtSortOrder = sortOrder === "relevance" ? "desc" : sortOrder;
 
-      const offset = input.cursor?.offset ?? 0;
+      const pageOffset = input.cursor?.offset ?? 0;
+      const communityQueryText = parsedQuery.text.trim();
+      const mergeCommunity =
+        communityQueryText.length > 0 &&
+        !parsedQuery.matcher &&
+        pageOffset + pageLimit + 1 <= 500;
+      const offset = pageOffset;
+      const limit = pageLimit;
       let hits: { id: string; score: number }[];
       let hasMore: boolean;
       let resultCount: number;
@@ -1194,7 +1311,21 @@ export const bookmarksAppRouter = router({
         "search.results_count": resultCount,
       });
 
-      if (hits.length == 0) {
+      const ownIds = new Set(hits.map((h) => h.id));
+      const communityRaw = mergeCommunity
+        ? await searchCommunityBookmarkIds(
+            ctx,
+            communityQueryText,
+            pageLimit + 1,
+            pageOffset,
+          )
+        : [];
+      const communityMore = communityRaw.length > pageLimit;
+      const communityIds = communityRaw
+        .slice(0, pageLimit)
+        .filter((id) => !ownIds.has(id));
+
+      if (hits.length == 0 && communityIds.length == 0) {
         return { bookmarks: [], nextCursor: null };
       }
       const idToRank = hits.reduce<Record<string, number>>((acc, r) => {
@@ -1202,11 +1333,14 @@ export const bookmarksAppRouter = router({
         return acc;
       }, {});
 
-      const { bookmarks: results } = await Bookmark.loadMulti(ctx, {
-        ids: hits.map((h) => h.id),
-        includeContent: input.includeContent,
-        sortOrder: "desc", // Doesn't matter, we're sorting again afterwards and the list contain all data
-      });
+      const { bookmarks: results } =
+        hits.length > 0
+          ? await Bookmark.loadMulti(ctx, {
+              ids: hits.map((h) => h.id),
+              includeContent: input.includeContent,
+              sortOrder: "desc", // Doesn't matter, we're sorting again afterwards and the list contain all data
+            })
+          : { bookmarks: [] };
 
       switch (true) {
         case sortOrder === "relevance":
@@ -1220,14 +1354,39 @@ export const bookmarksAppRouter = router({
           break;
       }
 
+      const communityResults: z.infer<typeof zBookmarkSchema>[] = [];
+      for (const id of communityIds) {
+        try {
+          communityResults.push(await communityBookmarkDto(ctx, id));
+        } catch {
+          // Bookmark became unavailable (deleted/private/hidden) mid-search.
+        }
+      }
+
+      const combined = [
+        ...results.map((b) => b.asZBookmark()),
+        ...communityResults,
+      ];
+      if (mergeCommunity && communityResults.length > 0) {
+        if (sortOrder !== "relevance") {
+          combined.sort((a, b) => {
+            const diff = a.createdAt.getTime() - b.createdAt.getTime();
+            if (diff !== 0) return sortOrder === "asc" ? diff : -diff;
+            return a.id.localeCompare(b.id);
+          });
+        }
+      }
+      const page = combined.slice(0, pageOffset + pageLimit);
+      const ownMore = hasMore && results.length >= pageLimit;
       return {
-        bookmarks: results.map((b) => b.asZBookmark()),
-        nextCursor: hasMore
-          ? {
-              ver: 1 as const,
-              offset: offset + hits.length,
-            }
-          : null,
+        bookmarks: page,
+        nextCursor:
+          ownMore || communityMore
+            ? {
+                ver: 1 as const,
+                offset: pageOffset + Math.max(page.length, 1),
+              }
+            : null,
       };
     }),
   checkUrl: bookmarksProcedure

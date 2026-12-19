@@ -19,6 +19,7 @@ import {
   shutdownTracing,
   startQueue,
   TopicFormatQueue,
+  TopicRelatedQueue,
   TopicScanQueue,
   VideoWorkerQueue,
   WebhookQueue,
@@ -37,6 +38,9 @@ let feedRefreshingWorker:
   | undefined;
 let topicSchedulerWorker:
   | typeof import("./workers/topicWorker").TopicSchedulerWorker
+  | undefined;
+let topicRelatedSchedulerWorker:
+  | typeof import("./workers/topicWorker").TopicRelatedSchedulerWorker
   | undefined;
 
 const workerBuilders = {
@@ -108,20 +112,33 @@ const workerBuilders = {
     return BackupWorker.build();
   },
   topics: async () => {
-    const { TopicFormatWorker, TopicSchedulerWorker, TopicScanWorker } =
-      await import("./workers/topicWorker");
+    const {
+      TopicFormatWorker,
+      TopicRelatedSchedulerWorker,
+      TopicRelatedWorker,
+      TopicSchedulerWorker,
+      TopicScanWorker,
+    } = await import("./workers/topicWorker");
     topicSchedulerWorker = TopicSchedulerWorker;
+    topicRelatedSchedulerWorker = TopicRelatedSchedulerWorker;
     await TopicScanQueue.ensureInit();
     await TopicFormatQueue.ensureInit();
+    await TopicRelatedQueue.ensureInit();
     const scanWorker = await TopicScanWorker.build();
     const formatWorker = await TopicFormatWorker.build();
+    const relatedWorker = await TopicRelatedWorker.build();
     return {
       run: async () => {
-        await Promise.all([scanWorker.run(), formatWorker.run()]);
+        await Promise.all([
+          scanWorker.run(),
+          formatWorker.run(),
+          relatedWorker.run(),
+        ]);
       },
       stop: () => {
         scanWorker.stop();
         formatWorker.stop();
+        relatedWorker.stop();
       },
     };
   },
@@ -217,6 +234,7 @@ async function main() {
   }
   if (workers.some((w) => w.name === "topics")) {
     topicSchedulerWorker?.start();
+    topicRelatedSchedulerWorker?.start();
   }
 
   // Start import polling worker
@@ -252,6 +270,7 @@ async function main() {
   }
   if (workers.some((w) => w.name === "topics")) {
     topicSchedulerWorker?.stop();
+    topicRelatedSchedulerWorker?.stop();
   }
   if (importWorker) {
     importWorker.stop();

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useClientValue } from "@/lib/hooks/use-client-value";
 import { BookmarkedTextEditor } from "@/components/dashboard/bookmarks/BookmarkedTextEditor";
 import { BookmarkTagsEditor } from "@/components/dashboard/bookmarks/BookmarkTagsEditor";
 import { useArchiveBookmarkWithUndo } from "@/components/dashboard/bookmarks/useArchiveBookmarkWithUndo";
@@ -37,6 +38,7 @@ import {
   Globe,
   PanelRightClose,
   PanelRightOpen,
+  Sparkles,
   User,
   X,
 } from "lucide-react";
@@ -97,10 +99,10 @@ function MetadataDate({
   const { i18n } = useTranslation();
   const { fromNow } = useRelativeTime(date, i18n.language);
   // Set after mount, as the server doesn't know the reader's timezone.
-  const [day, setDay] = useState("");
-  useEffect(() => {
-    setDay(formatLocalDate(date, "PP", i18n.language));
-  }, [date, i18n.language]);
+  const day = useClientValue(
+    () => formatLocalDate(date, "PP", i18n.language),
+    "",
+  );
 
   return (
     <Tooltip delayDuration={0}>
@@ -559,6 +561,25 @@ export default function BookmarkPreview({
       <HighlightsBox bookmarkId={bookmark.id} readOnly={!isOwner} />
       <Separator />
       <AttachmentBox bookmark={bookmark} readOnly={!isOwner} />
+      {isOwner && (
+        <>
+          <Separator />
+          <div className="flex flex-col gap-1.5">
+            <SidebarSectionHeading>{t("related.title")}</SidebarSectionHeading>
+            <Button size="sm" variant="outline" asChild>
+              <Link
+                href={`/dashboard/topics/new?bookmarkId=${encodeURIComponent(bookmark.id)}`}
+              >
+                <Sparkles className="mr-2 h-4 w-4" />
+                {t("related.follow_topic")}
+              </Link>
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              {t("related.follow_topic_desc")}
+            </p>
+          </div>
+        </>
+      )}
     </div>
   );
 

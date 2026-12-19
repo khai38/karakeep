@@ -402,7 +402,7 @@
       "your_key": "Az API-kulcsod"
     },
     "import": {
-      "import_bookmarks_from_karakeep_export": "Könyvjelzők importálása Karakeep exportból",
+      "import_bookmarks_from_karakeep_export": "Könyvjelzők importálása Sao Việt Bookmark exportból",
       "import_bookmarks_from_omnivore_export": "Könyvjelzők importálása Omnivore exportból",
       "import_export": "Importálás / exportálás",
       "page_description": "Hozz át könyvjelzőket más szolgáltatásokból, vagy készíts másolatot a sajátjaidról.",
@@ -415,7 +415,7 @@
       "imported_bookmarks": "Importált könyvjelzők",
       "export_title": "Exportálás",
       "export_format": "Formátum",
-      "export_format_json": "JSON (Karakeep formátum)",
+      "export_format_json": "JSON (Sao Việt Bookmark formátum)",
       "export_format_netscape": "HTML (Netscape formátum)",
       "export_action": "Könyvjelzők exportálása",
       "import_title": "Importálás",
@@ -653,7 +653,7 @@
       "payment_failed_title": "Az utolsó fizetésed sikertelen volt",
       "payment_failed_description": "Nem sikerült megterhelni a fizetési módodat. Frissítsd, hogy megtarthasd a Fizetős csomagot. Közben újrapróbáljuk a terhelést, és ha minden próbálkozás sikertelen, a csomagod Ingyenesre vált.",
       "payment_failed_description_in_app": "Nem sikerült megterhelni a fizetési módodat. Frissítsd az App Store vagy Google Play előfizetési beállításaidban, hogy megtarthasd a Fizetős csomagot.",
-      "upgrade_from_mobile_app": "A Fizetős csomagra váltáshoz használd a Karakeep mobilalkalmazást.",
+      "upgrade_from_mobile_app": "A Fizetős csomagra váltáshoz használd a Sao Việt Bookmark mobilalkalmazást.",
       "managed_by_app_store": "Az előfizetésedet az App Store-on keresztül vásároltad. Az Apple-fiókod előfizetési beállításaiban kezelheted.",
       "managed_by_play_store": "Az előfizetésedet a Google Playen keresztül vásároltad. A Google Play Áruház előfizetési beállításaiban kezelheted.",
       "managed_by_mobile_app": "Az előfizetésedet a mobilalkalmazáson keresztül vásároltad. Az eszközöd előfizetési beállításaiban kezelheted.",
@@ -1021,7 +1021,7 @@
     "is_from_source": "A forrás a következő:",
     "is_not_from_source": "A forrás nem",
     "mode_label": "Keresési mód",
-    "mode_label_description": "Válassza ki, hogyan találja meg a Karakeep az egyező könyvjelzőket.",
+    "mode_label_description": "Válassza ki, hogyan találja meg a Sao Việt Bookmark az egyező könyvjelzőket.",
     "mode_keyword": "Kulcsszó",
     "mode_keyword_description": "Pontos szavak keresése a címekben, tartalomban, URL-ekben és megjegyzésekben. Szinte azonnali.",
     "mode_hybrid": "Hibrid",
@@ -1681,7 +1681,7 @@
     "loading": "Az éved összegyűjtése…",
     "failed_to_load": "Nem sikerült betölteni a {{year}} Összegzést. Próbáld újra egy kis idő múlva.",
     "retry": "Újrapróbálás",
-    "footer": "Készült a Karakeep-pel",
+    "footer": "Készült a Sao Việt Bookmark-pel",
     "cover": {
       "title": "Az éved, elmentve.",
       "hint": "Koppints a lapozáshoz."
@@ -1748,7 +1748,7 @@
     },
     "share": "Kártya megosztása",
     "download": "Kártya mentése képként",
-    "share_text": "Az évem a Karakeepben – {{year}}",
+    "share_text": "Az évem a Sao Việt Bookmarkben – {{year}}",
     "close": "Bezárás",
     "previous": "Előző kártya",
     "next": "Következő kártya",
@@ -1779,7 +1779,7 @@
   },
   "problem_report": {
     "title": "Probléma jelentése",
-    "description": "Mondd el, mi romlott el. A jelentésedet e-mailben elküldjük ennek a Karakeep-példánynak az adminisztrátorának.",
+    "description": "Mondd el, mi romlott el. A jelentésedet e-mailben elküldjük ennek a Sao Việt Bookmark-példánynak az adminisztrátorának.",
     "category": "Milyen jellegű a probléma?",
     "categories": {
       "bug": "Valami nem működik",

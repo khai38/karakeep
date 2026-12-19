@@ -1,4 +1,5 @@
 // Native TypeScript port of Google News article-link decoding (Batchexecute flow).
+import { BRAND_USER_AGENT_BROWSER } from "@karakeep/shared/brand";
 // Only talks to news.google.com; publisher URLs are returned as data.
 
 const BATCHEXECUTE_URL =
@@ -120,7 +121,7 @@ async function fetchDecodingParams(
   for (let hop = 0; hop < 4; hop++) {
     const res = await fetchImpl(current, {
       redirect: "manual",
-      headers: { "user-agent": "Mozilla/5.0 (compatible; TopicScanner/6.0)" },
+      headers: { "user-agent": BRAND_USER_AGENT_BROWSER },
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (res.status >= 300 && res.status < 400) {
@@ -212,7 +213,7 @@ async function mapLimit<T, R>(
   limit: number,
   fn: (item: T, index: number) => Promise<R>,
 ): Promise<R[]> {
-  const results = new Array<R>(items.length);
+  const results: R[] = [];
   let cursor = 0;
   async function worker() {
     while (true) {
@@ -281,7 +282,7 @@ export async function resolveGoogleNewsUrls(
       method: "POST",
       headers: {
         "content-type": "application/x-www-form-urlencoded;charset=UTF-8",
-        "user-agent": "Mozilla/5.0 (compatible; TopicScanner/6.0)",
+        "user-agent": BRAND_USER_AGENT_BROWSER,
       },
       body: buildBatchexecuteBody(pending),
       signal: AbortSignal.timeout(timeoutMs),

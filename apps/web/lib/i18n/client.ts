@@ -22,7 +22,6 @@ i18next
   )
   .init({
     ...getOptions(),
-    lng: undefined, // let detect the language on client side
     debug: false,
     interpolation: {
       escapeValue: false, // not needed for react as it escapes by default

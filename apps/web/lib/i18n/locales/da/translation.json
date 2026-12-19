@@ -79,7 +79,7 @@
     "import": {
       "export_links_and_notes": "JSON omfatter links, tekstnoter, titler, tags og lister. HTML omfatter kun links, titler og tags.",
       "import_bookmarks_from_omnivore_export": "Importér bogmærker fra Omnivore-eksport",
-      "import_bookmarks_from_karakeep_export": "Importér bogmærker fra Karakeep-eksport",
+      "import_bookmarks_from_karakeep_export": "Importér bogmærker fra Sao Việt Bookmark-eksport",
       "import_export": "Import / eksport",
       "page_description": "Hent bogmærker fra andre tjenester, eller tag en kopi af dine egne.",
       "import_export_bookmarks": "Import / eksport af bogmærker",
@@ -89,7 +89,7 @@
       "imported_bookmarks": "Importerede bogmærker",
       "export_title": "Eksport",
       "export_format": "Format",
-      "export_format_json": "JSON (Karakeep-format)",
+      "export_format_json": "JSON (Sao Việt Bookmark-format)",
       "export_format_netscape": "HTML (Netscape-format)",
       "export_action": "Eksportér bogmærker",
       "import_title": "Import",
@@ -653,7 +653,7 @@
       "payment_failed_title": "Din seneste betaling mislykkedes",
       "payment_failed_description": "Vi kunne ikke trække betalingen fra din betalingsmetode. Opdater den for at beholde dit betalte abonnement. Vi forsøger at trække beløbet igen i mellemtiden, og dit abonnement skifter til Gratis, hvis alle forsøg mislykkes.",
       "payment_failed_description_in_app": "Vi kunne ikke trække betalingen fra din betalingsmetode. Opdater den i dine abonnementsindstillinger i App Store eller Google Play for at beholde dit betalte abonnement.",
-      "upgrade_from_mobile_app": "Brug Karakeep-mobilappen for at opgradere til det betalte abonnement.",
+      "upgrade_from_mobile_app": "Brug Sao Việt Bookmark-mobilappen for at opgradere til det betalte abonnement.",
       "managed_by_app_store": "Dit abonnement er købt via App Store. Du kan administrere det i abonnementsindstillingerne for din Apple-konto.",
       "managed_by_play_store": "Dit abonnement er købt via Google Play. Du kan administrere det i abonnementsindstillingerne i Google Play Butik.",
       "managed_by_mobile_app": "Dit abonnement er købt via mobilappen. Du kan administrere det i din enheds abonnementsindstillinger.",
@@ -1596,7 +1596,7 @@
     "is_from_source": "Kilde er",
     "is_not_from_source": "Kilden er ikke",
     "mode_label": "Søgetilstand",
-    "mode_label_description": "Vælg hvordan Karakeep finder matchende bogmærker.",
+    "mode_label_description": "Vælg hvordan Sao Việt Bookmark finder matchende bogmærker.",
     "mode_keyword": "Nøgleord",
     "mode_keyword_description": "Match eksakte ord i titler, indhold, URL'er og noter. Næsten øjeblikkeligt.",
     "mode_hybrid": "Hybrid",
@@ -1681,7 +1681,7 @@
     "loading": "Samler dit år…",
     "failed_to_load": "Din {{year}}-opsummering kunne ikke indlæses. Prøv igen om lidt.",
     "retry": "Prøv igen",
-    "footer": "Lavet med Karakeep",
+    "footer": "Lavet med Sao Việt Bookmark",
     "cover": {
       "title": "Dit år, gemt.",
       "hint": "Tryk for at bladre igennem."
@@ -1748,7 +1748,7 @@
     },
     "share": "Del dette kort",
     "download": "Gem dette kort som billede",
-    "share_text": "Mit {{year}} i Karakeep",
+    "share_text": "Mit {{year}} i Sao Việt Bookmark",
     "close": "Luk",
     "previous": "Forrige kort",
     "next": "Næste kort",
@@ -1779,7 +1779,7 @@
   },
   "problem_report": {
     "title": "Rapportér et problem",
-    "description": "Fortæl os, hvad der gik galt. Din rapport bliver sendt via e-mail til administratoren af denne Karakeep-instans.",
+    "description": "Fortæl os, hvad der gik galt. Din rapport bliver sendt via e-mail til administratoren af denne Sao Việt Bookmark-instans.",
     "category": "Hvilken slags problem er det?",
     "categories": {
       "bug": "Noget virker ikke",

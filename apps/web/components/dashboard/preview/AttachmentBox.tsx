@@ -79,6 +79,7 @@ function useRememberedOpen() {
   // After mount, as the server can't see what's stored.
   useEffect(() => {
     try {
+      // oxlint-disable-next-line react/set-state-in-effect
       setIsOpen(localStorage.getItem(OPEN_STORAGE_KEY) === "true");
     } catch {
       // Storage can be blocked, and then this just isn't remembered.

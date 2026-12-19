@@ -1,4 +1,5 @@
 "use client";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,12 +13,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { sendVerificationEmail } from "@/lib/auth/client";
+import { useTranslation } from "@/lib/i18n/client";
 import { useMutation } from "@tanstack/react-query";
 import { Loader2, Mail } from "lucide-react";
 
 import { validateRedirectUrl } from "@karakeep/shared/utils/redirectUrl";
 
 export default function CheckEmailPage() {
+  const { t } = useTranslation();
   const searchParams = useSearchParams();
   const router = useRouter();
   const [message, setMessage] = useState("");
@@ -34,12 +37,10 @@ export default function CheckEmailPage() {
       }
     },
     onSuccess: () => {
-      setMessage(
-        "A new verification email has been sent to your email address.",
-      );
+      setMessage(t("auth.check_email.resend_sent"));
     },
     onError: (error) => {
-      setMessage(error.message || "Failed to resend verification email.");
+      setMessage(error.message || t("auth.check_email.resend_failed"));
     },
   });
 
@@ -55,19 +56,22 @@ export default function CheckEmailPage() {
 
   if (!email) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+      <div className="relative flex min-h-screen items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+        <div className="absolute right-4 top-4">
+          <LanguageSwitcher />
+        </div>
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <CardTitle className="text-xl font-semibold">
-              Invalid request
+              {t("auth.check_email.invalid_title")}
             </CardTitle>
             <CardDescription>
-              No email address provided. Please try signing up again.
+              {t("auth.check_email.invalid_desc")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Button onClick={handleBackToSignIn} className="w-full">
-              Back to sign in
+              {t("auth.check_email.back")}
             </Button>
           </CardContent>
         </Card>
@@ -76,15 +80,16 @@ export default function CheckEmailPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+    <div className="relative flex min-h-screen items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+      <div className="absolute right-4 top-4">
+        <LanguageSwitcher />
+      </div>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-xl font-semibold">
-            Check your email
+            {t("auth.check_email.title")}
           </CardTitle>
-          <CardDescription>
-            We&apos;ve sent a verification link to your email address
-          </CardDescription>
+          <CardDescription>{t("auth.check_email.desc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-center">
@@ -93,12 +98,11 @@ export default function CheckEmailPage() {
 
           <div className="space-y-2 text-center">
             <p className="text-sm text-muted-foreground">
-              We&apos;ve sent a verification email to:
+              {t("auth.check_email.sent_to")}
             </p>
             <p className="font-medium text-foreground">{email}</p>
             <p className="text-sm text-muted-foreground">
-              Click the link in the email to verify your account and complete
-              your registration.
+              {t("auth.check_email.click_link")}
             </p>
           </div>
 
@@ -120,10 +124,10 @@ export default function CheckEmailPage() {
               {resendEmailMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Sending...
+                  {t("auth.check_email.sending")}
                 </>
               ) : (
-                "Resend verification email"
+                t("auth.check_email.resend")
               )}
             </Button>
             <Button
@@ -131,7 +135,7 @@ export default function CheckEmailPage() {
               variant="ghost"
               className="w-full"
             >
-              Back to sign in
+              {t("auth.check_email.back")}
             </Button>
           </div>
         </CardContent>

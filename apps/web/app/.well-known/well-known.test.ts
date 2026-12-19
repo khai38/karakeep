@@ -16,9 +16,9 @@ describe("well-known routes", () => {
     expect(response.headers.get("Content-Type")).toBe(
       "text/plain; charset=utf-8",
     );
-    expect(body).toContain("Contact: mailto:security@karakeep.com\n");
+    expect(body).toContain("Contact: http://localhost:3000/source\n");
     expect(body).toContain("Expires: 2027-08-01T00:00:00Z\n");
-    expect(body).toContain("Preferred-Languages: en\n");
+    expect(body).toContain("Preferred-Languages: vi, en\n");
   });
 
   test("redirects password managers to account security settings", () => {

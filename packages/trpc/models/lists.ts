@@ -1,6 +1,16 @@
 import crypto from "node:crypto";
 import { TRPCError } from "@trpc/server";
-import { and, count, desc, eq, inArray, or, SQL, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  or,
+  SQL,
+  sql,
+} from "drizzle-orm";
 import invariant from "tiny-invariant";
 import { z } from "zod";
 
@@ -239,17 +249,41 @@ export abstract class List {
       },
       null,
     );
-    const numItems = await listObj.getSize();
+    // Public lists and RSS only ever expose bookmarks their owners shared with
+    // the community; private or moderation-hidden bookmarks stay hidden.
+    const communityCond = and(
+      eq(bookmarks.visibility, "community"),
+      isNull(bookmarks.communityHiddenAt),
+    );
+    const numItemsRes =
+      listObj.type === "manual"
+        ? await ctx.db
+            .select({ count: count() })
+            .from(bookmarksInLists)
+            .innerJoin(bookmarks, eq(bookmarks.id, bookmarksInLists.bookmarkId))
+            .where(and(eq(bookmarksInLists.listId, listObj.id), communityCond))
+        : await ctx.db
+            .select({ count: count() })
+            .from(bookmarks)
+            .where(
+              and(
+                eq(bookmarks.userId, listdb.userId),
+                await listObj.getBookmarksCondition(),
+                communityCond,
+              ),
+            );
+    const numItems = numItemsRes[0]?.count ?? 0;
     const list = listObj.asZBookmarkList();
 
     // Filtering by listId instead of by ids, because the ids path is scoped to
     // the list owner and would hide the bookmarks added by collaborators.
-    const bookmarks = await Bookmark.loadMulti(authedCtx, {
+    const publicBookmarksResult = await Bookmark.loadMulti(authedCtx, {
       listId: listObj.id,
       includeContent: false,
       limit: pagination.limit,
       sortOrder: pagination.order,
       cursor: pagination.cursor,
+      communityOnly: true,
     });
 
     return {
@@ -260,8 +294,10 @@ export abstract class List {
         ownerName: listdb.user.name,
         numItems,
       },
-      bookmarks: bookmarks.bookmarks.map((b) => b.asPublicBookmark()),
-      nextCursor: bookmarks.nextCursor,
+      bookmarks: publicBookmarksResult.bookmarks.map((b) =>
+        b.asPublicBookmark(),
+      ),
+      nextCursor: publicBookmarksResult.nextCursor,
     };
   }
 

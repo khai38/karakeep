@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ActionButton } from "@/components/ui/action-button";
 import {
   Dialog,
@@ -29,10 +29,6 @@ import { z } from "zod";
 
 import { useTRPC } from "@karakeep/shared-react/trpc";
 
-const createInviteSchema = z.object({
-  email: z.string().email("Please enter a valid email address"),
-});
-
 interface CreateInviteDialogProps {
   children: React.ReactNode;
 }
@@ -45,6 +41,13 @@ export default function CreateInviteDialog({
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const createInviteSchema = useMemo(
+    () =>
+      z.object({
+        email: z.string().email(t("form_errors.email")),
+      }),
+    [t],
+  );
 
   const form = useForm<z.infer<typeof createInviteSchema>>({
     resolver: zodResolver(createInviteSchema),
@@ -57,7 +60,7 @@ export default function CreateInviteDialog({
     api.invites.create.mutationOptions({
       onSuccess: () => {
         toast({
-          description: "Invite sent successfully",
+          description: t("admin.toasts.invite_sent"),
         });
         queryClient.invalidateQueries(api.invites.list.pathFilter());
         setOpen(false);
@@ -68,7 +71,7 @@ export default function CreateInviteDialog({
         if (e instanceof TRPCClientError) {
           setErrorMessage(e.message);
         } else {
-          setErrorMessage("Failed to send invite");
+          setErrorMessage(t("admin.toasts.invite_send_failed"));
         }
       },
     }),
@@ -81,9 +84,7 @@ export default function CreateInviteDialog({
         <DialogHeader>
           <DialogTitle>{t("admin.invites.send_user_invitation")}</DialogTitle>
           <DialogDescription>
-            Send an invitation to a new user to join Karakeep. They&apos;ll
-            receive an email with instructions to create their account and will
-            be assigned the &quot;user&quot; role.
+            {t("admin.invites.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -124,7 +125,7 @@ export default function CreateInviteDialog({
                 loading={false}
                 onClick={() => setOpen(false)}
               >
-                Cancel
+                {t("actions.cancel")}
               </ActionButton>
               <ActionButton
                 type="submit"

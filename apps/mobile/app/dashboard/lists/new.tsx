@@ -43,6 +43,7 @@ const NewListPage = () => {
 
   React.useEffect(() => {
     if (typeof selectedParentId !== "string") return;
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setParentId(selectedParentId === NO_PARENT_VALUE ? null : selectedParentId);
     router.setParams({ selectedParentId: undefined });
   }, [selectedParentId]);

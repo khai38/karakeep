@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import GlobalActions from "@/components/dashboard/GlobalActions";
 import ProfileOptions from "@/components/dashboard/header/ProfileOptions";
 import { SearchInput } from "@/components/dashboard/search/SearchInput";
-import KarakeepLogo from "@/components/KarakeepIcon";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SaovietLogo from "@/components/SaovietLogo";
 import { getServerAuthSession } from "@/server/auth";
 
 export default async function Header() {
@@ -18,16 +19,17 @@ export default async function Header() {
         <Link
           href={"/dashboard/bookmarks"}
           className="w-56 xl:w-[17rem]"
-          aria-label="Karakeep"
+          aria-label="Sao Việt Bookmark"
         >
-          <KarakeepLogo height={38} />
+          <SaovietLogo height={38} />
         </Link>
       </div>
       <div className="flex flex-1 gap-2">
         <SearchInput className="rounded-md bg-muted" />
         <GlobalActions />
       </div>
-      <div className="flex items-center">
+      <div className="flex items-center gap-2">
+        <LanguageSwitcher className="max-sm:hidden" />
         <ProfileOptions />
       </div>
     </header>

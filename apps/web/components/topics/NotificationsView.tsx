@@ -68,6 +68,9 @@ export function NotificationsView() {
         level: String(p.level ?? ""),
       });
     }
+    if (typeof p.related_count === "number") {
+      return `${t("notifications.kind_related")} · ${t("notifications.related_new", { count: p.related_count })}`;
+    }
     if (n.kind === "new_points" || typeof p.new_count === "number") {
       const count = typeof p.new_count === "number" ? p.new_count : 0;
       return `${t(`notifications.kind_${n.kind}`)} · ${t("notifications.scan_new", { count })}`;
@@ -168,6 +171,23 @@ export function NotificationsView() {
                       <Button size="sm" variant="outline" asChild>
                         <Link href={`/dashboard/topics/${n.topicId}`}>
                           {t("notifications.open_topic")}
+                        </Link>
+                      </Button>
+                    ) : (n.payload as Record<string, unknown>)
+                        ?.saved_source_id ? (
+                      <Button size="sm" variant="outline" asChild>
+                        <Link
+                          href={`/dashboard/library/${String((n.payload as Record<string, unknown>).saved_source_id)}`}
+                        >
+                          {t("notifications.open_source")}
+                        </Link>
+                      </Button>
+                    ) : (n.payload as Record<string, unknown>)?.bookmark_id ? (
+                      <Button size="sm" variant="outline" asChild>
+                        <Link
+                          href={`/dashboard/preview/${encodeURIComponent(String((n.payload as Record<string, unknown>).bookmark_id))}`}
+                        >
+                          {t("notifications.open_bookmark")}
                         </Link>
                       </Button>
                     ) : null}

@@ -408,10 +408,12 @@ export class Asset {
     assetId: string,
     assetOwnerId: string,
     expireAt: number,
+    community = false,
   ) {
     const payload: z.infer<typeof zAssetSignedTokenSchema> = {
       assetId,
       userId: assetOwnerId,
+      ...(community ? { community: true } : {}),
     };
     const signedToken = createSignedToken(
       payload,

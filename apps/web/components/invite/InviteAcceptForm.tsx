@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -24,6 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { signIn } from "@/lib/auth/client";
+import { useTranslation } from "@/lib/i18n/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
@@ -36,27 +37,32 @@ import { PASSWORD_MIN_LENGTH } from "@karakeep/shared/types/users";
 
 import { humanAuthErrors } from "../signin/authFormErrors";
 
-const inviteAcceptSchema = z
-  .object({
-    name: z.string().min(1, "Name is required"),
-    password: z.string().min(PASSWORD_MIN_LENGTH),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
-    path: ["confirmPassword"],
-  });
-
 interface InviteAcceptFormProps {
   token: string;
 }
 
 export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
+  const { t } = useTranslation();
   const api = useTRPC();
   const router = useRouter();
 
+  const inviteAcceptSchema = useMemo(
+    () =>
+      z
+        .object({
+          name: z.string().min(1, t("auth.invite.name_required")),
+          password: z.string().min(PASSWORD_MIN_LENGTH),
+          confirmPassword: z.string(),
+        })
+        .refine((data) => data.password === data.confirmPassword, {
+          message: t("auth.invite.passwords_mismatch"),
+          path: ["confirmPassword"],
+        }),
+    [t],
+  );
+
   const form = useForm<z.infer<typeof inviteAcceptSchema>>({
-    resolver: zodResolver(inviteAcceptSchema, humanAuthErrors),
+    resolver: zodResolver(inviteAcceptSchema, humanAuthErrors(t)),
     defaultValues: {
       name: "",
       password: "",
@@ -64,19 +70,14 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
     },
   });
 
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [localErrorMessage, setErrorMessage] = useState<string | null>(null);
 
   const {
     isPending: loading,
     data: inviteData,
     error,
   } = useQuery(api.invites.get.queryOptions({ token }, { retry: false }));
-
-  useEffect(() => {
-    if (error) {
-      setErrorMessage(error.message);
-    }
-  }, [error]);
+  const errorMessage = localErrorMessage ?? error?.message ?? null;
 
   const acceptInviteMutation = useMutation(
     api.invites.accept.mutationOptions(),
@@ -91,11 +92,9 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
       <Card className="w-full">
         <CardHeader className="text-center">
           <CardTitle className="text-xl font-semibold">
-            Loading invitation
+            {t("auth.invite.loading_title")}
           </CardTitle>
-          <CardDescription>
-            Please wait while we verify your invitation...
-          </CardDescription>
+          <CardDescription>{t("auth.invite.loading_desc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-center">
@@ -111,11 +110,9 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
       <Card className="w-full">
         <CardHeader className="text-center">
           <CardTitle className="text-xl font-semibold">
-            Invalid invitation
+            {t("auth.invite.invalid_title")}
           </CardTitle>
-          <CardDescription>
-            This invitation link is not valid or has been removed.
-          </CardDescription>
+          <CardDescription>{t("auth.invite.invalid_desc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-center">
@@ -130,7 +127,7 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
           )}
 
           <Button onClick={handleBackToSignIn} className="w-full">
-            Back to sign in
+            {t("auth.invite.back")}
           </Button>
         </CardContent>
       </Card>
@@ -142,11 +139,9 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
       <Card className="w-full">
         <CardHeader className="text-center">
           <CardTitle className="text-xl font-semibold">
-            Invitation expired
+            {t("auth.invite.expired_title")}
           </CardTitle>
-          <CardDescription>
-            This invitation link has expired and is no longer valid.
-          </CardDescription>
+          <CardDescription>{t("auth.invite.expired_desc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-center">
@@ -155,7 +150,7 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
 
           <div className="space-y-2 text-center">
             <p className="text-sm text-muted-foreground">
-              Please contact an administrator to request a new invitation.
+              {t("auth.invite.expired_help")}
             </p>
           </div>
 
@@ -164,7 +159,7 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
             variant="outline"
             className="w-full"
           >
-            Back to sign in
+            {t("auth.invite.back")}
           </Button>
         </CardContent>
       </Card>
@@ -175,11 +170,9 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
     <Card className="w-full">
       <CardHeader className="text-center">
         <CardTitle className="text-xl font-semibold">
-          Accept your invitation
+          {t("auth.invite.title")}
         </CardTitle>
-        <CardDescription>
-          Complete your account setup to join Karakeep
-        </CardDescription>
+        <CardDescription>{t("auth.invite.subtitle")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="flex items-center justify-center">
@@ -189,7 +182,9 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
         <div className="space-y-2 text-center">
           <div className="flex items-center justify-center space-x-2">
             <Mail className="h-4 w-4 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">Invited email:</p>
+            <p className="text-sm text-muted-foreground">
+              {t("auth.invite.invited_email")}
+            </p>
           </div>
           <p className="font-medium text-foreground">{inviteData.email}</p>
         </div>
@@ -215,8 +210,7 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
 
                 if (!resp || !resp.ok || resp.error) {
                   setErrorMessage(
-                    resp?.error ??
-                      "Account created but sign in failed. Please try signing in manually.",
+                    resp?.error ?? t("auth.invite.signin_failed"),
                   );
                   return;
                 }
@@ -226,7 +220,7 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
                 if (e instanceof TRPCClientError) {
                   setErrorMessage(e.message);
                 } else {
-                  setErrorMessage("An unexpected error occurred");
+                  setErrorMessage(t("auth.invite.unexpected_error"));
                 }
               }
             })}
@@ -244,11 +238,11 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full name</FormLabel>
+                  <FormLabel>{t("auth.invite.full_name")}</FormLabel>
                   <FormControl>
                     <Input
                       type="text"
-                      placeholder="Enter your full name"
+                      placeholder={t("auth.invite.full_name_placeholder")}
                       {...field}
                     />
                   </FormControl>
@@ -262,17 +256,19 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
               name="password"
               render={({ field, fieldState }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                  <FormLabel>{t("auth.invite.password")}</FormLabel>
                   <FormControl>
                     <PasswordInput
                       autoComplete="new-password"
-                      placeholder="Create a password"
+                      placeholder={t("auth.invite.password_placeholder")}
                       {...field}
                     />
                   </FormControl>
                   {!fieldState.error && (
                     <FormDescription>
-                      Use at least {PASSWORD_MIN_LENGTH} characters
+                      {t("auth.invite.password_hint", {
+                        count: PASSWORD_MIN_LENGTH,
+                      })}
                     </FormDescription>
                   )}
                   <FormMessage />
@@ -285,11 +281,11 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm password</FormLabel>
+                  <FormLabel>{t("auth.invite.confirm_password")}</FormLabel>
                   <FormControl>
                     <PasswordInput
                       autoComplete="new-password"
-                      placeholder="Confirm your password"
+                      placeholder={t("auth.invite.confirm_placeholder")}
                       {...field}
                     />
                   </FormControl>
@@ -308,10 +304,10 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
               {form.formState.isSubmitting || acceptInviteMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Creating account...
+                  {t("auth.invite.submitting")}
                 </>
               ) : (
-                "Create account and sign in"
+                t("auth.invite.submit")
               )}
             </ActionButton>
 
@@ -321,7 +317,7 @@ export default function InviteAcceptForm({ token }: InviteAcceptFormProps) {
               onClick={handleBackToSignIn}
               className="w-full"
             >
-              Back to sign in
+              {t("auth.invite.back")}
             </Button>
           </form>
         </Form>

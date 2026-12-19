@@ -13,6 +13,12 @@ import { getUserLocalSettings } from "@/lib/userLocalSettings/userLocalSettings"
 import { getServerAuthSession } from "@/server/auth";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
+import {
+  BRAND_DESCRIPTION,
+  BRAND_NAME,
+  BRAND_SHORT_NAME,
+  BRAND_URL,
+} from "@karakeep/shared/brand";
 import { clientConfig } from "@karakeep/shared/config";
 
 const inter = Inter({
@@ -21,10 +27,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Karakeep",
-  applicationName: "Karakeep",
-  description:
-    "The Bookmark Everything app. Hoard links, notes, and images and they will get automatically tagged with AI.",
+  metadataBase: new URL(BRAND_URL),
+  title: BRAND_NAME,
+  applicationName: BRAND_NAME,
+  description: BRAND_DESCRIPTION,
   icons: {
     // No media queries: crawlers (e.g. Google's favicon fetcher) skip icons
     // that are conditional on one. favicon.svg adapts to dark mode itself.
@@ -34,9 +40,31 @@ export const metadata: Metadata = {
     ],
     apple: "/apple-icon.png",
   },
+  openGraph: {
+    type: "website",
+    siteName: BRAND_NAME,
+    title: BRAND_NAME,
+    description: BRAND_DESCRIPTION,
+    url: BRAND_URL,
+    locale: "vi_VN",
+    images: [
+      {
+        url: "/icons/logo-512.png",
+        width: 512,
+        height: 512,
+        alt: BRAND_NAME,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: BRAND_NAME,
+    description: BRAND_DESCRIPTION,
+    images: ["/icons/logo-512.png"],
+  },
   appleWebApp: {
     capable: true,
-    title: "Karakeep",
+    title: BRAND_SHORT_NAME,
   },
   formatDetection: {
     telephone: false,

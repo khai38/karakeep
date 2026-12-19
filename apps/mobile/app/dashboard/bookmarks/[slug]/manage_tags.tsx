@@ -107,6 +107,7 @@ const TagPickerPage = () => {
       lowered: tag.name.toLowerCase(),
     }));
 
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setOptimisticTags((prev) => {
       const prevOrder = new Map<string, number>();
       prev.forEach((tag, index) => {

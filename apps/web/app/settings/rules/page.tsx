@@ -34,7 +34,7 @@ export default function RulesSettingsPage() {
     const newRule = {
       id: null,
       name: t("settings.rules.default_rule_name"),
-      description: "Description of the new rule",
+      description: t("settings.rules.new_rule_description"),
       enabled: true,
       event: { type: "bookmarkAdded" as const },
       condition: { type: "alwaysTrue" as const },

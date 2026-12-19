@@ -3,6 +3,7 @@ import { and, eq, gte, lt, sum } from "drizzle-orm";
 import type { DB, KarakeepDBTransaction } from "@karakeep/db";
 import { schema } from "@karakeep/db";
 import serverConfig from "@karakeep/shared/config";
+import logger from "@karakeep/shared/logger";
 
 import {
   ALERT_STATE_KEY,
@@ -192,6 +193,7 @@ export interface UsageInput {
   userId?: string | null;
   topicId?: number | null;
   scanId?: number | null;
+  relatedWatchId?: number | null;
 }
 
 export function recordUsageSync(
@@ -212,17 +214,20 @@ export function recordUsageSync(
       userId: usage.userId ?? null,
       topicId: usage.topicId ?? null,
       scanId: usage.scanId ?? null,
+      relatedWatchId: usage.relatedWatchId ?? null,
       createdAt: now,
     })
     .run();
   recordBudgetAlertSync(
     db,
     now,
-    usage.step === "format"
-      ? "format"
-      : usage.step === "preview"
-        ? "preview"
-        : "scan",
+    usage.step.startsWith("related")
+      ? "related"
+      : usage.step === "format"
+        ? "format"
+        : usage.step === "preview"
+          ? "preview"
+          : "scan",
   );
 }
 
@@ -249,6 +254,87 @@ const DEFAULT_MODEL_PRICES: Record<
   "glm-4-flash": { inputUsdPer1m: 0, outputUsdPer1m: 0 },
 };
 
+export interface ModelPrice {
+  inputUsdPer1m: number;
+  outputUsdPer1m: number;
+  cachedInputUsdPer1m?: number | null;
+}
+
+// Deliberately conservative price used only when a provider returns a model
+// name we can't match to a configured price. Unknown models are rejected before
+// the call; this covers response-side aliases after the call was already paid.
+export const UNKNOWN_MODEL_FALLBACK_PRICE: ModelPrice = {
+  inputUsdPer1m: 15,
+  outputUsdPer1m: 60,
+  cachedInputUsdPer1m: 15,
+};
+
+const warnedUnknownModels = new Set<string>();
+
+function normalizeModelName(model: string): string {
+  return model.trim().toLowerCase();
+}
+
+function baseModelName(model: string): string {
+  const normalized = normalizeModelName(model);
+  const slash = normalized.lastIndexOf("/");
+  return slash >= 0 ? normalized.slice(slash + 1) : normalized;
+}
+
+export function resolveModelPriceSync(
+  db: SyncDb,
+  model: string,
+): { price: ModelPrice; known: boolean; matchedModel?: string } {
+  const rows = db.select().from(schema.tsModelPrices).all();
+  const exactRow = rows.find((row) => row.model === model);
+  if (exactRow)
+    return { price: exactRow, known: true, matchedModel: exactRow.model };
+  const exactDefault = DEFAULT_MODEL_PRICES[model];
+  if (exactDefault)
+    return { price: exactDefault, known: true, matchedModel: model };
+  const normalized = normalizeModelName(model);
+  const lowerRow = rows.find(
+    (row) => normalizeModelName(row.model) === normalized,
+  );
+  if (lowerRow)
+    return { price: lowerRow, known: true, matchedModel: lowerRow.model };
+  const lowerDefault = Object.entries(DEFAULT_MODEL_PRICES).find(
+    ([key]) => normalizeModelName(key) === normalized,
+  );
+  if (lowerDefault) {
+    return {
+      price: lowerDefault[1],
+      known: true,
+      matchedModel: lowerDefault[0],
+    };
+  }
+  const base = baseModelName(model);
+  const baseRow = rows.find((row) => baseModelName(row.model) === base);
+  if (baseRow)
+    return { price: baseRow, known: true, matchedModel: baseRow.model };
+  const baseDefault = Object.entries(DEFAULT_MODEL_PRICES).find(
+    ([key]) => baseModelName(key) === base,
+  );
+  if (baseDefault) {
+    return { price: baseDefault[1], known: true, matchedModel: baseDefault[0] };
+  }
+  return { price: UNKNOWN_MODEL_FALLBACK_PRICE, known: false };
+}
+
+export class UnknownModelPriceError extends Error {
+  constructor(model: string) {
+    super(
+      `Chưa cấu hình giá cho model "${model}". Quản trị viên cần thêm giá model trong Quản trị > Bảng giá AI trước khi sử dụng để tránh ghi nhận chi phí sai.`,
+    );
+    this.name = "UnknownModelPriceError";
+  }
+}
+
+export function assertKnownModelPriceSync(db: SyncDb, model: string): void {
+  const resolved = resolveModelPriceSync(db, model);
+  if (!resolved.known) throw new UnknownModelPriceError(model);
+}
+
 export function modelCostSync(
   db: SyncDb,
   model: string,
@@ -256,18 +342,19 @@ export function modelCostSync(
   outputTokens: number,
   cachedTokens = 0,
 ): number {
-  const price =
-    db
-      .select()
-      .from(schema.tsModelPrices)
-      .where(eq(schema.tsModelPrices.model, model))
-      .get() ?? DEFAULT_MODEL_PRICES[model];
-  if (!price) return 0;
+  const { price, known } = resolveModelPriceSync(db, model);
+  if (!known && !warnedUnknownModels.has(model)) {
+    warnedUnknownModels.add(model);
+    logger.warn(
+      `[topics] Unknown model price for "${model}", billing with conservative fallback`,
+    );
+  }
   const cached = Math.min(Math.max(cachedTokens, 0), inputTokens);
   const fresh = inputTokens - cached;
+  const cachedRate = price.cachedInputUsdPer1m ?? price.inputUsdPer1m;
   return (
     (fresh * price.inputUsdPer1m +
-      cached * price.inputUsdPer1m +
+      cached * cachedRate +
       outputTokens * price.outputUsdPer1m) /
     1_000_000
   );

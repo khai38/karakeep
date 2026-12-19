@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 
 import type { DB } from "@karakeep/db";
 import { schema } from "@karakeep/db";
@@ -20,6 +20,7 @@ import {
   PROMPT_VERSION,
   SCORE_SYSTEM,
 } from "./prompts";
+import { computeContentHash } from "./snapshots";
 import { summarizeAndVerify } from "./summarize";
 import {
   fetchApifySocial,
@@ -35,7 +36,13 @@ import {
   sourceEnabled,
 } from "./sources";
 import type { Candidate, SourceDeps, SourceOutcome } from "./sources";
-import { searchNorm, stripDelimiters, unsupportedNumbers } from "./text";
+import {
+  makeUntrustedDelimiters,
+  sanitizeUntrustedText,
+  searchNorm,
+  stripDelimiters,
+  unsupportedNumbers,
+} from "./text";
 import type { Brief, Claim, RefInfo } from "./types";
 import { cleanQueries } from "./topics";
 
@@ -116,10 +123,13 @@ async function scoreWithLlm(
       snippet: stripDelimiters(c.snippet).slice(0, 300),
       source: c.source,
     }));
+    const delims = makeUntrustedDelimiters();
     const user = [
       `Topic brief: ${JSON.stringify({ title: brief.title, summary: brief.summary, entities: brief.entities, exclude_terms: brief.exclude_terms })}`,
       "Candidates:",
+      delims.open,
       JSON.stringify(numbered),
+      delims.close,
     ].join("\n");
     const res = await callLlmJson<{
       scores?: { i?: number; score?: number; label?: string }[];
@@ -148,6 +158,8 @@ async function scoreWithLlm(
   return result;
 }
 
+export const REQUIRED_SOURCES = new Set(["google_news", "searxng"]);
+
 async function gatherCandidates(
   db: DB,
   queries: string[],
@@ -156,6 +168,7 @@ async function gatherCandidates(
 ): Promise<{
   candidates: Candidate[];
   errors: string[];
+  sourceErrors: Record<string, string[]>;
   sourcesUsed: string[];
 }> {
   const outcomes: Promise<SourceOutcome | null>[] = [];
@@ -188,8 +201,23 @@ async function gatherCandidates(
   add("reddit", () => fetchReddit(queries, deps));
   add("medium", () => fetchMedium(queries, deps));
   add("youtube", async () => {
-    const channels = await fetchYoutubeChannels(db, deps);
+    const topicRow = db
+      .select({ last: schema.tsTopics.lastYoutubeScanAt })
+      .from(schema.tsTopics)
+      .where(eq(schema.tsTopics.id, ctx.topicId))
+      .get();
+    if (
+      topicRow?.last &&
+      Date.now() - topicRow.last.getTime() < 24 * 3_600_000
+    ) {
+      return { source: "youtube", candidates: [], errors: [] };
+    }
+    const channels = await fetchYoutubeChannels(db, deps, queries);
     const search = await fetchYoutubeSearch(queries, deps);
+    db.update(schema.tsTopics)
+      .set({ lastYoutubeScanAt: new Date() })
+      .where(eq(schema.tsTopics.id, ctx.topicId))
+      .run();
     return {
       source: "youtube",
       candidates: [...channels.candidates, ...search.candidates],
@@ -197,14 +225,37 @@ async function gatherCandidates(
     };
   });
   add("social", () => fetchSocialSearxng(queries, deps));
-  add("apify", () => fetchApifySocial(db, queries, deps));
+  const apifyPriceConfigured = db
+    .select()
+    .from(schema.tsSourcePrices)
+    .where(eq(schema.tsSourcePrices.source, "apify"))
+    .get();
+  if (
+    process.env.APIFY_ACTOR_ID &&
+    apifyPriceConfigured &&
+    apifyPriceConfigured.unitCostUsd > 0
+  ) {
+    add("apify", () => fetchApifySocial(db, queries, deps));
+  }
   const settled = await Promise.all(outcomes);
   const candidates: Candidate[] = [];
   const errors: string[] = [];
+  const sourceErrors: Record<string, string[]> = {};
   for (const outcome of settled) {
     if (!outcome) continue;
     candidates.push(...outcome.candidates);
-    errors.push(...outcome.errors);
+    if (outcome.errors.length > 0) {
+      sourceErrors[outcome.source] = [
+        ...(sourceErrors[outcome.source] ?? []),
+        ...outcome.errors,
+      ];
+      // Only required news sources can degrade a scan to partial. Optional
+      // sources (social/reddit/medium/youtube/apify) record their failures
+      // separately so a flaky optional source doesn't mark a healthy scan partial.
+      if (REQUIRED_SOURCES.has(outcome.source)) {
+        errors.push(...outcome.errors);
+      }
+    }
     if (outcome.source === "apify" && (outcome.units ?? 0) > 0) {
       recordSourceUsage(db, "apify", outcome.units ?? 0, ctx);
     }
@@ -212,7 +263,7 @@ async function gatherCandidates(
   if (settled.some((outcome) => outcome?.budgetBlocked)) {
     throw new BudgetExhaustedError();
   }
-  return { candidates, errors, sourcesUsed };
+  return { candidates, errors, sourceErrors, sourcesUsed };
 }
 
 function validateClaims(
@@ -429,14 +480,34 @@ export async function runScan(
       scanId,
     });
     errors.push(...first.errors);
+    if (Object.keys(first.sourceErrors).length > 0) {
+      counts.source_errors = first.sourceErrors;
+    }
     const seenRows = db
       .select({ canonicalUrl: schema.tsTopicSeenUrls.canonicalUrl })
       .from(schema.tsTopicSeenUrls)
       .where(eq(schema.tsTopicSeenUrls.topicId, topic.id))
       .all();
     const seen = new Set(seenRows.map((r) => r.canonicalUrl));
+    const windowDays =
+      topic.timeWindow === "24h"
+        ? 1
+        : topic.timeWindow === "7d"
+          ? 7
+          : topic.timeWindow === "30d"
+            ? 30
+            : null;
+    const windowCutoffMs = windowDays
+      ? startedAt.getTime() - windowDays * 86_400_000
+      : null;
+    const withinWindow = (c: { publishedAt: Date | null }) =>
+      !windowCutoffMs ||
+      !c.publishedAt ||
+      c.publishedAt.getTime() >= windowCutoffMs;
     const allCandidates = filterCandidates(db, first.candidates);
-    const fresh = allCandidates.filter((c) => !seen.has(c.canonical));
+    const fresh = allCandidates.filter(
+      (c) => !seen.has(c.canonical) && withinWindow(c),
+    );
     counts.candidates = allCandidates.length;
     counts.errors = errors.length;
     const scores =
@@ -501,12 +572,25 @@ export async function runScan(
             scanId,
           });
           errors.push(...second.errors);
+          if (Object.keys(second.sourceErrors).length > 0) {
+            const merged: Record<string, string[]> = {};
+            if (counts.source_errors) {
+              Object.assign(
+                merged,
+                counts.source_errors as Record<string, string[]>,
+              );
+            }
+            for (const [source, list] of Object.entries(second.sourceErrors)) {
+              merged[source] = [...(merged[source] ?? []), ...list];
+            }
+            counts.source_errors = merged;
+          }
           const previously = new Set([
             ...seen,
             ...fresh.map((c) => c.canonical),
           ]);
           const extra = filterCandidates(db, second.candidates).filter(
-            (c) => !previously.has(c.canonical),
+            (c) => !previously.has(c.canonical) && withinWindow(c),
           );
           counts.broadened_candidates = extra.length;
           if (extra.length > 0) {
@@ -642,20 +726,64 @@ export async function runScan(
         errors.push(`fetch ${c.domain}: trang rỗng`);
         continue;
       }
+      if (
+        windowCutoffMs &&
+        publishedAt &&
+        publishedAt.getTime() < windowCutoffMs
+      ) {
+        counts.window_filtered_fetched =
+          Number(counts.window_filtered_fetched ?? 0) + 1;
+        continue;
+      }
       if (prefix) text = prefix + text;
       const now = nowFn();
+      const slicedText = text.slice(0, 200_000);
+      const nextHash = computeContentHash(title || c.title, slicedText);
+      const duplicate = db
+        .select({ id: schema.tsDocuments.id })
+        .from(schema.tsTopicDocuments)
+        .innerJoin(
+          schema.tsDocuments,
+          eq(schema.tsDocuments.id, schema.tsTopicDocuments.documentId),
+        )
+        .where(
+          and(
+            eq(schema.tsTopicDocuments.topicId, topic.id),
+            eq(schema.tsDocuments.contentHash, nextHash),
+            ne(schema.tsDocuments.canonicalUrl, c.canonical),
+          ),
+        )
+        .get();
+      const duplicateInBatch = fetchedDocs.some(
+        (d) => d.doc.contentHash === nextHash,
+      );
+      if (duplicate || duplicateInBatch) {
+        counts.content_hash_duplicates =
+          Number(counts.content_hash_duplicates ?? 0) + 1;
+        continue;
+      }
+      const prevDoc = db
+        .select({ contentHash: schema.tsDocuments.contentHash })
+        .from(schema.tsDocuments)
+        .where(eq(schema.tsDocuments.canonicalUrl, c.canonical))
+        .get();
       const { document, snapshot } = upsertDocument(db, {
         url: c.url,
         canonicalUrl: c.canonical,
         source: c.source,
         title: title || c.title,
-        text: text.slice(0, 200_000),
+        text: slicedText,
         author,
         publishedAt,
         fullText,
         fetchedAt: now,
       });
       const link = getOrAssignRefNo(db, topic.id, document.id, now);
+      const changeKind = link.isNew
+        ? "new"
+        : prevDoc && prevDoc.contentHash !== document.contentHash
+          ? "updated"
+          : "earlier";
       db.insert(schema.tsScanDocuments)
         .values({
           scanId,
@@ -663,7 +791,7 @@ export async function runScan(
           relevance: scores.get(c.canonical)?.score ?? 2,
           readFull: fullText,
           contentHash: document.contentHash,
-          changeKind: link.isNew ? "new" : "earlier",
+          changeKind,
           dateVerified: Boolean(publishedAt),
           snapshotId: snapshot.id,
         })
@@ -737,6 +865,7 @@ export async function runScan(
         claims = cached.claims as unknown as Claim[];
       } else {
         try {
+          const delims = makeUntrustedDelimiters();
           const user = [
             `Topic brief: ${JSON.stringify({ title: brief.title, summary: brief.summary, entities: brief.entities, exclude_terms: brief.exclude_terms })}`,
             `Article title: ${stripDelimiters(doc.title)}`,
@@ -744,9 +873,9 @@ export async function runScan(
               ? `Published: ${doc.publishedAt.toISOString().slice(0, 10)}`
               : "Published: unknown",
             "Article:",
-            "<<<",
-            doc.text.slice(0, 24_000),
-            ">>>",
+            delims.open,
+            sanitizeUntrustedText(doc.text).slice(0, 24_000),
+            delims.close,
           ].join("\n");
           const res = await callLlmJson<{ claims?: unknown }>(
             db,
@@ -838,6 +967,29 @@ export async function runScan(
     counts.refs_with_claims = Object.keys(claimsByRef).length;
     if (Object.keys(claimsByRef).length === 0) {
       const finishedAt = nowFn();
+      if (fetchedDocs.length > failedExtractions) {
+        finishScan(
+          db,
+          scanId,
+          "insufficient_data",
+          { counts, progress: {} },
+          finishedAt,
+        );
+        notifyScan(db, owner.id, topic.id, scanId, "scan_partial", {
+          status: "insufficient_data",
+          topic_id: topic.id,
+          topic_title: topic.title,
+          counts,
+        });
+        trackEvent(
+          db,
+          "scan_finished",
+          { status: "insufficient_data", result_count: 0 },
+          owner.id,
+        );
+        scheduleNextScan(db, topic, finishedAt);
+        return { scanId, status: "insufficient_data", counts };
+      }
       finishScan(
         db,
         scanId,

@@ -39,7 +39,7 @@ export default function BulkTagAction() {
     toast({
       variant: "destructive",
       title: t("common.something_went_wrong"),
-      description: "There was a problem with your request.",
+      description: t("errors.request_problem"),
     });
   };
 
@@ -99,7 +99,7 @@ export default function BulkTagAction() {
         open={isDeleteDialogOpen}
         setOpen={setIsDeleteDialogOpen}
         title={t("tags.delete_tags")}
-        description={<p>Are you sure you want to delete these tags?</p>}
+        description={<p>{t("tags.delete_selected_confirm")}</p>}
         actionButton={() => (
           <ActionButton
             type="button"
@@ -116,7 +116,7 @@ export default function BulkTagAction() {
         <Toggle
           variant="outline"
           className="bg-background"
-          aria-label="Toggle bulk edit"
+          aria-label={t("actions.toggle_bulk_edit")}
           pressed={isBulkEditEnabled}
           onPressedChange={setIsBulkEditEnabled}
         >

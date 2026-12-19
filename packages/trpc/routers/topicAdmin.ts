@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { TRPCError } from "@trpc/server";
 import { and, count, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -6,12 +7,15 @@ import { schema } from "@karakeep/db";
 import {
   ALERT_STATE_KEY,
   BUDGET_KEY,
+  LLM_MODEL_KEY,
   auditLog,
   budgetStatusSync,
+  getSettingSync,
   llmConfigured,
   monthBounds,
   monthKey,
   recordBudgetAlertSync,
+  resolveModelPriceSync,
   setSetting,
 } from "@karakeep/shared-server";
 import serverConfig from "@karakeep/shared/config";
@@ -166,6 +170,140 @@ export const topicAdminAppRouter = router({
       return budgetStatusSync(ctx.db);
     }),
 
+  llmSettings: adminSystem.query(({ ctx }) => {
+    const model =
+      getSettingSync<string>(ctx.db, LLM_MODEL_KEY) ??
+      serverConfig.topics.llmModel ??
+      null;
+    const price = model ? resolveModelPriceSync(ctx.db, model) : null;
+    return {
+      model,
+      envModel: serverConfig.topics.llmModel ?? null,
+      configured: llmConfigured(),
+      priced: price?.known ?? false,
+    };
+  }),
+
+  setLlmModel: adminSystem
+    .input(z.object({ model: z.string().trim().min(1).max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      const model = input.model.trim();
+      const price = resolveModelPriceSync(ctx.db, model);
+      if (!price.known) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `Chưa cấu hình giá cho model "${model}". Hãy thêm giá model trước khi chọn.`,
+        });
+      }
+      await setSetting(ctx.db, LLM_MODEL_KEY, model, ctx.user.id);
+      auditLog(ctx.db, {
+        actorUserId: ctx.user.id,
+        action: "settings.llm_model_set",
+        resourceType: "setting",
+        resourceId: LLM_MODEL_KEY,
+        metadata: { model },
+      });
+      return { ok: true, model };
+    }),
+
+  quotas: adminUsers.query(({ ctx }) => {
+    const users = ctx.db
+      .select({
+        id: schema.users.id,
+        name: schema.users.name,
+        email: schema.users.email,
+      })
+      .from(schema.users)
+      .orderBy(schema.users.createdAt)
+      .all();
+    const quotas = new Map(
+      ctx.db
+        .select()
+        .from(schema.tsUserQuotas)
+        .all()
+        .map((q) => [q.userId, q]),
+    );
+    return users.map((u) => {
+      const q = quotas.get(u.id);
+      return {
+        userId: u.id,
+        name: u.name,
+        email: u.email,
+        maxWatched: q?.maxWatched ?? 30,
+        manualPerDay: q?.manualPerDay ?? 30,
+        minFrequencyHours: q?.minFrequencyHours ?? 1,
+        custom: Boolean(q),
+      };
+    });
+  }),
+
+  setQuota: adminUsers
+    .input(
+      z.object({
+        user_id: z.string().min(1),
+        max_watched: z.number().int().min(1).max(1000),
+        manual_per_day: z.number().int().min(0).max(1000),
+        min_frequency_hours: z.number().int().min(1).max(168),
+      }),
+    )
+    .mutation(({ ctx, input }) => {
+      const target = ctx.db
+        .select({ id: schema.users.id })
+        .from(schema.users)
+        .where(eq(schema.users.id, input.user_id))
+        .get();
+      if (!target)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Không tìm thấy người dùng",
+        });
+      ctx.db
+        .insert(schema.tsUserQuotas)
+        .values({
+          userId: input.user_id,
+          maxWatched: input.max_watched,
+          manualPerDay: input.manual_per_day,
+          minFrequencyHours: input.min_frequency_hours,
+        })
+        .onConflictDoUpdate({
+          target: schema.tsUserQuotas.userId,
+          set: {
+            maxWatched: input.max_watched,
+            manualPerDay: input.manual_per_day,
+            minFrequencyHours: input.min_frequency_hours,
+          },
+        })
+        .run();
+      auditLog(ctx.db, {
+        actorUserId: ctx.user.id,
+        action: "quota.set",
+        resourceType: "user_quota",
+        resourceId: input.user_id,
+        metadata: {
+          max_watched: input.max_watched,
+          manual_per_day: input.manual_per_day,
+          min_frequency_hours: input.min_frequency_hours,
+        },
+      });
+      return { ok: true };
+    }),
+
+  deleteQuota: adminUsers
+    .input(z.object({ user_id: z.string().min(1) }))
+    .mutation(({ ctx, input }) => {
+      ctx.db
+        .delete(schema.tsUserQuotas)
+        .where(eq(schema.tsUserQuotas.userId, input.user_id))
+        .run();
+      auditLog(ctx.db, {
+        actorUserId: ctx.user.id,
+        action: "quota.reset",
+        resourceType: "user_quota",
+        resourceId: input.user_id,
+      });
+      return { ok: true };
+    }),
+
   alertState: adminSystem.query(({ ctx }) => {
     const row = ctx.db
       .select()
@@ -185,6 +323,7 @@ export const topicAdminAppRouter = router({
         model: z.string().min(1).max(200),
         input_usd_per_1m: z.number().nonnegative(),
         output_usd_per_1m: z.number().nonnegative(),
+        cached_input_usd_per_1m: z.number().nonnegative().nullable().optional(),
       }),
     )
     .mutation(({ ctx, input }) => {
@@ -195,6 +334,7 @@ export const topicAdminAppRouter = router({
           model: input.model.trim(),
           inputUsdPer1m: input.input_usd_per_1m,
           outputUsdPer1m: input.output_usd_per_1m,
+          cachedInputUsdPer1m: input.cached_input_usd_per_1m ?? null,
           updatedAt: now,
           updatedBy: ctx.user.id,
         })
@@ -203,6 +343,7 @@ export const topicAdminAppRouter = router({
           set: {
             inputUsdPer1m: input.input_usd_per_1m,
             outputUsdPer1m: input.output_usd_per_1m,
+            cachedInputUsdPer1m: input.cached_input_usd_per_1m ?? null,
             updatedAt: now,
             updatedBy: ctx.user.id,
           },
@@ -216,6 +357,7 @@ export const topicAdminAppRouter = router({
         metadata: {
           input_usd_per_1m: input.input_usd_per_1m,
           output_usd_per_1m: input.output_usd_per_1m,
+          cached_input_usd_per_1m: input.cached_input_usd_per_1m ?? null,
         },
       });
       return { ok: true };
@@ -276,6 +418,99 @@ export const topicAdminAppRouter = router({
       });
       return { ok: true };
     }),
+
+  deleteSourcePrice: adminSystem
+    .input(z.object({ source: z.string().min(1) }))
+    .mutation(({ ctx, input }) => {
+      ctx.db
+        .delete(schema.tsSourcePrices)
+        .where(eq(schema.tsSourcePrices.source, input.source))
+        .run();
+      auditLog(ctx.db, {
+        actorUserId: ctx.user.id,
+        action: "price.source_delete",
+        resourceType: "source_price",
+        resourceId: input.source,
+      });
+      return { ok: true };
+    }),
+
+  sourceHealth: adminSystem.query(({ ctx }) => {
+    const configs = new Map(
+      ctx.db
+        .select()
+        .from(schema.tsSourceConfigs)
+        .all()
+        .map((r) => [r.name, r]),
+    );
+    const ytdlpPath =
+      process.env.YTDLP_PATH ??
+      ["/usr/local/bin/yt-dlp", "/usr/bin/yt-dlp"].find(existsSync);
+    const apifyPrice = ctx.db
+      .select()
+      .from(schema.tsSourcePrices)
+      .where(eq(schema.tsSourcePrices.source, "apify"))
+      .get();
+    const channelCount = Number(
+      ctx.db.select({ c: count() }).from(schema.tsYoutubeChannels).get()?.c ??
+        0,
+    );
+    const rows = [
+      {
+        name: "google_news",
+        enabled: configs.get("google_news")?.enabled ?? true,
+        ready: true,
+        detail: "RSS công khai",
+      },
+      {
+        name: "searxng",
+        enabled: configs.get("searxng")?.enabled ?? true,
+        ready: Boolean(serverConfig.topics.searxngUrl),
+        detail: serverConfig.topics.searxngUrl
+          ? "Đã cấu hình SEARXNG_URL"
+          : "Chưa cấu hình SEARXNG_URL",
+      },
+      {
+        name: "reddit",
+        enabled: configs.get("reddit")?.enabled ?? true,
+        ready: true,
+        detail: "Reddit JSON công khai",
+      },
+      {
+        name: "medium",
+        enabled: configs.get("medium")?.enabled ?? true,
+        ready: true,
+        detail: "RSS Medium",
+      },
+      {
+        name: "youtube",
+        enabled: configs.get("youtube")?.enabled ?? true,
+        ready: Boolean(ytdlpPath),
+        detail: `${channelCount} kênh · yt-dlp: ${ytdlpPath ?? "không tìm thấy"}`,
+      },
+      {
+        name: "social",
+        enabled: configs.get("social")?.enabled ?? true,
+        ready: Boolean(serverConfig.topics.searxngUrl),
+        detail: "Tìm kiếm mạng xã hội qua SearXNG",
+      },
+      {
+        name: "apify",
+        enabled: configs.get("apify")?.enabled ?? false,
+        ready: Boolean(
+          process.env.APIFY_ACTOR_ID &&
+          apifyPrice &&
+          apifyPrice.unitCostUsd > 0,
+        ),
+        detail: process.env.APIFY_ACTOR_ID
+          ? apifyPrice && apifyPrice.unitCostUsd > 0
+            ? "Đã cấu hình actor và đơn giá"
+            : "Thiếu đơn giá Apify > 0"
+          : "Chưa cấu hình APIFY_ACTOR_ID",
+      },
+    ];
+    return rows;
+  }),
 
   sourceConfigs: adminSystem.query(({ ctx }) => {
     const rows = ctx.db.select().from(schema.tsSourceConfigs).all();
@@ -518,13 +753,21 @@ export const topicAdminAppRouter = router({
   auditLogs: adminSystem
     .input(
       z
-        .object({ limit: z.number().int().min(1).max(200).default(100) })
+        .object({
+          limit: z.number().int().min(1).max(200).default(100),
+          before_id: z.number().int().min(1).optional(),
+        })
         .optional(),
     )
     .query(({ ctx, input }) =>
       ctx.db
         .select()
         .from(schema.tsAuditLogs)
+        .where(
+          input?.before_id
+            ? lt(schema.tsAuditLogs.id, input.before_id)
+            : undefined,
+        )
         .orderBy(
           desc(schema.tsAuditLogs.createdAt),
           desc(schema.tsAuditLogs.id),
@@ -560,6 +803,29 @@ export const topicAdminAppRouter = router({
         ok: false,
         detail: err instanceof Error ? err.message : String(err),
       });
+    }
+    for (const table of [
+      "ts_documents_fts",
+      "ts_topics_fts",
+      "ts_summaries_fts",
+      "ts_annotations_fts",
+    ]) {
+      try {
+        ctx.db.run(
+          sql.raw(`INSERT INTO ${table}(${table}) VALUES('integrity-check')`),
+        );
+        checks.push({
+          name: `fts:${table}`,
+          ok: true,
+          detail: "FTS nguyên vẹn",
+        });
+      } catch (err) {
+        checks.push({
+          name: `fts:${table}`,
+          ok: false,
+          detail: err instanceof Error ? err.message : String(err),
+        });
+      }
     }
     checks.push({
       name: "llm",

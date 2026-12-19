@@ -1,7 +1,12 @@
 import { REDUCE_SYSTEM } from "./prompts";
 import { callLlmJson } from "./llm";
 import type { LlmDeps, LlmUsageContext } from "./llm";
-import { formatDateVi, stripDelimiters, unsupportedNumbers } from "./text";
+import {
+  formatDateVi,
+  makeUntrustedDelimiters,
+  stripDelimiters,
+  unsupportedNumbers,
+} from "./text";
 import type { Brief, Claim, RefInfo, SummaryBullet } from "./types";
 
 export interface VerifyProblem {
@@ -95,12 +100,13 @@ export function buildReduceUserMessage(
   refs: Record<number, RefInfo> | null,
   feedback?: string[],
 ): string {
+  const delims = makeUntrustedDelimiters();
   const lines = [
     `Topic: ${stripDelimiters(brief.title)}`,
     `Summary: ${stripDelimiters(brief.summary ?? "")}`,
-    "<<<",
+    delims.open,
     ...claimLines(claimsByRef, refs),
-    ">>>",
+    delims.close,
   ];
   if (feedback?.length) {
     lines.push("Previous attempt problems:", ...feedback.map((f) => `- ${f}`));

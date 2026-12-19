@@ -59,6 +59,7 @@ export function Avatar({
   }, [image]);
 
   React.useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs local UI state with props/storage
     setImageError(false);
   }, [image]);
 

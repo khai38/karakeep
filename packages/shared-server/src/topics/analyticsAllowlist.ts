@@ -14,6 +14,10 @@ export const ANALYTICS_EVENTS = new Set([
   "notification_read",
   "login",
   "search",
+  "related_run_started",
+  "related_run_finished",
+  "related_item_saved",
+  "related_watch_updated",
 ]);
 
 /** Property keys allowed on analytics events. Everything else is dropped so PII
@@ -29,6 +33,8 @@ export const ALLOWED_PROP_KEYS = new Set([
   "mode",
   "from",
   "kind",
+  "trigger",
+  "subject_kind",
 ]);
 
 /** Strip unknown keys and non-primitive values, truncating strings to 200 chars. */
