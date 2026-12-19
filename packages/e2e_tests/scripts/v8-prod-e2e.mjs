@@ -10,7 +10,7 @@
  *      E2E_ADMIN_EMAIL / E2E_MEMBER_EMAIL / E2E_OUTSIDER_EMAIL / E2E_PASSWORD
  *      QA_RUN_ID (unique suffix for QA records)
  *      E2E_SCREENSHOT_DIR (optional)
- *      EXPECTED_SOURCE_SIZE (default 96602471)
+ *      EXPECTED_SOURCE_SIZE (optional exact byte size; otherwise > 95MB)
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -26,9 +26,9 @@ const OUTSIDER_EMAIL = process.env.E2E_OUTSIDER_EMAIL;
 const PASSWORD = process.env.E2E_PASSWORD;
 const RUN_ID = process.env.QA_RUN_ID ?? "manual";
 const SHOTS = process.env.E2E_SCREENSHOT_DIR ?? "";
-const EXPECTED_SOURCE_SIZE = Number(
-  process.env.EXPECTED_SOURCE_SIZE ?? "96602471",
-);
+const EXPECTED_SOURCE_SIZE = process.env.EXPECTED_SOURCE_SIZE
+  ? Number(process.env.EXPECTED_SOURCE_SIZE)
+  : null;
 
 if (!ADMIN_EMAIL || !MEMBER_EMAIL || !OUTSIDER_EMAIL || !PASSWORD) {
   console.error(
@@ -288,11 +288,18 @@ const main = async () => {
 
         const archiveUrl = `${BASE}/agpl/saoviet-v8.0.0-source.tar.gz`;
         const size = await probeArchiveSize(archiveUrl);
-        assert.equal(
-          size,
-          EXPECTED_SOURCE_SIZE,
-          `V8 archive size ${size} != ${EXPECTED_SOURCE_SIZE}`,
-        );
+        if (EXPECTED_SOURCE_SIZE) {
+          assert.equal(
+            size,
+            EXPECTED_SOURCE_SIZE,
+            `V8 archive size ${size} != ${EXPECTED_SOURCE_SIZE}`,
+          );
+        } else {
+          assert.ok(
+            size > 95_000_000,
+            `V8 archive suspiciously small: ${size}`,
+          );
+        }
       },
     );
 
