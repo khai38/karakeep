@@ -311,7 +311,7 @@ const main = async () => {
           (b) => {
             const types = new Set((b?.assets ?? []).map((a) => a.assetType));
             return (
-              b?.linkInfo?.crawlStatus === "success" &&
+              b?.content?.crawlStatus === "success" &&
               types.has("screenshot") &&
               types.has("pdf") &&
               types.has("fullPageArchive")
@@ -324,8 +324,8 @@ const main = async () => {
         }));
         return {
           bookmarkId: created.id,
-          crawlStatus: bm.linkInfo?.crawlStatus,
-          crawlStatusCode: bm.linkInfo?.crawlStatusCode,
+          crawlStatus: bm.content?.crawlStatus,
+          crawlStatusCode: bm.content?.crawlStatusCode,
           title: bm.title,
           assets: assetSummary,
           tags: (bm.tags ?? []).map((t) => t.name),
