@@ -2,8 +2,9 @@
 /**
  * V8 Sao Việt Bookmark production functional smoke (Playwright admin session).
  * Verifies real AI tagging/summarization, local embedding + semantic search,
- * OCR on an uploaded Vietnamese image, and link crawling with screenshot/PDF/
- * full-page archive. Optionally tests on-demand video via SMOKE_VIDEO_URL.
+ * OCR + vision tagging + summary on an uploaded Vietnamese image, and link
+ * crawling with screenshot/PDF/full-page archive. Optionally tests on-demand
+ * video via SMOKE_VIDEO_URL.
  * All created bookmarks are deleted at the end.
  *
  * Env: E2E_BASE_URL (default https://topic.aisaoviet.com)
@@ -236,7 +237,7 @@ const main = async () => {
     );
 
     await step(
-      "uploaded Vietnamese image gets real Tesseract OCR text",
+      "uploaded Vietnamese image gets real Tesseract OCR, vision tags and summary",
       async () => {
         const png = fs.readFileSync(OCR_IMAGE);
         const upload = await page.evaluate(
@@ -273,7 +274,11 @@ const main = async () => {
           150000,
           (b) =>
             typeof b?.content?.content === "string" &&
-            b.content.content.trim().length > 0,
+            b.content.content.trim().length > 0 &&
+            b?.taggingStatus === "success" &&
+            Array.isArray(b?.tags) &&
+            b.tags.length > 0 &&
+            b?.summarizationStatus === "success",
           { includeContent: true },
         );
         const ocr = bm.content.content;
@@ -289,6 +294,8 @@ const main = async () => {
           bookmarkId: created.id,
           assetId: uploaded.assetId,
           ocrText: ocr.slice(0, 200),
+          tags: (bm.tags ?? []).map((t) => t.name),
+          summary: (bm.summary ?? "").slice(0, 140),
         };
       },
     );
