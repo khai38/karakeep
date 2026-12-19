@@ -27,21 +27,30 @@ export default function SourceOfferPage() {
         (GNU Affero General Public License, phiên bản 3) cùng bản chuyển gốc
         TopicScanner. Thay đổi so với bản gốc gồm: đổi thương hiệu thành Sao
         Việt Bookmark, giao diện tiếng Việt mặc định, chia sẻ bookmark cho cộng
-        đồng, tin liên quan, vá lỗi bảo mật và các bản sửa lỗi khác — được thực
-        hiện ngày 2026-12-19. Theo AGPL-3.0, toàn bộ mã nguồn tương ứng của
-        phiên bản đã sửa đổi này được cung cấp cho mọi người dùng dịch vụ:
+        đồng, tin liên quan, khôi phục các tính năng AI/OCR/embedding/sao lưu
+        của Karakeep, vá lỗi bảo mật và các bản sửa lỗi khác — được thực hiện
+        ngày 2026-12-19. Theo AGPL-3.0, toàn bộ mã nguồn tương ứng của phiên bản
+        đã sửa đổi này được cung cấp cho mọi người dùng dịch vụ:
       </p>
       <p>
         <a
           className="font-medium underline"
-          href="/agpl/saoviet-v7.0.0-source.tar.gz"
+          href="/agpl/saoviet-v8.0.0-source.tar.gz"
           download
         >
-          Tải mã nguồn tương ứng (saoviet-v7.0.0-source.tar.gz)
+          Tải mã nguồn tương ứng (saoviet-v8.0.0-source.tar.gz)
         </a>
       </p>
       <p className="text-muted-foreground">
-        Phiên bản trước (V6, 2026-12-19) cũng được lưu trữ:{" "}
+        Phiên bản trước (V7.0.0, 2026-12-19) được lưu trữ:{" "}
+        <a
+          className="underline"
+          href="/agpl/saoviet-v7.0.0-source.tar.gz"
+          download
+        >
+          saoviet-v7.0.0-source.tar.gz
+        </a>
+        . Phiên bản V6 (2026-12-19):{" "}
         <a
           className="underline"
           href="/agpl/karakeep-v6-source.tar.gz"
